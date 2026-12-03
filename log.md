@@ -1,0 +1,55 @@
+# Log
+
+The major changes to the site, newest at the bottom. Each entry gives the date, what changed and, where there is one, the commit. Add an entry for every major change; small tweaks don't need one.
+
+## 2026-12-03
+
+### First version (`5db86a3`, `84bf66d`)
+- **Brief and stack:** the presentation site for Water Connect, built from the pitch PDF with taste-skill (product page, tech). Brand colours `#0e0637`, `#24aacc`, `#f4f7f9`, `#aab7c4`; the logo comes from `logo.jpeg` / `logo.svg`.
+- **Look:** glassmorphism on the navy ground, with the client's `.glass-card` recipe adapted to the brand. Cards are seamless, with no white border.
+- **Bar:** floating and centred, after pindaco.it. On narrow screens the open menu spans edge to edge.
+- **Removed at the client's request:** the demo request, the "View the dashboard" link and the Modules dropdown. Added Contact us at top right and "Here's how to reach us" at the end.
+- **Entrance (pindaco-style):** a drop falls into the water, the water rises and dissolves, and the submerged part turns into the logo's outline. WATER CONNECT then appears (Open Sauce One Bold, WATER cyan, CONNECT white) and flies into the bar, on every load.
+- **Content:** "From source to tap" in glass lettering. The site was translated into English, using full-resolution images from Canva.
+- **Scroll:** scroll-craft engine; the roadmap is pinned and the sensor flies from the statement into it. The build was logged in the scroll-craft registry.
+
+### Scroll and visuals (`eb0ef17` → `19c7a86`)
+- **Scroll:** scroll-driven motion on every section. The module photos load up front, not during scrolling.
+- **Vector background:** the background light orbs are now vectors (SVG) instead of PNGs.
+- **Chart:** the market chart is rebuilt in JS/HTML/CSS and scales to any width. Bars grow from 0, left to right, as soon as the chart shows.
+- **Cyan and alignment:** cyan only in the chart's box, not across the whole section. Module and team cards are aligned.
+
+### Phones and Pages (`eb16691`)
+- **Roadmap on phones:** under 640px it isn't pinned, so all four stages show (S4 used to stay hidden).
+- **Pages:** added `.nojekyll` for GitHub Pages.
+
+### Layout (`2ab6f61` → `17cba16`)
+- **Bar and footer:** the bar hides with a light bounce at the footer. The big plain "Water Connect" was replaced by the WATER CONNECT lockup in the brand colours, as wide as the page lines.
+- **Type and centring:** larger type overall; section heads centred. Below 1024px, stacked text is centred too.
+- **Image cards per width:** on tablet the module cards lie sideways and the team sits four across.
+- **Problem section:** the photos are static. The facts read number left, phrase right.
+
+### "From source to tap" and the roadmap (`1f7b0b5` → `3123dde`)
+- **Glyphs:** the glass fill now reaches the tail of the "p".
+- **Effect:** a watery effect driven by scroll instead of the pointer. The SVG filter turned out grainy and heavy, so it was replaced by a GPU sway (two lines moving in opposite directions).
+- **Roadmap rail:** it ends exactly on the S4 dot.
+- **Smoothness:** Lenis smooth scrolling. The rider moves by transform only. The section lights flow across section edges, so the background has no seams.
+
+### Performance attempt, reverted (`36607fe` → `8dcedea`)
+- **Tried:** the entrance rebuilt as GPU layers and the card blur removed.
+- **Reverted at the client's request:** the drop no longer met the splash, and the cards lost their glass. Lesson: optimise without changing the look.
+
+### Light theme (`511bcbd`, `d12951d`)
+- **Bar:** keeps its glass over the market chart too.
+- **Light palette:** ground `#f4f7f9`, navy ink, accent text `#0f7f9e`, white glass.
+- **Sun/moon switch:** to the right of Contact us, remembered on this browser. The site stays dark by default.
+- **Roadmap dots:** S1–S4 are solid cyan and glow when reached, the same in both themes.
+- **Chart in the light theme:** white glass box with cyan bars.
+
+### Text and language (`f691ff1`, `eaa7831`)
+- **Footer:** "Smart IoT Monitoring Solution for Pollution & Leak Detection".
+- **Italian translation:** an IT/EN switch in the bar. Visible text, alt text, ARIA labels, title and description are all translated. English stays the default and the choice is remembered.
+
+### Team and docs
+- **Portrait:** Vincenzo Altomare's new photo, with corrected contrast and the background removed (supplied by the client).
+- **Docs:** added `CLAUDE.md` (skills, site structure, repo) and this `log.md`.
