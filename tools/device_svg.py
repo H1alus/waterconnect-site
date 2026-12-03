@@ -46,6 +46,7 @@ cx = (X0 + X1) / 2          # front centre
 sx = (X1 + X2) / 2          # side centre
 RC, LC, PC = 330, 474, 546
 LS = 0.08                     # logo scale: about 63 x 91 inside the 124 x 132 disc
+LOGO_T = f"translate({cx - LS * 469:.2f} {RC + 2 - LS * 645.5:.2f}) scale({LS})"
 top_c = ((A[0] + B[0] + C[0] + D[0]) / 4, (A[1] + B[1] + C[1] + D[1]) / 4)
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 494 669" width="494" height="669">
@@ -112,6 +113,10 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 494 669" width="4
     <linearGradient id="d-port-in" x1="0" y1="{PC - 9}" x2="0" y2="{PC + 9}" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#0f0f12"/><stop offset="1" stop-color="#2e2e33"/>
     </linearGradient>
+    <clipPath id="d-logo-clip" clipPathUnits="userSpaceOnUse">{LOGO.replace('<path ', '<path transform="' + LOGO_T + '" ')}</clipPath>
+    <linearGradient id="d-logo-shade" x1="0" y1="{RC - 46}" x2="0" y2="{RC + 50}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/>
+    </linearGradient>
   </defs>
 
   <g clip-path="url(#d-sil)">
@@ -146,10 +151,17 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 494 669" width="4
     <ellipse cx="{cx}" cy="{RC}" rx="67" ry="71" fill="url(#d-well)"/>
     <ellipse cx="{cx}" cy="{RC + 2}" rx="62" ry="66" fill="url(#d-disc)"/>
     <ellipse cx="{cx}" cy="{RC + 2}" rx="62" ry="66" fill="url(#d-disc-shade)"/>
-    <!-- the logo, inlaid: a dark copy above it reads as the edge of the recess -->
-    <g transform="translate({cx - LS * 469:.2f} {RC + 2 - LS * 645.5:.2f}) scale({LS})">
-      <g transform="translate(0 -12)" opacity=".35">{LOGO.replace('fill="#', 'data-f="#').replace('<path ', '<path fill="#141417" ')}</g>
-      {LOGO}
+    <!-- the logo, debossed into the dish: light lip below, dark edge above, then the dish's own tint and shading
+         laid over it (clipped to the logo) so it curves and darkens with the concave surface -->
+    <g transform="{LOGO_T}">
+      <g transform="translate(0 14)" opacity=".3">{LOGO.replace('fill="#', 'data-f="#').replace('<path ', '<path fill="#8c8c94" ')}</g>
+      <g transform="translate(0 -12)" opacity=".5">{LOGO.replace('fill="#', 'data-f="#').replace('<path ', '<path fill="#121215" ')}</g>
+      <g opacity=".9">{LOGO}</g>
+    </g>
+    <g clip-path="url(#d-logo-clip)">
+      <ellipse cx="{cx}" cy="{RC + 2}" rx="62" ry="66" fill="url(#d-disc)" opacity=".25"/>
+      <ellipse cx="{cx}" cy="{RC + 2}" rx="62" ry="66" fill="url(#d-disc-shade)"/>
+      <ellipse cx="{cx}" cy="{RC + 2}" rx="62" ry="66" fill="url(#d-logo-shade)"/>
     </g>
 
     <circle cx="{cx}" cy="{LC}" r="15" fill="url(#d-bezel)"/>
