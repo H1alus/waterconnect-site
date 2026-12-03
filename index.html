@@ -102,6 +102,8 @@
     -webkit-backdrop-filter: var(--gc-blur); backdrop-filter: var(--gc-blur);
   }
   .nav.is-open .nav__links { top: calc(var(--bar-top) + var(--bar-h) + 8px); }
+  header.nav.is-over-light .nav__bar::before { background: linear-gradient(160deg, rgb(14 6 55 / .86), rgb(14 6 55 / .9)); transition: background .25s ease; }
+  header.nav .nav__bar::before { transition: background .25s ease; }
   /* the dropdown: a clear panel under the bar holding one glass card on the page's lines */
   @media (min-width: 1024px) {
     header.nav .nav__menu { background: transparent; border: 0; padding: var(--s-3) 0 0; left: 0; right: 0; }
@@ -730,6 +732,17 @@
 /* scroll: mount the engine (parallax, the modules' wipes, the roadmap pin), then the page's own moves: the sensor
    that travels from the statement into the roadmap and lights its stages, the dashboard tilt, the market bars */
 addEventListener('DOMContentLoaded', function () {
+  // the bar over a light ground (the cyan market band): denser glass, so the cyan WATER still reads
+  (function () {
+    var nav = document.querySelector('header.nav'), bar = nav && nav.querySelector('.nav__bar'), bands = document.querySelectorAll('.ground-brand');
+    if (!bar || !bands.length) return;
+    function check() {
+      var b = bar.getBoundingClientRect(), over = false;
+      bands.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < b.bottom && r.bottom > b.top) over = true; });
+      nav.classList.toggle('is-over-light', over);
+    }
+    addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
+  })();
   // the market chart, built from its data: gridlines, one column per year (value + bar), the year row
   document.querySelectorAll('.chart[data-chart]').forEach(function (fig) {
     var rows = JSON.parse(fig.getAttribute('data-chart')), max = +fig.getAttribute('data-max') || Math.max.apply(null, rows.map(function (r) { return r[1]; }));
