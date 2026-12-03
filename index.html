@@ -437,6 +437,9 @@
      each other, every one-screen section's content centred in its screen */
   #moduli .section-head, #team .section-head, #dashboard .section-head { margin-inline: auto; text-align: center; justify-items: center; }
   #dashboard .section-head { max-width: 860px; }
+  /* the head sits close to the dashboard shot: 32px instead of 96 */
+  #dashboard .group > .section-head { margin-bottom: 0; }
+  #dashboard .group > .app-shot { margin-top: var(--s-6); }
   #moduli > .wrap, #team > .wrap { justify-content: center; }
   #problema > .wrap.grid, #mercato > .wrap.grid, .percorso__stage > .wrap.grid { align-content: center; }
   .percorso__stage > .wrap.grid { height: 100%; }

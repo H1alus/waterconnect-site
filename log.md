@@ -56,4 +56,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### Product names
 - **Modules:** Poseidon, Echo and Hygea are set as names (Open Sauce One Bold, cyan, 30–42px) instead of small labels.
-- **Olympus:** the dashboard's name sits above its heading, in the same face, larger.
+- **Olympus:** the dashboard's name sits above its heading, in the same face, larger. The head now sits 32px above the dashboard shot (it was 96px).
