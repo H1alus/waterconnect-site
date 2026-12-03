@@ -358,8 +358,7 @@
   .orbs { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
   main > section > .wrap, footer.closing > .wrap, .percorso__stage > .wrap { position: relative; z-index: 1; }
 
-  /* the market chart: built from data-chart by the script, sized in percent of its frame so it scales to any width;
-     with --grow (0 to 1, from the scroll) the bars rise one after another from left to right */
+  /* the market chart: built from data-chart by the script, sized in percent of its frame so it scales to any width */
   .chart { --n: 11; margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s-3); height: 100%; min-height: clamp(260px, 40vw, 560px); align-self: start; }
   .chart__unit { font-family: var(--font-mono); font-size: 13px; color: color-mix(in oklab, var(--p-accent-ink) 75%, transparent); margin: 0; }
   .chart__plot { position: relative; min-height: 0; }
@@ -373,9 +372,12 @@
     transform: scaleY(var(--k, 1)); }
   .chart__val { position: absolute; left: 50%; bottom: 100%; translate: -50% -6px; font-family: var(--font-mono); font-size: clamp(11px, .95vw, 13px); color: var(--p-accent-ink); opacity: var(--o, 1); white-space: nowrap; }
   .chart__years { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(4px, 1vw, 12px); font-family: var(--font-mono); font-size: clamp(11px, .95vw, 13px); text-align: center; margin: 0; padding: 0; list-style: none; }
-  /* bar i grows in its own slice of --grow, a little after the bar before it */
-  .chart.is-grow .chart__col { --k: clamp(0, calc((var(--grow, 1) * (var(--n) + 4) - var(--i)) / 4), 1); --o: clamp(0, calc((var(--grow, 1) * (var(--n) + 4) - var(--i) - 3.4) * 2), 1); }
-  .chart.is-grow .chart__bar { transform: scaleY(var(--k)); }
+  /* as soon as the chart comes into view every bar rises from zero, one after another from left to right,
+     the value appearing as its bar lands */
+  .chart.is-grow .chart__bar { transform: scaleY(0); transition: transform .7s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 85ms); }
+  .chart.is-grow .chart__val { opacity: 0; transition: opacity .3s ease calc(var(--i) * 85ms + .55s); }
+  .chart.is-grow.is-in .chart__bar { transform: scaleY(1); }
+  .chart.is-grow.is-in .chart__val { opacity: 1; }
   @media (max-width: 639px) {
     .chart { padding-left: 24px; }
     .chart__val { display: none; }
@@ -765,7 +767,13 @@ addEventListener('DOMContentLoaded', function () {
   var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
   var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   if (reduce) { steps.forEach(function (li) { li.classList.add('is-on'); }); return; }
-  shot && shot.classList.add('is-tilt'); chart && chart.classList.add('is-grow');
+  shot && shot.classList.add('is-tilt');
+  if (chart) {
+    chart.classList.add('is-grow');
+    // start the bars the moment the chart's top edge enters the screen
+    var go = function () { if (chart.getBoundingClientRect().top < innerHeight) { chart.classList.add('is-in'); removeEventListener('scroll', go); } };
+    addEventListener('scroll', go, { passive: true }); go();
+  }
   var rider = new Image(); rider.src = land.getAttribute('src'); rider.alt = ''; rider.className = 'rider'; rider.setAttribute('aria-hidden', 'true');
   document.body.appendChild(rider);
   function frame() {
@@ -788,7 +796,6 @@ addEventListener('DOMContentLoaded', function () {
     }
     // the dashboard faces you as it comes up; the bars grow to the real figures
     if (shot) { var r = shot.getBoundingClientRect(); shot.style.setProperty('--tilt', (1 - ease(clamp((vh - r.top) / (vh * .75)))).toFixed(3)); }
-    if (chart) { var c = chart.getBoundingClientRect(); chart.style.setProperty('--grow', clamp((vh * .95 - c.top) / (vh * .75)).toFixed(3)); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
