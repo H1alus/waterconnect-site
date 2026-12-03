@@ -43,7 +43,7 @@ The sections, in order (by `id`):
 | `#dashboard` (`.g2`, 2 screens) | The dashboard screenshot (it tilts up as you scroll), four benefits, a map close-up | |
 | `#fonte` | "From source / to tap" in glass letters (a gradient from cyan to white, or to navy in the light theme) | The two `.fonte__line` spans sway in opposite directions with scroll speed, using transforms only. An SVG displacement filter was dropped because it was grainy and heavy. |
 | `#percorso` | Roadmap S1–S4, pinned (`data-sc-act="pin"`, span 2.6) | The sensor ("rider") flies from `.fonte__dock` onto the roadmap on desktop. Stages light up as you scroll; there is no line between the dots (removed at the client's request). Under 640px it isn't pinned: stages light at 72% of the viewport height. The dots are solid cyan and glow when lit. |
-| `#mercato` | Market text plus a chart built by JS from `data-chart` | Bars grow from 0, left to right, once the chart enters the screen. The box is cyan in the dark theme and white glass with cyan bars in the light theme. |
+| `#mercato` | Market text plus a chart built by JS from `data-chart` | Bars grow from 0, left to right, each time the chart enters the screen (they reset when it's wholly off screen). Interactive: hover, tap or arrow keys pick a year; a card shows its value and the change on the year before, with a live region for screen readers. The box is cyan in the dark theme and white glass with cyan bars in the light theme. |
 | `#team` | Four portraits | Four across from 768px, two by two on phones. |
 | `footer.closing#contact` | "Here's how to reach us" plus Contact us, the big WATER CONNECT lockup (as wide as the page lines), links | No parallax on the lockup: it pushed the lockup onto the links. |
 
@@ -74,7 +74,7 @@ The sections, in order (by `id`):
    - Starting the chart animation.
 4. **Kit modules:** `assets/system.js`, `motion/motion.js`, `layout/layout.js`.
 
-**Defaults:** dark theme and English, unless the visitor has picked otherwise.
+**Defaults:** dark theme and English, unless the visitor has picked otherwise. A reload always opens at the top (`scrollRestoration: manual`, the hash dropped; early script in `<head>`).
 
 ## Skills used
 
