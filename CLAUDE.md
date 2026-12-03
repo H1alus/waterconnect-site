@@ -45,14 +45,14 @@ The sections, in order (by `id`):
 | `#percorso` | Roadmap S1–S4, pinned (`data-sc-act="pin"`, span 2.6) | The sensor ("rider") flies from `.fonte__dock` onto the roadmap on desktop. Stages light up as you scroll; there is no line between the dots (removed at the client's request). Under 640px it isn't pinned: stages light at 72% of the viewport height. The dots are solid cyan and glow when lit. |
 | `#mercato` | Market text plus a chart built by JS from `data-chart` | Bars grow from 0, left to right, once the chart enters the screen. The box is cyan in the dark theme and white glass with cyan bars in the light theme. |
 | `#team` | Four portraits | Four across from 768px, two by two on phones. |
-| `footer.closing#contact` | "Here's how to reach us" plus Contact us, the big WATER CONNECT lockup (as wide as the page lines), links | |
+| `footer.closing#contact` | "Here's how to reach us" plus Contact us, the big WATER CONNECT lockup (as wide as the page lines), links | No parallax on the lockup: it pushed the lockup onto the links. |
 
 ### Design system
 
 - **Brand colours:** `#0e0637` navy, `#24aacc` cyan, `#f4f7f9` off-white, `#aab7c4` grey. The theme is set by the `--p-*` tokens on `:root`, and `assets/system.css` builds `--bg`, `--ink` and the rest from them.
 - **Light theme:** `html[data-theme="light"]` overrides the tokens: ground `#f4f7f9`, ink navy, accent text `#0f7f9e`, buttons still `#24aacc`. The light-theme rules sit together near the end of the second `<style>` block. Anything new with a hardcoded colour needs a light-theme rule.
 - **Glass cards:** `.glass-card, .card, .app-shot, #team .tile__media, .menu-card` share fill `--gc-bg`, `backdrop-filter: blur(31px) saturate(160%)`, no borders and no white edges (the client asked for seamless cards). Keep the backdrop blur: removing it was reverted.
-- **Light orbs:** each section has an `<svg class="orbs">` with circles filled from shared gradients (`#orb-c`, `#orb-g`, `#orb-b`). They use `overflow: visible` so the light flows across section edges without seams. Don't clip them.
+- **Light orbs:** each section has an `<svg class="orbs">` with circles filled from shared gradients (`#orb-c`, `#orb-g`, `#orb-b`). They use `overflow: visible` so the light flows across section edges without seams. Don't clip them. With a mouse, an orb under the cursor (within 62% of its radius) leans, stretches and brightens toward it, by inline transforms on its circle, run in rAF only while one is active. There is no general cursor glow, at the client's request.
 - **Type:** IBM Plex Sans/Mono (Google Fonts); Open Sauce One 700 (jsDelivr `@fontsource/open-sauce-one@5.3.0`) for the WATER CONNECT name. The type scale is bumped up from the kit's defaults (tokens `--t-*` and `--ly-*`).
 - **Centring:** section heads are centred; when columns stack below 1024px, their text centres too.
 

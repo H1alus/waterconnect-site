@@ -877,7 +877,7 @@
         <div><h2 id="close-h">Here's how to reach us</h2></div>
         <a class="btn btn--primary" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry"><span class="btn__label">Contact us</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
-      <a class="close__lockup" href="#top" aria-label="Water Connect, back to the top" data-sc-parallax="-1.2"><img class="logo-mark" src="img/logo-mark.svg" alt="" width="22" height="32"><span class="logo-name"><span class="logo-name__w">WATER</span> CONNECT</span></a>
+      <a class="close__lockup" href="#top" aria-label="Water Connect, back to the top"><img class="logo-mark" src="img/logo-mark.svg" alt="" width="22" height="32"><span class="logo-name"><span class="logo-name__w">WATER</span> CONNECT</span></a>
     </div>
     <div class="closing__links">
       <div class="grid">
@@ -1109,6 +1109,44 @@ addEventListener('DOMContentLoaded', function () {
       e.preventDefault(); snapping = true;
       lenis.scrollTo(stops().ok ? stopFor(el) : el, { duration: 1.2, onComplete: function () { snapping = false; } });
     });
+  })();
+  // the light orbs answer the cursor: over an orb's bright core the light leans and stretches toward the pointer and
+  // brightens a little, then settles back when it leaves; off the orbs nothing lights up (no glow follows the cursor)
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var orbs = [].map.call(document.querySelectorAll('svg.orbs circle'), function (c) {
+      return { c: c, svg: c.ownerSVGElement, op: parseFloat(c.getAttribute('opacity') || '1'), k: 0, tk: 0, dx: 0, dy: 0, tdx: 0, tdy: 0 };
+    });
+    var raf = 0, px = -1e4, py = -1e4, ss = function (t) { return t * t * (3 - 2 * t); };
+    orbs.forEach(function (o) { o.c.style.transformBox = 'fill-box'; o.c.style.transformOrigin = 'center'; });
+    function aim() {
+      var vh = innerHeight;
+      orbs.forEach(function (o) {
+        var r = o.svg.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > 2 * vh) { o.tk = 0; return; }
+        var cx = r.left + parseFloat(o.c.getAttribute('cx')) / 100 * r.width, cy = r.top + parseFloat(o.c.getAttribute('cy')) / 100 * r.height;
+        var rad = parseFloat(o.c.getAttribute('r')) / 100 * Math.sqrt((r.width * r.width + r.height * r.height) / 2);
+        var core = rad * .62, dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy);
+        o.tk = d < core ? ss(1 - d / core) : 0;
+        o.tdx = dx; o.tdy = dy;
+      });
+    }
+    function tick() {
+      raf = 0; var live = false;
+      orbs.forEach(function (o) {
+        o.k += (o.tk - o.k) * .12; o.dx += (o.tdx - o.dx) * .12; o.dy += (o.tdy - o.dy) * .12;
+        if (o.k < .002 && o.tk === 0) { if (o.on) { o.c.style.transform = ''; o.c.style.opacity = ''; o.on = false; } return; }
+        live = true; o.on = true;
+        var a = Math.atan2(o.dy, o.dx) * 180 / Math.PI, k = o.k;
+        o.c.style.transform = 'translate(' + (o.dx * .28 * k).toFixed(1) + 'px,' + (o.dy * .28 * k).toFixed(1) + 'px) rotate(' + a.toFixed(1) + 'deg) scale(' + (1 + .2 * k).toFixed(3) + ',' + (1 - .08 * k).toFixed(3) + ') rotate(' + (-a).toFixed(1) + 'deg)';
+        o.c.style.opacity = Math.min(1, o.op * (1 + .45 * k)).toFixed(3);
+      });
+      if (live) raf = requestAnimationFrame(tick);
+    }
+    function kick() { aim(); if (!raf) raf = requestAnimationFrame(tick); }
+    addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY; kick(); }, { passive: true });
+    addEventListener('scroll', function () { if (px > -1e4) kick(); }, { passive: true });
+    document.addEventListener('pointerleave', function () { px = py = -1e4; kick(); });
   })();
   // the menu's closing animation: a tap on the cross first plays .is-closing, then lets the kit close the menu
   (function () {

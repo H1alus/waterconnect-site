@@ -93,3 +93,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Fixes
 - **Logo link to the top:** clicking WATER CONNECT in the bar (or the footer lockup) scrolled to the bottom. The snap stop for the top is 0, and `0 || last` fell through to the last stop; it now checks for undefined.
 - **Sensor clear of "See the roadmap":** on desktop the sensor parked in the statement section sat on the link. Its dock moved up (top 30%) into the space right of "to tap".
+- **Footer lockup no longer overlaps:** the big WATER CONNECT lockup had a parallax shift of up to 60px downward, which pushed it onto the footer links at the end of the page. The parallax is removed.
+
+### Light orbs follow the cursor
+- **Dynamic light:** with a mouse, when the cursor is over an orb's bright core, the light leans toward the pointer (up to 28% of the distance), stretches along that direction (up to 20%) and brightens (up to 45%). It eases back when the cursor leaves. Off the orbs nothing lights up; there is no glow following the cursor. Off on touch screens and under reduced motion.
