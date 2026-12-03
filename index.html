@@ -176,7 +176,7 @@
   #dashboard .rows > li { border-bottom-color: var(--glass-line); }
   #dashboard .rows p { margin: var(--s-1) 0 0; color: var(--p-muted); }
 
-  /* path: four stages on a glass rail beside the device */
+  /* path: four stages beside the device */
   .steps { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; }
   .steps > li { padding-block: var(--s-5); border-bottom: 1px solid var(--glass-line); display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--s-1) var(--s-5); align-items: start; }
   /* the stage dots: solid brand cyan in both themes; a stage not reached yet is the same cyan, dimmed and unlit, and it
@@ -349,16 +349,10 @@
   #percorso.percorso { padding: 0; }
   .percorso__stage { padding: var(--padt) 0 calc(var(--padb) + var(--bar)); }
   .steps { position: relative; }
-  .steps::before, .steps::after { content: ""; position: absolute; left: 24px; top: var(--rail-t, 48px); bottom: var(--rail-b, 48px); width: 2px; border-radius: 2px; pointer-events: none; }
-  .steps::before { background: rgb(244 247 249 / .12); }
-  /* the lit rail: a 2px core with its glow painted inside an 18px-wide box, since the mask below would cut off a box-shadow */
-  .steps::after { left: 16px; width: 18px; border-radius: 0; background: linear-gradient(180deg, #24aacc, #37b788) center / 2px 100% no-repeat, linear-gradient(90deg, rgb(36 170 204 / 0), rgb(36 170 204 / .32), rgb(36 170 204 / 0)); clip-path: inset(0 0 calc((1 - var(--rail, 1)) * 100%) 0); }
-  .steps::before, .steps::after { -webkit-mask-image: var(--rail-mask, none); mask-image: var(--rail-mask, none); }
   .steps > li > * { transition: opacity .45s ease, filter .45s ease; }
   html.sc-ready .steps > li:not(.is-on) > :not(.step-num) { opacity: .4; }
   html.sc-ready .steps > li:not(.is-on) .step-num { opacity: .4; box-shadow: 0 0 0 0 rgb(36 170 204 / 0), 0 0 0 rgb(36 170 204 / 0); }
   .steps .step-num { position: relative; z-index: 1; }
-  @media (max-width: 639px) { .steps::before { left: 20px; } .steps::after { left: 12px; } }
   /* on a phone the four stages are taller than one screen: the roadmap scrolls as a normal section (no pin) and each
      stage lights as it comes into view */
   @media (max-width: 639px) { #percorso.percorso { height: auto !important; } #percorso [data-sc-stage] { position: relative; height: auto; overflow: visible; } }
@@ -550,7 +544,6 @@
   html[data-theme="light"] #dashboard .section-head .product-name--lead { color: #0f7f9e; }
   html[data-theme="light"] .product-name, html[data-theme="light"] .card .t-label.product-name { color: #0f7f9e; }
   html[data-theme="light"] .app-shot__bar i { background: rgb(14 6 55 / .2); }
-  html[data-theme="light"] .steps::before { background: rgb(14 6 55 / .12); }
   html[data-theme="light"] .hero--product .hero__stage > img.is-cutout { filter: drop-shadow(0 40px 50px rgb(14 6 55 / .3)) drop-shadow(0 0 60px rgb(36 170 204 / .25)); }
   /* the market chart on the light theme: a white glass box, the bars in the brand cyan, the words in the navy */
   html[data-theme="light"] .chart { background: linear-gradient(160deg, rgb(255 255 255 / .85), rgb(232 242 247 / .85)); box-shadow: 0 24px 60px -28px rgb(14 6 55 / .25); --p-accent-ink: #0e0637; }
@@ -1016,15 +1009,25 @@ addEventListener('DOMContentLoaded', function () {
     /* snapping: when a gesture ends the page settles with the nearest screen centred. A section of one screen has one
        stop (its centre), a section of two (--h: 2) has two, and where a screen is taller than the viewport, or the
        roadmap pins, the scroll runs free between its top and bottom stops. A gesture of more than 30px always moves on
-       to the next stop in its direction, so a short flick changes section instead of springing back */
+       to the next stop in its direction, so a short flick changes section instead of springing back. When the screen is
+       too short to show some section's content whole, snapping is off and the page scrolls freely */
     var blocks = [].slice.call(document.querySelectorAll('main > section, body > section, footer.closing'));
     function stops() {
-      var vh = innerHeight, max = document.documentElement.scrollHeight - vh, pts = [], free = [], y0 = scrollY;
+      var vh = innerHeight, max = document.documentElement.scrollHeight - vh, pts = [], free = [], y0 = scrollY, ok = true;
+      var bar = document.querySelector('header.nav'), room = vh - (bar ? bar.getBoundingClientRect().bottom : 0);
       var clamp = function (v) { return Math.max(0, Math.min(max, Math.round(v))); };
       blocks.forEach(function (s) {
         var r = s.getBoundingClientRect(), top = r.top + y0, h = r.height;
         if (s.getAttribute('data-sc-act') === 'pin' && h > vh * 1.1) { free.push([clamp(top), clamp(top + h - vh)]); pts.push(clamp(top), clamp(top + h - vh)); return; }
         var n = Math.max(1, Math.round(h / vh)), part = h / n;
+        // the content (everything but the light orbs, without the section's padding) must fit below the bar on each of its screens
+        var kids = [].filter.call(s.children, function (k) { return !k.matches('svg.orbs'); });
+        if (kids.length && s.getAttribute('data-sc-act') !== 'pin') {
+          var ct = Math.min.apply(null, kids.map(function (k) { return k.getBoundingClientRect().top; }));
+          // scrollHeight counts content spilling out of a box squeezed to one screen
+          var cb = Math.max.apply(null, kids.map(function (k) { var r = k.getBoundingClientRect(); return r.top + Math.max(r.height, k.scrollHeight); }));
+          if ((cb - ct) / n > room + 1) ok = false;
+        }
         for (var i = 0; i < n; i++) {
           var a = top + i * part;
           if (part > vh * 1.1) { free.push([clamp(a), clamp(a + part - vh)]); pts.push(clamp(a), clamp(a + part - vh)); }
@@ -1032,7 +1035,7 @@ addEventListener('DOMContentLoaded', function () {
         }
       });
       pts.sort(function (a, b) { return a - b; });
-      return { pts: pts.filter(function (v, i) { return i === 0 || v - pts[i - 1] > 2; }), free: free };
+      return { pts: pts.filter(function (v, i) { return i === 0 || v - pts[i - 1] > 2; }), free: free, ok: ok };
     }
     function stopFor(el) {
       var s = el.closest('main > section, body > section, footer.closing') || el, top = s.getBoundingClientRect().top + scrollY;
@@ -1045,6 +1048,7 @@ addEventListener('DOMContentLoaded', function () {
       if (lenis.isStopped || snapping) { start = null; return; }
       var y = lenis.targetScroll, from = start == null ? y : start, d = y - from, s = stops(), target = null;
       start = null;
+      if (!s.ok) return;   // a screen too short for some section's content: no snapping, the page scrolls freely
       for (var i = 0; i < s.free.length; i++) if (y > s.free[i][0] + 1 && y < s.free[i][1] - 1) return;
       var near = function (list) { return list.reduce(function (b, p) { return b == null || Math.abs(p - y) < Math.abs(b - y) ? p : b; }, null); };
       if (Math.abs(d) < 30) target = near(s.pts);
@@ -1068,7 +1072,7 @@ addEventListener('DOMContentLoaded', function () {
       if (!id || id.length < 2) return;
       var el = document.querySelector(id); if (!el) return;
       e.preventDefault(); snapping = true;
-      lenis.scrollTo(stopFor(el), { duration: 1.2, onComplete: function () { snapping = false; } });
+      lenis.scrollTo(stops().ok ? stopFor(el) : el, { duration: 1.2, onComplete: function () { snapping = false; } });
     });
   })();
   // the sun / moon switch: flips the theme, remembers it on this browser
@@ -1150,34 +1154,16 @@ addEventListener('DOMContentLoaded', function () {
   var rider = new Image(); rider.src = land.getAttribute('src'); rider.alt = ''; rider.className = 'rider'; rider.setAttribute('aria-hidden', 'true');
   document.body.appendChild(rider);
   var riderW = 0, riderT = '';
-  // the rail runs from the first stage's dot to the last one's, whatever the stages' heights
-  var list = sec.querySelector('.steps');
-  function railFit() {
-    var nums = list.querySelectorAll('.step-num'), L = list.getBoundingClientRect(), a = nums[0].getBoundingClientRect(), b = nums[nums.length - 1].getBoundingClientRect();
-    list.style.setProperty('--rail-t', (a.top + a.height / 2 - L.top).toFixed(1) + 'px');
-    list.style.setProperty('--rail-b', (L.bottom - b.top - b.height / 2).toFixed(1) + 'px');
-    // and stops short of every dot's edge: a mask with a gap around each dot, so the line runs between the circles, not through them
-    var top = a.top + a.height / 2, stops = [], at = 0;
-    [].forEach.call(nums, function (n) {
-      var r = n.getBoundingClientRect(), c = r.top + r.height / 2 - top, g = r.height / 2 + 6;
-      stops.push('#000 ' + at.toFixed(1) + 'px', '#000 ' + (c - g).toFixed(1) + 'px', 'transparent ' + (c - g).toFixed(1) + 'px', 'transparent ' + (c + g).toFixed(1) + 'px');
-      at = c + g;
-    });
-    list.style.setProperty('--rail-mask', 'linear-gradient(180deg, transparent 0, ' + stops.slice(4).join(', ') + ')');
-  }
-  railFit(); addEventListener('resize', railFit); document.fonts && document.fonts.ready.then(railFit);
   function frame() {
     var vh = innerHeight, s = sec.getBoundingClientRect();
-    // the roadmap: pin progress lights the stages and fills the rail
+    // the roadmap: pin progress lights the stages
     var p = clamp(-s.top / Math.max(1, s.height - vh));
     if (innerWidth < 640) {
       // no pin on a phone: a stage lights when it reaches the lower third of the screen
-      var line = vh * .72, f = steps[0].getBoundingClientRect().top, l = steps[steps.length - 1].getBoundingClientRect().top;
+      var line = vh * .72;
       steps.forEach(function (li) { li.classList.toggle('is-on', li.getBoundingClientRect().top < line); });
-      sec.style.setProperty('--rail', clamp((line - f) / Math.max(1, l - f)).toFixed(3));
     } else {
       steps.forEach(function (li, i) { li.classList.toggle('is-on', p >= .06 + i * .24); });
-      sec.style.setProperty('--rail', clamp((p - .06) / .72).toFixed(3));
     }
     // the sensor: from the statement's dock down onto the roadmap, then it turns as the stages pass
     var on = innerWidth >= 1024 && land.offsetParent !== null;

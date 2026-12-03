@@ -42,7 +42,7 @@ The sections, in order (by `id`):
 | `#moduli` | Poseidon / Echo / Hygea cards | On tablet the cards lie sideways (text left, photo right). |
 | `#dashboard` (`.g2`, 2 screens) | The dashboard screenshot (it tilts up as you scroll), four benefits, a map close-up | |
 | `#fonte` | "From source / to tap" in glass letters (a gradient from cyan to white, or to navy in the light theme) | The two `.fonte__line` spans sway in opposite directions with scroll speed, using transforms only. An SVG displacement filter was dropped because it was grainy and heavy. |
-| `#percorso` | Roadmap S1–S4, pinned (`data-sc-act="pin"`, span 2.6) | The sensor ("rider") flies from `.fonte__dock` onto the roadmap on desktop. Stages light up as you scroll, and the rail runs from the S1 dot to the S4 dot (measured in JS). Under 640px it isn't pinned: stages light at 72% of the viewport height. The dots are solid cyan and glow when lit. |
+| `#percorso` | Roadmap S1–S4, pinned (`data-sc-act="pin"`, span 2.6) | The sensor ("rider") flies from `.fonte__dock` onto the roadmap on desktop. Stages light up as you scroll; there is no line between the dots (removed at the client's request). Under 640px it isn't pinned: stages light at 72% of the viewport height. The dots are solid cyan and glow when lit. |
 | `#mercato` | Market text plus a chart built by JS from `data-chart` | Bars grow from 0, left to right, once the chart enters the screen. The box is cyan in the dark theme and white glass with cyan bars in the light theme. |
 | `#team` | Four portraits | Four across from 768px, two by two on phones. |
 | `footer.closing#contact` | "Here's how to reach us" plus Contact us, the big WATER CONNECT lockup (as wide as the page lines), links | |
@@ -62,13 +62,13 @@ The sections, in order (by `id`):
 2. **i18n:** the `IT` array lists `[selector, index | 'all', 'html' | 'text' | attribute, Italian]`. The English is read from the DOM on first run. The choice is stored in `localStorage['wc-lang']`, and an early inline script in `<head>` sets `<html lang="it">` before paint. **When you add or change visible text, add or update its Italian entry.**
 3. **DOMContentLoaded:**
    - Lenis smooth scroll, paused during the intro and while the menu is open; anchor links scroll through Lenis.
-   - **Snapping** (inside the Lenis block): when a gesture ends, the page settles with the nearest screen centred. One-screen sections have one stop (their centre), `--h: 2` sections have two; the pinned roadmap and any screen taller than the viewport scroll freely between a top and a bottom stop. A gesture over 30px always moves to the next stop in its direction. Wheel waits 140ms after the last wheel event; touch, keys and scrollbar wait 160ms after the scroll. Anchor links go to the section's first stop. No snapping under reduced motion (Lenis is off).
+   - **Snapping** (inside the Lenis block): when a gesture ends, the page settles with the nearest screen centred. One-screen sections have one stop (their centre), `--h: 2` sections have two; the pinned roadmap and any screen taller than the viewport scroll freely between a top and a bottom stop. A gesture over 30px always moves to the next stop in its direction. Wheel waits 140ms after the last wheel event; touch, keys and scrollbar wait 160ms after the scroll. Anchor links go to the section's first stop. No snapping under reduced motion (Lenis is off), and none when the screen is too short to show some section's content whole below the bar (content measured with `scrollHeight`, per screen of the section; the pinned roadmap is exempt). In practice: snapping on desktop and tall tablets, free scrolling on phones and short windows.
    - The theme switch (`localStorage['wc-theme']`, applied early in `<head>`).
    - The bar hiding at the footer.
    - The `#fonte` sway.
    - Building the chart.
    - `ScrollCraft.mount(document)`.
-   - The roadmap rail and the rider.
+   - The roadmap stages and the rider.
    - The dashboard tilt.
    - Starting the chart animation.
 4. **Kit modules:** `assets/system.js`, `motion/motion.js`, `layout/layout.js`.
