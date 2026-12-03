@@ -68,14 +68,6 @@
 
   /* the light behind the glass: coloured orbs placed under each section's panels */
   main > section, footer.closing { background-repeat: no-repeat; }
-  .hero--product { background-image: radial-gradient(34% 44% at 50% 74%, var(--orb-c), transparent 70%), radial-gradient(26% 34% at 34% 88%, var(--orb-b), transparent 70%), radial-gradient(24% 32% at 70% 62%, var(--orb-g), transparent 70%), radial-gradient(30% 34% at 88% 12%, var(--orb-b), transparent 72%); }
-  #problema { background-image: radial-gradient(22% 30% at 14% 66%, var(--orb-c), transparent 70%), radial-gradient(20% 26% at 34% 84%, var(--orb-g), transparent 70%), radial-gradient(30% 44% at 86% 40%, var(--orb-b), transparent 72%); }
-  #moduli { background-image: radial-gradient(22% 34% at 20% 42%, var(--orb-c), transparent 70%), radial-gradient(22% 34% at 52% 70%, var(--orb-b), transparent 70%), radial-gradient(22% 34% at 84% 40%, var(--orb-g), transparent 70%); }
-  #dashboard { background-image: radial-gradient(30% 22% at 12% 30%, var(--orb-c), transparent 70%), radial-gradient(30% 22% at 88% 22%, var(--orb-b), transparent 70%), radial-gradient(26% 22% at 70% 80%, var(--orb-g), transparent 70%), radial-gradient(24% 20% at 20% 86%, var(--orb-b), transparent 70%); }
-  #percorso { background-image: radial-gradient(24% 40% at 22% 58%, var(--orb-b), transparent 70%), radial-gradient(28% 44% at 76% 52%, var(--orb-c), transparent 72%), radial-gradient(18% 26% at 64% 80%, var(--orb-g), transparent 70%); }
-  #mercato { background-image: radial-gradient(30% 50% at 78% 30%, rgb(255 255 255 / .38), transparent 70%), radial-gradient(26% 40% at 60% 90%, rgb(40 86 214 / .35), transparent 70%); }
-  #team { background-image: radial-gradient(18% 30% at 16% 56%, var(--orb-c), transparent 70%), radial-gradient(18% 30% at 40% 70%, var(--orb-b), transparent 70%), radial-gradient(18% 30% at 64% 52%, var(--orb-g), transparent 70%), radial-gradient(18% 30% at 88% 66%, var(--orb-c), transparent 70%); }
-  footer.closing { background-image: radial-gradient(30% 40% at 84% 16%, rgb(36 170 204 / .28), transparent 72%), radial-gradient(26% 36% at 10% 30%, rgb(40 86 214 / .25), transparent 72%); }
 
   /* the glass card: the client's recipe in the brand colours (#aab7c4 fill, the frost, the shadow in the navy),
      seamless with the ground: no border, no light lines, no inner highlight; every card, frame and dropdown is one */
@@ -183,15 +175,10 @@
   .steps h3 { margin: 0; font-size: var(--t-card); }
   .steps p { margin: 0; color: color-mix(in oklab, var(--p-ink) 80%, var(--p-muted)); }
   .device-stage { position: relative; display: grid; place-items: center; min-height: 100%; }
-  .device-stage::before { content: ""; position: absolute; inset: 8% 6%; border-radius: 50%; background: radial-gradient(closest-side, rgb(36 170 204 / .38), transparent); }
+  .device-stage__glow { position: absolute; inset: 8% 6%; width: auto; height: auto; pointer-events: none; }
   .device-stage img { position: relative; width: min(78%, 420px); height: auto; filter: drop-shadow(0 40px 50px rgb(2 0 20 / .6)); }
 
   /* market: the deck's bar chart, live HTML on the brand band */
-  .chart { margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--s-3); height: 100%; min-height: 560px; align-self: start; }
-  .chart__bars { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 10px; align-items: end; border-bottom: 1px solid color-mix(in oklab, var(--p-accent-ink) 30%, transparent); }
-  .chart__bar { position: relative; height: calc(var(--v) / 61.7 * 100%); border-radius: 8px 8px 0 0; background: linear-gradient(180deg, rgb(14 6 55 / .78), rgb(14 6 55 / .5)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 1px 0 0 rgb(255 255 255 / .12), 0 18px 30px -18px rgb(14 6 55 / .6); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
-  .chart__bar span { display: block; padding-top: 8px; text-align: center; font-family: var(--font-mono); font-size: 13px; color: var(--p-ink); }
-  .chart__years { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 10px; font-family: var(--font-mono); font-size: 13px; text-align: left; }
   .market-stat { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-stat); letter-spacing: -0.02em; margin: var(--s-7) 0 var(--s-1); }
   .footnote { font-size: 13px; margin-top: var(--s-6); }
   .footnote a { color: inherit; }
@@ -218,18 +205,12 @@
   @media (min-width: 1024px) and (max-width: 1279px) { #moduli .grid > .moduli__drift { grid-column: auto / span 4; } }
   @media (max-width: 1023px) {
     .device-stage { min-height: 360px; }
-    .chart { min-height: 340px; }
     .app-shot--map .app-shot__screen { aspect-ratio: 16 / 10; }
     #moduli .panel { --p-h: 340px; }
     .device-stage { min-height: 260px; margin-top: var(--s-7); }
     .device-stage img { width: auto; height: 260px; }
   }
   @media (max-width: 639px) {
-    .chart__bar span { display: none; }
-    .chart { min-height: 240px; }
-    .chart__bars { gap: 4px; }
-    .chart__years { display: flex; justify-content: space-between; }
-    .chart__years span:not(:first-child, :nth-child(6), :last-child) { display: none; }
     .app-shot--map { display: none; }
     #dashboard > .wrap > :last-child { margin-block: 0; }
     #dashboard { --hm: 1; }
@@ -341,14 +322,14 @@
   /* narrower screens: the words grow and take three or four lines, so the statement fills its screen */
   @media (min-width: 640px) and (max-width: 1023px) { #fonte .fonte__type { font-size: 19vw; } .fonte__row p { font-size: 22px; } }
   @media (max-width: 639px) { #fonte .fonte__type { font-size: 22vw; } .fonte__row p { font-size: 20px; } }
-  #fonte { background-image: radial-gradient(40% 50% at 30% 45%, rgb(36 170 204 / .28), transparent 70%), radial-gradient(30% 40% at 75% 60%, rgb(40 86 214 / .3), transparent 70%); }
 
   /* scroll (scroll-craft engine, structural rules only: the site keeps its own theme) */
   .sc-act--pinned { position: relative; }
   [data-sc-stage] { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
   [data-sc-reveal] { will-change: clip-path; }
   [data-sc-parallax] { will-change: transform; }
-  .hero__glow { position: absolute; inset: 6% 22% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(36 170 204 / .42), rgb(40 86 214 / .18) 55%, transparent); pointer-events: none; }
+  .hero__glow { position: absolute; inset: 6% 22% 0; pointer-events: none; }
+  .hero__glow svg, .device-stage__glow { display: block; width: 100%; height: 100%; }
   /* the roadmap act: the section is as tall as the engine makes it; its stage carries the padding */
   #percorso.percorso { padding: 0; }
   .percorso__stage { padding: var(--padt) 0 calc(var(--padb) + var(--bar)); }
@@ -369,11 +350,51 @@
   html.has-rider .rider { opacity: 1; }
   /* the dashboard rises from the table to face you; the market bars grow to their values */
   .app-shot.is-tilt { transform: perspective(1400px) rotateX(calc(var(--tilt, 0) * 20deg)) scale(calc(1 - var(--tilt, 0) * .08)); transform-origin: 50% 100%; will-change: transform; }
-  .chart.is-grow .chart__bar { transform: scaleY(var(--grow, 1)); transform-origin: bottom; }
-  .chart.is-grow .chart__bar span { opacity: calc((var(--grow, 1) - .85) * 6.7); }
+
+  /* the orb layer: under the section's content, never catching the pointer */
+  main > section, footer.closing { position: relative; }
+  .orbs { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+  main > section > .wrap, footer.closing > .wrap, .percorso__stage > .wrap { position: relative; z-index: 1; }
+
+  /* the market chart: built from data-chart by the script, sized in percent of its frame so it scales to any width;
+     with --grow (0 to 1, from the scroll) the bars rise one after another from left to right */
+  .chart { --n: 11; margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s-3); height: 100%; min-height: clamp(260px, 40vw, 560px); align-self: start; }
+  .chart__unit { font-family: var(--font-mono); font-size: 13px; color: color-mix(in oklab, var(--p-accent-ink) 75%, transparent); margin: 0; }
+  .chart__plot { position: relative; min-height: 0; }
+  .chart__grid { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+  .chart__grid li { position: absolute; left: 0; right: 0; bottom: var(--at); border-top: 1px dashed color-mix(in oklab, var(--p-accent-ink) 22%, transparent); }
+  .chart__grid span { position: absolute; right: 100%; top: 0; translate: -6px -50%; font-family: var(--font-mono); font-size: 13px; color: color-mix(in oklab, var(--p-accent-ink) 70%, transparent); }
+  .chart__bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(4px, 1vw, 12px); align-items: end; border-bottom: 1px solid color-mix(in oklab, var(--p-accent-ink) 35%, transparent); }
+  .chart__col { position: relative; height: calc(var(--v) / var(--max) * 100%); }
+  .chart__bar { position: absolute; inset: 0; border-radius: 8px 8px 0 0; transform-origin: bottom;
+    background: linear-gradient(180deg, rgb(14 6 55 / .82), rgb(14 6 55 / .55)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 18px 30px -18px rgb(14 6 55 / .6);
+    transform: scaleY(var(--k, 1)); }
+  .chart__val { position: absolute; left: 50%; bottom: 100%; translate: -50% -6px; font-family: var(--font-mono); font-size: clamp(11px, .95vw, 13px); color: var(--p-accent-ink); opacity: var(--o, 1); white-space: nowrap; }
+  .chart__years { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(4px, 1vw, 12px); font-family: var(--font-mono); font-size: clamp(11px, .95vw, 13px); text-align: center; margin: 0; padding: 0; list-style: none; }
+  /* bar i grows in its own slice of --grow, a little after the bar before it */
+  .chart.is-grow .chart__col { --k: clamp(0, calc((var(--grow, 1) * (var(--n) + 4) - var(--i)) / 4), 1); --o: clamp(0, calc((var(--grow, 1) * (var(--n) + 4) - var(--i) - 3.4) * 2), 1); }
+  .chart.is-grow .chart__bar { transform: scaleY(var(--k)); }
+  @media (max-width: 639px) {
+    .chart { padding-left: 24px; }
+    .chart__val { display: none; }
+    .chart__years li:not(:first-child, :nth-child(6), :last-child) { visibility: hidden; }
+    .chart__years { font-size: 11px; }
+  }
 </style>
 </head>
 <body>
+<!-- the light orbs: vector gradients, defined once; each section draws its own as SVG circles (percent radii
+     stay round at any screen shape) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="orb-c"><stop offset="0" stop-color="#24aacc"/><stop offset=".4" stop-color="#24aacc" stop-opacity=".55"/><stop offset=".72" stop-color="#24aacc" stop-opacity=".14"/><stop offset="1" stop-color="#24aacc" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orb-g"><stop offset="0" stop-color="#34c496"/><stop offset=".4" stop-color="#34c496" stop-opacity=".55"/><stop offset=".72" stop-color="#34c496" stop-opacity=".14"/><stop offset="1" stop-color="#34c496" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orb-b"><stop offset="0" stop-color="#2856d6"/><stop offset=".4" stop-color="#2856d6" stop-opacity=".55"/><stop offset=".72" stop-color="#2856d6" stop-opacity=".14"/><stop offset="1" stop-color="#2856d6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orb-w"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".72" stop-color="#ffffff" stop-opacity=".14"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orb-glow"><stop offset="0" stop-color="#24aacc" stop-opacity=".42"/><stop offset=".55" stop-color="#2856d6" stop-opacity=".18"/><stop offset="1" stop-color="#2856d6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orb-stage"><stop offset="0" stop-color="#24aacc" stop-opacity=".38"/><stop offset="1" stop-color="#24aacc" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
 <!-- type: product (hardware, site-kind tech)
      deal: hero product (the device cut-out on the stage), nav nav-mega, close close-word, footer footer-dark,
      rhythm brand-band (#mercato), buttons solid, mark arc replaced by the client's logo; palette: the client's own
@@ -464,6 +485,7 @@
 
 <main id="top">
   <section class="hero hero--product" data-sc-act="flow" data-enter aria-labelledby="hero-h">
+    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="50%" cy="74%" r="28.8%" fill="url(#orb-c)" opacity="0.55"/><circle cx="34%" cy="88%" r="22.1%" fill="url(#orb-b)" opacity="0.42"/><circle cx="70%" cy="62%" r="20.6%" fill="url(#orb-g)" opacity="0.34"/><circle cx="88%" cy="12%" r="24.0%" fill="url(#orb-b)" opacity="0.42"/></svg>
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__head">
         <div>
@@ -472,13 +494,14 @@
         </div>
       </div>
       <div class="hero__stage">
-        <div class="hero__glow" aria-hidden="true" data-sc-parallax="1.1"></div>
+        <div class="hero__glow" aria-hidden="true" data-sc-parallax="1.1"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-glow)"/></svg></div>
         <img class="is-cutout" data-sc-parallax="-1.2" src="img/device.png" alt="The Water Connect sensor: a dark grey module with the drop logo and a blue LED" width="494" height="669" fetchpriority="high" data-source="client" data-subject="Water Connect sensor">
       </div>
     </div></div>
   </section>
 
   <section class="section" id="problema" data-sc-act="flow" aria-labelledby="problema-h">
+    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="14%" cy="66%" r="19.1%" fill="url(#orb-c)" opacity="0.55"/><circle cx="34%" cy="84%" r="17.0%" fill="url(#orb-g)" opacity="0.34"/><circle cx="86%" cy="40%" r="26.9%" fill="url(#orb-b)" opacity="0.42"/></svg>
     <div class="wrap grid">
       <div class="span-5">
         <div class="section-head">
@@ -502,6 +525,7 @@
   </section>
 
   <section class="section" id="moduli" data-sc-act="flow" aria-labelledby="moduli-h">
+    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="20%" cy="42%" r="20.2%" fill="url(#orb-c)" opacity="0.55"/><circle cx="52%" cy="70%" r="20.2%" fill="url(#orb-b)" opacity="0.42"/><circle cx="84%" cy="40%" r="20.2%" fill="url(#orb-g)" opacity="0.34"/></svg>
     <div class="wrap">
       <div class="section-head">
         <h2 id="moduli-h">Three modules for three network risks</h2>
@@ -530,6 +554,7 @@
   </section>
 
   <section class="section g2" id="dashboard" data-sc-act="flow" aria-labelledby="dashboard-h">
+    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="12%" cy="30%" r="19.8%" fill="url(#orb-c)" opacity="0.55"/><circle cx="88%" cy="22%" r="19.8%" fill="url(#orb-b)" opacity="0.42"/><circle cx="70%" cy="80%" r="18.4%" fill="url(#orb-g)" opacity="0.34"/><circle cx="20%" cy="86%" r="16.9%" fill="url(#orb-b)" opacity="0.42"/></svg>
     <div class="wrap">
       <div class="group">
         <div class="grid">
@@ -556,6 +581,7 @@
   </section>
 
   <section class="section statement" id="fonte" data-sc-act="flow" data-moment="liquid-type" aria-labelledby="fonte-h">
+    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="30%" cy="45%" r="33.3%" fill="url(#orb-c)" opacity="0.2800000000000001"/><circle cx="75%" cy="60%" r="25.7%" fill="url(#orb-b)" opacity="0.3"/></svg>
     <div class="wrap">
       <span class="fonte__dock" aria-hidden="true"></span>
       <h2 class="fonte__type mo-lt__type" id="fonte-h" data-sc-parallax="-0.7">From source<br>to tap</h2>
@@ -565,6 +591,7 @@
 
   <section class="section percorso" id="percorso" data-sc-act="pin" data-sc-span="2.6" aria-labelledby="percorso-h">
     <div class="percorso__stage" data-sc-stage>
+    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="22%" cy="58%" r="22.9%" fill="url(#orb-b)" opacity="0.42"/><circle cx="76%" cy="52%" r="26.0%" fill="url(#orb-c)" opacity="0.55"/><circle cx="64%" cy="80%" r="16.0%" fill="url(#orb-g)" opacity="0.34"/></svg>
     <div class="wrap grid">
       <div class="span-6">
         <div class="section-head">
@@ -578,6 +605,7 @@
         </ol>
       </div>
       <div class="device-stage span-6 start-7">
+        <svg class="device-stage__glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-stage)"/></svg>
         <img src="img/device.png" alt="The Water Connect sensor in three-quarter view" width="494" height="669" loading="lazy" data-source="client" data-subject="Water Connect sensor">
       </div>
     </div>
@@ -585,6 +613,7 @@
   </section>
 
   <section class="section ground-brand" id="mercato" data-sc-act="flow" aria-labelledby="mercato-h">
+    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="78%" cy="30%" r="28.6%" fill="url(#orb-w)" opacity="0.38"/><circle cx="60%" cy="90%" r="23.9%" fill="url(#orb-b)" opacity="0.35"/></svg>
     <div class="wrap grid">
       <div class="span-5">
         <div class="section-head">
@@ -595,26 +624,12 @@
         <p>Water Connect works in real time, with AI and automation.</p>
         <p class="footnote">Source: <a href="https://market.us/" rel="noopener">market.us</a> (2024)</p>
       </div>
-      <figure class="chart span-6 start-7" data-sc-parallax="-0.6" role="img" aria-label="Market size in billions of US dollars, 2024 to 2034: 19, 21.4, 24.1, 27.1, 30.5, 34.3, 38.5, 43.4, 48.8, 54.9, 61.7">
-        <div class="chart__bars" aria-hidden="true">
-          <div class="chart__bar" style="--v:19"><span>19</span></div>
-          <div class="chart__bar" style="--v:21.4"><span>21.4</span></div>
-          <div class="chart__bar" style="--v:24.1"><span>24.1</span></div>
-          <div class="chart__bar" style="--v:27.1"><span>27.1</span></div>
-          <div class="chart__bar" style="--v:30.5"><span>30.5</span></div>
-          <div class="chart__bar" style="--v:34.3"><span>34.3</span></div>
-          <div class="chart__bar" style="--v:38.5"><span>38.5</span></div>
-          <div class="chart__bar" style="--v:43.4"><span>43.4</span></div>
-          <div class="chart__bar" style="--v:48.8"><span>48.8</span></div>
-          <div class="chart__bar" style="--v:54.9"><span>54.9</span></div>
-          <div class="chart__bar" style="--v:61.7"><span>61.7</span></div>
-        </div>
-        <div class="chart__years" aria-hidden="true"><span>2024</span><span>2025</span><span>2026</span><span>2027</span><span>2028</span><span>2029</span><span>2030</span><span>2031</span><span>2032</span><span>2033</span><span>2034</span></div>
-      </figure>
+      <figure class="chart span-6 start-7" data-sc-parallax="-0.6" data-chart='[[2024,19],[2025,21.4],[2026,24.1],[2027,27.1],[2028,30.5],[2029,34.3],[2030,38.5],[2031,43.4],[2032,48.8],[2033,54.9],[2034,61.7]]' data-max="70" data-unit="USD billion" role="img" aria-label="Market size in billions of US dollars, 2024 to 2034: 19, 21.4, 24.1, 27.1, 30.5, 34.3, 38.5, 43.4, 48.8, 54.9, 61.7"></figure>
     </div>
   </section>
 
   <section class="section" id="team" data-sc-act="flow" aria-labelledby="team-h">
+    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="16%" cy="56%" r="17.2%" fill="url(#orb-c)" opacity="0.55"/><circle cx="40%" cy="70%" r="17.2%" fill="url(#orb-b)" opacity="0.42"/><circle cx="64%" cy="52%" r="17.2%" fill="url(#orb-g)" opacity="0.34"/><circle cx="88%" cy="66%" r="17.2%" fill="url(#orb-c)" opacity="0.55"/></svg>
     <div class="wrap">
       <div class="section-head">
         <h2 id="team-h">The Water Connect team. <span class="muted">Four engineers, from sensor to model.</span></h2>
@@ -642,6 +657,7 @@
 </main>
 
 <footer class="footer closing footer--dark ground-inverse" id="contact" data-sc-act="flow" aria-labelledby="close-h">
+  <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="84%" cy="16%" r="25.7%" fill="url(#orb-c)" opacity="0.28"/><circle cx="10%" cy="30%" r="22.7%" fill="url(#orb-b)" opacity="0.25"/></svg>
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">
@@ -714,6 +730,20 @@
 /* scroll: mount the engine (parallax, the modules' wipes, the roadmap pin), then the page's own moves: the sensor
    that travels from the statement into the roadmap and lights its stages, the dashboard tilt, the market bars */
 addEventListener('DOMContentLoaded', function () {
+  // the market chart, built from its data: gridlines, one column per year (value + bar), the year row
+  document.querySelectorAll('.chart[data-chart]').forEach(function (fig) {
+    var rows = JSON.parse(fig.getAttribute('data-chart')), max = +fig.getAttribute('data-max') || Math.max.apply(null, rows.map(function (r) { return r[1]; }));
+    var fmt = function (v) { return String(v); };
+    fig.style.setProperty('--n', rows.length); fig.style.setProperty('--max', max);
+    var grid = [0, 20, 40, 60].filter(function (g) { return g <= max; }).map(function (g) {
+      return '<li style="--at:' + (g / max * 100) + '%"><span>' + g + '</span></li>'; }).join('');
+    var cols = rows.map(function (r, i) {
+      return '<div class="chart__col" style="--i:' + i + ';--v:' + r[1] + '"><span class="chart__val">' + fmt(r[1]) + '</span><div class="chart__bar"></div></div>'; }).join('');
+    var years = rows.map(function (r) { return '<li>' + r[0] + '</li>'; }).join('');
+    fig.innerHTML = '<p class="chart__unit" aria-hidden="true">' + fig.getAttribute('data-unit') + '</p>' +
+      '<div class="chart__plot" aria-hidden="true"><ul class="chart__grid">' + grid + '</ul><div class="chart__bars">' + cols + '</div></div>' +
+      '<ul class="chart__years" aria-hidden="true">' + years + '</ul>';
+  });
   if (window.ScrollCraft) ScrollCraft.mount(document);
   var html = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sec = document.getElementById('percorso'), steps = [].slice.call(sec.querySelectorAll('.steps > li'));
@@ -745,7 +775,7 @@ addEventListener('DOMContentLoaded', function () {
     }
     // the dashboard faces you as it comes up; the bars grow to the real figures
     if (shot) { var r = shot.getBoundingClientRect(); shot.style.setProperty('--tilt', (1 - ease(clamp((vh - r.top) / (vh * .75)))).toFixed(3)); }
-    if (chart) { var c = chart.getBoundingClientRect(); chart.style.setProperty('--grow', ease(clamp((vh - c.top) / (vh * .7))).toFixed(3)); }
+    if (chart) { var c = chart.getBoundingClientRect(); chart.style.setProperty('--grow', clamp((vh * .95 - c.top) / (vh * .75)).toFixed(3)); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
