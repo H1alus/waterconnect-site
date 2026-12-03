@@ -336,14 +336,14 @@
   #percorso.percorso { padding: 0; }
   .percorso__stage { padding: var(--padt) 0 calc(var(--padb) + var(--bar)); }
   .steps { position: relative; }
-  .steps::before, .steps::after { content: ""; position: absolute; left: 24px; top: 48px; bottom: 48px; width: 2px; border-radius: 2px; pointer-events: none; }
+  .steps::before, .steps::after { content: ""; position: absolute; left: 24px; top: var(--rail-t, 48px); bottom: var(--rail-b, 48px); width: 2px; border-radius: 2px; pointer-events: none; }
   .steps::before { background: rgb(244 247 249 / .12); }
   .steps::after { background: linear-gradient(180deg, #24aacc, #37b788); transform-origin: top; transform: scaleY(var(--rail, 1)); box-shadow: 0 0 12px rgb(36 170 204 / .55); }
   .steps > li > * { transition: opacity .45s ease, filter .45s ease; }
   html.sc-ready .steps > li:not(.is-on) > :not(.step-num) { opacity: .4; }
   html.sc-ready .steps > li:not(.is-on) .step-num { filter: grayscale(1) brightness(.55); box-shadow: none; }
   .steps .step-num { position: relative; z-index: 1; }
-  @media (max-width: 639px) { .steps::before, .steps::after { left: 20px; top: 44px; bottom: 44px; } }
+  @media (max-width: 639px) { .steps::before, .steps::after { left: 20px; } }
   /* on a phone the four stages are taller than one screen: the roadmap scrolls as a normal section (no pin) and each
      stage lights as it comes into view */
   @media (max-width: 639px) { #percorso.percorso { height: auto !important; } #percorso [data-sc-stage] { position: relative; height: auto; overflow: visible; } }
@@ -844,11 +844,12 @@ addEventListener('DOMContentLoaded', function () {
     svg.innerHTML = '<filter id="fonte-ripple" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="1" seed="7"/><feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>';
     document.body.append(svg);
     var turb = svg.querySelector('feTurbulence'), disp = svg.querySelector('feDisplacementMap');
-    var energy = 0, raf = 0, on = false, lastY = scrollY;
+    // want: what the scroll asks for, fading fast; energy eases toward it, so the ripple swells and settles gradually
+    var want = 0, energy = 0, raf = 0, on = false, lastY = scrollY;
     function tick(now) {
-      raf = 0; energy *= .92;
-      var sc = Math.min(40, energy);
-      if (sc < .6) { if (on) { type.style.removeProperty('--ripple'); on = false; } energy = 0; return; }
+      raf = 0; want *= .8; energy += (want - energy) * .22;
+      var sc = Math.min(22, energy);
+      if (sc < .5 && want < .5) { if (on) { type.style.removeProperty('--ripple'); on = false; } want = energy = 0; return; }
       disp.setAttribute('scale', sc.toFixed(1));
       turb.setAttribute('baseFrequency', (.006 + Math.sin(now / 900) * .0015).toFixed(4) + ' ' + (.013 + Math.sin(now / 700) * .003).toFixed(4));
       if (!on) { type.style.setProperty('--ripple', 'url(#fonte-ripple)'); on = true; }
@@ -858,7 +859,7 @@ addEventListener('DOMContentLoaded', function () {
       var v = Math.abs(scrollY - lastY); lastY = scrollY;
       var r = type.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return;
-      energy = Math.min(40, energy + Math.min(12, v * .35));
+      want = Math.min(22, want + Math.min(6, v * .2));
       if (!raf) raf = requestAnimationFrame(tick);
     }, { passive: true });
   })();
@@ -893,6 +894,14 @@ addEventListener('DOMContentLoaded', function () {
   }
   var rider = new Image(); rider.src = land.getAttribute('src'); rider.alt = ''; rider.className = 'rider'; rider.setAttribute('aria-hidden', 'true');
   document.body.appendChild(rider);
+  // the rail runs from the first stage's dot to the last one's, whatever the stages' heights
+  var list = sec.querySelector('.steps');
+  function railFit() {
+    var nums = list.querySelectorAll('.step-num'), L = list.getBoundingClientRect(), a = nums[0].getBoundingClientRect(), b = nums[nums.length - 1].getBoundingClientRect();
+    list.style.setProperty('--rail-t', (a.top + a.height / 2 - L.top).toFixed(1) + 'px');
+    list.style.setProperty('--rail-b', (L.bottom - b.top - b.height / 2).toFixed(1) + 'px');
+  }
+  railFit(); addEventListener('resize', railFit); document.fonts && document.fonts.ready.then(railFit);
   function frame() {
     var vh = innerHeight, s = sec.getBoundingClientRect();
     // the roadmap: pin progress lights the stages and fills the rail
