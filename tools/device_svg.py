@@ -121,6 +121,11 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 494 669" width="4
     <linearGradient id="d-logo-shade" x1="0" y1="{RC - 46}" x2="0" y2="{RC + 50}" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/>
     </linearGradient>
+    <!-- the ring's cast shadow: a short offset (the ring stands only a few mm proud), a soft fading edge,
+         and the body's own dark grey rather than black -->
+    <radialGradient id="d-ring-shadow">
+      <stop offset=".93" stop-color="#1c1c21" stop-opacity=".75"/><stop offset="1" stop-color="#202025" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
   <g clip-path="url(#d-sil)">
@@ -149,7 +154,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 494 669" width="4
 
   <!-- front details on the front plane, on its centre line -->
   <g transform="{FRONT}">
-    <ellipse cx="{cx + 3}" cy="{RC + 7}" rx="95" ry="100" fill="#141417" opacity=".55"/>
+    <ellipse cx="{cx + 1}" cy="{RC + 3}" rx="93.5" ry="98.5" fill="url(#d-ring-shadow)"/>
     <ellipse cx="{cx}" cy="{RC}" rx="91" ry="96" fill="url(#d-ring)"/>
     <ellipse cx="{cx}" cy="{RC}" rx="89.5" ry="94.5" fill="none" stroke="url(#d-ring-lip)" stroke-width="3"/>
     <ellipse cx="{cx}" cy="{RC}" rx="67" ry="71" fill="url(#d-well)"/>
