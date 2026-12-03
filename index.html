@@ -429,6 +429,14 @@
   }
   footer.closing .section-head--split { flex-direction: column; align-items: center; text-align: center; }
 
+  /* once the columns stack (under 1024) the words stand alone on the screen: they centre on it */
+  @media (max-width: 1023px) {
+    .hero__head, .hero__head > div, #problema .section-head, #percorso .section-head, #mercato .span-5, .fonte__row, #contact .closing__links .stack-4 { text-align: center; justify-items: center; }
+    .hero__head .hero__lead, #problema .section-head p, #mercato .section-head p, .fonte__row p, .footer__lede { margin-inline: auto; }
+    #problema .section-head, #percorso .section-head, #mercato .section-head { margin-inline: auto; }
+    .fonte__row { margin-inline: auto; } #fonte .fonte__type { text-align: center; }
+  }
+
   /* the image cards per width: on a tablet the module cards lie on their side (words left, photograph right),
      the team stands four-up from 768, the dashboard's list and map sit side by side */
   @media (min-width: 640px) and (max-width: 1023px) {
