@@ -351,12 +351,14 @@
   .steps { position: relative; }
   .steps::before, .steps::after { content: ""; position: absolute; left: 24px; top: var(--rail-t, 48px); bottom: var(--rail-b, 48px); width: 2px; border-radius: 2px; pointer-events: none; }
   .steps::before { background: rgb(244 247 249 / .12); }
-  .steps::after { background: linear-gradient(180deg, #24aacc, #37b788); transform-origin: top; transform: scaleY(var(--rail, 1)); box-shadow: 0 0 12px rgb(36 170 204 / .55); }
+  /* the lit rail: a 2px core with its glow painted inside an 18px-wide box, since the mask below would cut off a box-shadow */
+  .steps::after { left: 16px; width: 18px; border-radius: 0; background: linear-gradient(180deg, #24aacc, #37b788) center / 2px 100% no-repeat, linear-gradient(90deg, rgb(36 170 204 / 0), rgb(36 170 204 / .32), rgb(36 170 204 / 0)); clip-path: inset(0 0 calc((1 - var(--rail, 1)) * 100%) 0); }
+  .steps::before, .steps::after { -webkit-mask-image: var(--rail-mask, none); mask-image: var(--rail-mask, none); }
   .steps > li > * { transition: opacity .45s ease, filter .45s ease; }
   html.sc-ready .steps > li:not(.is-on) > :not(.step-num) { opacity: .4; }
   html.sc-ready .steps > li:not(.is-on) .step-num { opacity: .4; box-shadow: 0 0 0 0 rgb(36 170 204 / 0), 0 0 0 rgb(36 170 204 / 0); }
   .steps .step-num { position: relative; z-index: 1; }
-  @media (max-width: 639px) { .steps::before, .steps::after { left: 20px; } }
+  @media (max-width: 639px) { .steps::before { left: 20px; } .steps::after { left: 12px; } }
   /* on a phone the four stages are taller than one screen: the roadmap scrolls as a normal section (no pin) and each
      stage lights as it comes into view */
   @media (max-width: 639px) { #percorso.percorso { height: auto !important; } #percorso [data-sc-stage] { position: relative; height: auto; overflow: visible; } }
@@ -1154,6 +1156,14 @@ addEventListener('DOMContentLoaded', function () {
     var nums = list.querySelectorAll('.step-num'), L = list.getBoundingClientRect(), a = nums[0].getBoundingClientRect(), b = nums[nums.length - 1].getBoundingClientRect();
     list.style.setProperty('--rail-t', (a.top + a.height / 2 - L.top).toFixed(1) + 'px');
     list.style.setProperty('--rail-b', (L.bottom - b.top - b.height / 2).toFixed(1) + 'px');
+    // and stops short of every dot's edge: a mask with a gap around each dot, so the line runs between the circles, not through them
+    var top = a.top + a.height / 2, stops = [], at = 0;
+    [].forEach.call(nums, function (n) {
+      var r = n.getBoundingClientRect(), c = r.top + r.height / 2 - top, g = r.height / 2 + 6;
+      stops.push('#000 ' + at.toFixed(1) + 'px', '#000 ' + (c - g).toFixed(1) + 'px', 'transparent ' + (c - g).toFixed(1) + 'px', 'transparent ' + (c + g).toFixed(1) + 'px');
+      at = c + g;
+    });
+    list.style.setProperty('--rail-mask', 'linear-gradient(180deg, transparent 0, ' + stops.slice(4).join(', ') + ')');
   }
   railFit(); addEventListener('resize', railFit); document.fonts && document.fonts.ready.then(railFit);
   function frame() {

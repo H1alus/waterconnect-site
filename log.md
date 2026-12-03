@@ -75,3 +75,6 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### Entrance drop in the light theme
 - **Water blue:** on the light ground the entrance drop looked grey (its base is a translucent navy). In the light theme it now fills with water blue, with a deeper blue rim and glow; the dark theme is unchanged.
+
+### Roadmap rail
+- **Rail between the dots:** the S1–S4 line stops 6px short of each circle's edge (a mask measured from the dots) instead of running through them. The lit part fills by clip-path, and its glow is painted inside the line's box so the mask doesn't cut it.
