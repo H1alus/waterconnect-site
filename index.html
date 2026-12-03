@@ -193,9 +193,6 @@
 
   /* the footer's columns share the width evenly, whatever their words */
   #contact .closing__links > .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  /* the name set wide: sized so "Water Connect" ends on the right line */
-  .close__word { font-size: 13.4vw; line-height: 1.04; overflow: visible; }
-  @media (min-width: 1440px) { .close__word { font-size: 193px; } }
 
   @media (max-width: 1279px) {
     #moduli .panel { --p-h: 160px; }
@@ -221,12 +218,11 @@
     .steps > li { padding-block: var(--s-6); grid-template-columns: 44px minmax(0, 1fr); }
     .steps .step-num { width: 40px; height: 40px; }
     .device-stage { display: none; }
-    .close__word { font-size: 11.6vw; white-space: nowrap; }
     #team .tile__head h3 { font-size: 16px; }
     #team .tile__facts { font-size: 14px; }
     .hero--product h1 { font-size: 34px; }
     .pics { gap: 12px; }
-    #moduli .panel { --p-h: 250px; }
+    #moduli .panel { --p-h: 200px; }
     #moduli { --hm: 2; }
   }
   @media (min-width: 640px) and (max-width: 1023px) { #problema, #moduli, #team, #dashboard { --h: 2 } }
@@ -389,6 +385,75 @@
     .chart__years li:not(:first-child, :nth-child(6), :last-child) { visibility: hidden; }
     .chart__years { font-size: 11px; }
   }
+
+  /* bigger type throughout: every step of the scale one notch up, at every width */
+  :root {
+    --t-label: 14px; --t-small: 15px; --t-body: 18px; --t-lead: 20px; --t-card: 20px; --t-h3: 26px;
+    --t-h2: clamp(34px, 2.1vw + 25.8px, 56px);
+    --t-stat: clamp(32px, 1.14vw + 27.5px, 44px);
+    --ly-h1: calc(var(--ly-scale) * clamp(42px, 3.6vw + 28px, 84px));
+    --ly-lead: clamp(19px, .38vw + 17.5px, 23px);
+  }
+  @media (min-width: 1024px) { :root { --t-lead: 23px; --t-card: 23px; --t-h3: 32px; } }
+  body { font-size: var(--t-body); }
+  .section-head p, .fonte__row p { font-size: var(--t-lead); }
+  #dashboard .rows p, #team .tile__facts { font-size: var(--t-body); }
+  .footnote { font-size: 14px; }
+  .chart__unit, .chart__grid span { font-size: 14px; }
+  .nav__link { font-size: 16px; }
+  @media (min-width: 640px) and (max-width: 1023px) { .fonte__row p { font-size: 24px; } }
+  @media (max-width: 639px) {
+    .fonte__row p { font-size: 21px; }
+    .hero--product h1 { font-size: 37px; }
+    #team .tile__head h3 { font-size: 18px; }
+    #team .tile__facts { font-size: 16px; }
+  }
+
+  @media (max-width: 379px) { .hero--product h1 { font-size: 34px; } #moduli .panel { --p-h: 140px; } }
+
+  /* the section texts on the page's centre line: headings and their lines centred, two-column rows centred on
+     each other, every one-screen section's content centred in its screen */
+  #moduli .section-head, #team .section-head, #dashboard .section-head { margin-inline: auto; text-align: center; justify-items: center; }
+  #dashboard .section-head { max-width: 860px; }
+  #moduli > .wrap, #team > .wrap { justify-content: center; }
+  #problema > .wrap.grid, #mercato > .wrap.grid, .percorso__stage > .wrap.grid { align-content: center; }
+  .percorso__stage > .wrap.grid { height: 100%; }
+  @media (min-width: 1024px) {
+    #problema > .wrap.grid, #mercato > .wrap.grid, .percorso__stage > .wrap.grid, #dashboard .group + .grid { align-items: center; }
+    #dashboard .group + .grid > * { align-self: center; }
+    .chart { align-self: center; height: auto; }
+    #moduli .panel { --p-h: 260px; }
+  }
+  footer.closing .section-head--split { flex-direction: column; align-items: center; text-align: center; }
+
+  /* the image cards per width: on a tablet the module cards lie on their side (words left, photograph right),
+     the team stands four-up from 768, the dashboard's list and map sit side by side */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #moduli .grid > .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: var(--s-6); }
+    #moduli .card > :not(.panel) { grid-column: 1; }
+    #moduli .card > .t-label { grid-row: 2; } #moduli .card > h3 { grid-row: 3; } #moduli .card > p:not(.t-label) { grid-row: 4; }
+    #moduli .card > .panel { grid-column: 2; grid-row: 1 / -1; margin: 0; height: auto; min-height: 200px; align-self: stretch; }
+    .pics .pic-tall { aspect-ratio: 16 / 9; }
+    #moduli { --h: 1; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    #team .grid > .tile.span-3 { grid-column: auto / span 3; }
+    #team { --h: 1; }
+    #dashboard .group + .grid > .rows { grid-column: 1 / span 6; }
+    #dashboard .group + .grid > .app-shot--map { grid-column: 7 / -1; align-self: center; }
+    #dashboard .group + .grid > * { align-self: center; }
+  }
+
+  /* the footer's lockup: the drop and WATER CONNECT in the bar's colours, set as wide as the page's lines
+     (where the big name stood); the mark is twice the name's size, as in the bar */
+  .close__lockup { --lk: calc(min(100vw - 2 * var(--gut), 1280px) / 11); display: flex; align-items: center; gap: calc(var(--lk) * .625); margin-top: auto; text-decoration: none; }
+  .close__lockup .logo-mark { width: calc(var(--lk) * 1.375); height: calc(var(--lk) * 2); flex: none; }
+  .close__lockup .logo-name { font-size: var(--lk); line-height: 1; letter-spacing: -0.02em; }
+
+  /* the bar leaves at the footer: a small dip, then up out of sight; it drops back with a light bounce */
+  header.nav .nav__bar { transition: transform .5s cubic-bezier(.3, 1.45, .55, 1), opacity .3s ease; }
+  header.nav.is-away .nav__bar { transform: translateY(calc(-100% - var(--bar-top) - 24px)); opacity: 0; pointer-events: none;
+    transition: transform .55s cubic-bezier(.5, -0.45, .75, .1), opacity .25s ease .3s; }
 </style>
 </head>
 <body>
@@ -566,9 +631,9 @@
     <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="12%" cy="30%" r="19.8%" fill="url(#orb-c)" opacity="0.55"/><circle cx="88%" cy="22%" r="19.8%" fill="url(#orb-b)" opacity="0.42"/><circle cx="70%" cy="80%" r="18.4%" fill="url(#orb-g)" opacity="0.34"/><circle cx="20%" cy="86%" r="16.9%" fill="url(#orb-b)" opacity="0.42"/></svg>
     <div class="wrap">
       <div class="group">
-        <div class="grid">
-          <div class="span-6"><h2 id="dashboard-h">The Water Connect dashboard</h2></div>
-          <p class="span-6 start-7">Every sensor in the network on one map, with its quality, pressure and flow. When a reading leaves its range, the alert arrives with the exact spot.</p>
+        <div class="section-head">
+          <h2 id="dashboard-h">The Water Connect dashboard</h2>
+          <p>Every sensor in the network on one map, with its quality, pressure and flow. When a reading leaves its range, the alert arrives with the exact spot.</p>
         </div>
         <div class="app-shot" role="img" aria-label="The Water Connect dashboard: gauges on the left, the network map with its sensors in the middle, the alert list on the right">
           <div class="app-shot__bar" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -673,12 +738,11 @@
         <div><h2 id="close-h">Here's how to reach us</h2></div>
         <a class="btn btn--primary" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry">Contact us<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
-      <p class="close__word" aria-hidden="true" data-sc-parallax="-1.2">Water Connect</p>
+      <a class="close__lockup" href="#top" aria-label="Water Connect, back to the top" data-sc-parallax="-1.2"><img class="logo-mark" src="img/logo-mark.svg" alt="" width="22" height="32"><span class="logo-name"><span class="logo-name__w">WATER</span> CONNECT</span></a>
     </div>
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><img class="logo-mark" src="img/logo-mark.svg" alt="" width="22" height="32"><span class="logo-name" aria-label="Water Connect"><span class="logo-name__w">WATER</span> CONNECT</span></a>
           <p class="footer__lede">Smart IoT monitoring for water leaks and pollution.</p>
         </div>
         <div class="span-2 footer__col"><h3>Modules</h3><ul><li><a href="#moduli">Poseidon, Echo, Hygea</a></li><li><a href="#problema">The problem</a></li></ul></div>
@@ -748,6 +812,13 @@ addEventListener('DOMContentLoaded', function () {
       bands.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < b.bottom && r.bottom > b.top) over = true; });
       nav.classList.toggle('is-over-light', over);
     }
+    addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
+  })();
+  // the bar leaves once the footer takes the screen, and comes back above it
+  (function () {
+    var nav = document.querySelector('header.nav'), foot = document.querySelector('footer.closing');
+    if (!nav || !foot) return;
+    function check() { nav.classList.toggle('is-away', !nav.classList.contains('is-open') && foot.getBoundingClientRect().top < innerHeight * .55); }
     addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
   })();
   // the market chart, built from its data: gridlines, one column per year (value + bar), the year row
