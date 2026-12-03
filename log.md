@@ -89,3 +89,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### Tab title
 - **Just the name:** the browser tab reads "Water Connect" in both languages (the Italian title entry was dropped).
+
+### Fixes
+- **Logo link to the top:** clicking WATER CONNECT in the bar (or the footer lockup) scrolled to the bottom. The snap stop for the top is 0, and `0 || last` fell through to the last stop; it now checks for undefined.
+- **Sensor clear of "See the roadmap":** on desktop the sensor parked in the statement section sat on the link. Its dock moved up (top 30%) into the space right of "to tap".

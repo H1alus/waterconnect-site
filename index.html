@@ -358,6 +358,8 @@
   @media (max-width: 639px) { #percorso.percorso { height: auto !important; } #percorso [data-sc-stage] { position: relative; height: auto; overflow: visible; } }
   /* the sensor that travels from the statement down into the roadmap */
   .fonte__dock { position: absolute; right: 0; top: 46%; width: clamp(140px, 13vw, 200px); aspect-ratio: 494 / 669; pointer-events: none; }
+  /* on desktop the dock sits higher, in the empty space right of "to tap", so the sensor parked there clears "See the roadmap" below it */
+  @media (min-width: 1024px) { .fonte__dock { top: 30%; } }
   #fonte .wrap { position: relative; }
   .rider { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; transform-origin: 50% 50%; will-change: transform; filter: drop-shadow(0 30px 40px rgb(2 0 20 / .6)) drop-shadow(0 0 40px rgb(36 170 204 / .25)); opacity: 0; transition: opacity .3s ease; }
   html.has-rider #percorso .device-stage img { visibility: hidden; }
@@ -1072,7 +1074,8 @@ addEventListener('DOMContentLoaded', function () {
     function stopFor(el) {
       var s = el.closest('main > section, body > section, footer.closing') || el, top = s.getBoundingClientRect().top + scrollY;
       var st = stops().pts;
-      return st.filter(function (p) { return p >= top - innerHeight / 2 - 1; })[0] || st[st.length - 1];
+      var first = st.filter(function (p) { return p >= top - innerHeight / 2 - 1; })[0];
+      return first === undefined ? st[st.length - 1] : first;   // the top stop is 0, so no ||
     }
     var timer = 0, start = null, snapping = false;
     function settle() {
