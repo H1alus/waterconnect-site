@@ -63,3 +63,5 @@ If you want to see what a filled-in table looks like, and which shapes tend to
 collide, read `EXAMPLES.md` in the scroll-craft repository. Treat it as
 illustration only: those rows are somebody else's builds and they do **not**
 constrain yours.
+
+| water-connect | object-led chapters (one travelling product across distinct scenes) | floating glass bar | parallax planes (glow lags, sensor rises) | flow, flow, reveal, tilt, hold, pin (peak), grow, flow, close | type close with the name set wide | the sensor leaves the statement and rides the pinned roadmap, lighting S1 to S4 |
