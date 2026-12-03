@@ -58,7 +58,7 @@ The sections, in order (by `id`):
 
 ### Scripts (end of `<body>`)
 
-1. **Entrance timeline:** draw, then the name at 3.4 s, then the flight at 5.2 s; it lands on `animationend` with a 1.7 s fallback.
+1. **Entrance timeline:** draw (CSS animations), then the name 0.4 s after the last logo part's `intro-fill` ends, then the flight 0.9 s after `intro-reveal` ends. It lands on `animationend` with a 1.7 s fallback. Don't go back to fixed timers: on scaled laptop displays the CSS animations start late and the name arrived over the water. Wall-clock fallbacks fire only for a hidden tab (6.5/8.5 s), with a 12 s backstop.
 2. **i18n:** the `IT` array lists `[selector, index | 'all', 'html' | 'text' | attribute, Italian]`. The English is read from the DOM on first run. The choice is stored in `localStorage['wc-lang']`, and an early inline script in `<head>` sets `<html lang="it">` before paint. **When you add or change visible text, add or update its Italian entry.**
 3. **DOMContentLoaded:**
    - Lenis smooth scroll, paused during the intro and while the menu is open; anchor links scroll through Lenis.

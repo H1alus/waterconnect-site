@@ -246,7 +246,7 @@
     transition: background-color .5s ease, opacity .5s ease .25s;
   }
   html.intro-on .nav__logo { opacity: 0; }
-  .intro__lockup { display: flex; align-items: center; gap: calc(var(--mh) * 10 / 32); transform: translateX(var(--shift, 0px)); transform-origin: 0 50%; will-change: transform; }
+  .intro__lockup { display: flex; align-items: center; gap: calc(var(--mh) * 10 / 32); transform: translateX(var(--shift, 0px)); transform-origin: 0 50%; }
   /* on a phone the drop falls and is drawn larger, then settles to the lockup's size as the name arrives */
   @media (max-width: 639px) { .intro__mark { scale: 2.2; transform-origin: 50% 50%; } .intro.is-name .intro__mark { animation: intro-settle .8s cubic-bezier(.65,0,.25,1) forwards; } @keyframes intro-settle { to { scale: 1; } } }
   .intro__mark { height: var(--mh); width: auto; overflow: visible; }
@@ -1006,7 +1006,7 @@
     lockup.addEventListener('animationend', function (e) { if (e.animationName === 'intro-fly') land(); });
     at(1700, land);   // if the animation never reports its end (a hidden tab)
   }
-  function skip() { timers.forEach(clearTimeout); timers = []; intro.classList.add('is-draw'); intro.querySelectorAll('.intro__drop, .intro__splash, .intro__ripples, .intro__water').forEach(function (g) { g.style.animation = 'none'; g.style.opacity = 0; }); var lg = intro.querySelector('.intro__logo'); lg.style.animation = 'none'; lg.style.transform = 'none'; intro.querySelectorAll('.intro__cut').forEach(function (c) { c.style.animation = 'none'; c.style.transform = 'translateY(-20000px)'; }); intro.querySelectorAll('.intro__shape').forEach(function (p) { p.style.animation = 'none'; p.style.fillOpacity = 1; p.style.strokeOpacity = 0; }); fly(); }
+  function skip() { named = flown = true; timers.forEach(clearTimeout); timers = []; intro.classList.add('is-draw'); intro.querySelectorAll('.intro__drop, .intro__splash, .intro__ripples, .intro__water').forEach(function (g) { g.style.animation = 'none'; g.style.opacity = 0; }); var lg = intro.querySelector('.intro__logo'); lg.style.animation = 'none'; lg.style.transform = 'none'; intro.querySelectorAll('.intro__cut').forEach(function (c) { c.style.animation = 'none'; c.style.transform = 'translateY(-20000px)'; }); intro.querySelectorAll('.intro__shape').forEach(function (p) { p.style.animation = 'none'; p.style.fillOpacity = 1; p.style.strokeOpacity = 0; }); fly(); }
   // the fall starts above the screen's top edge: the distance in the mark's own units
   var mk = intro.querySelector('.intro__mark'), r = mk.getBoundingClientRect();
   if (r.height) {
@@ -1017,8 +1017,21 @@
   centre();
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(centre);
   requestAnimationFrame(function () { intro.classList.add('is-draw'); });
-  at(3400, function () { intro.classList.add('is-name'); });
-  at(5200, fly);
+  // the name and the flight follow the animations' own clock, not the wall clock: on a slow first paint (a high-DPI
+  // screen with display scaling paints many more pixels) the CSS animations start late, and fixed timers used to
+  // bring the name in over the water and the unfilled logo. The name comes .4 s after the logo's last part has
+  // filled, the flight .9 s after the name is fully revealed
+  var named = false, flown = false;
+  function showName() { if (named) return; named = true; centre(); intro.classList.add('is-name'); }
+  function goFly() { if (flown) return; flown = true; fly(); }
+  intro.addEventListener('animationend', function (e) {
+    if (e.animationName === 'intro-fill' && e.target.style.getPropertyValue('--i').trim() === '4') at(400, showName);
+    if (e.animationName === 'intro-reveal') at(900, goFly);
+  });
+  // fallbacks: a hidden tab runs no animations, so there the timers carry on; a visible one only gets a late backstop
+  at(6500, function () { if (document.hidden) showName(); });
+  at(8500, function () { if (document.hidden) goFly(); });
+  at(12000, showName); at(13500, goFly);
   intro.addEventListener('click', skip, { once: true });
   addEventListener('keydown', function k() { removeEventListener('keydown', k); if (intro.isConnected && !intro.classList.contains('is-fly')) skip(); });
 })();
