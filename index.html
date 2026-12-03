@@ -344,6 +344,9 @@
   html.sc-ready .steps > li:not(.is-on) .step-num { filter: grayscale(1) brightness(.55); box-shadow: none; }
   .steps .step-num { position: relative; z-index: 1; }
   @media (max-width: 639px) { .steps::before, .steps::after { left: 20px; top: 44px; bottom: 44px; } }
+  /* on a phone the four stages are taller than one screen: the roadmap scrolls as a normal section (no pin) and each
+     stage lights as it comes into view */
+  @media (max-width: 639px) { #percorso.percorso { height: auto !important; } #percorso [data-sc-stage] { position: relative; height: auto; overflow: visible; } }
   /* the sensor that travels from the statement down into the roadmap */
   .fonte__dock { position: absolute; right: 0; top: 46%; width: clamp(140px, 13vw, 200px); aspect-ratio: 494 / 669; pointer-events: none; }
   #fonte .wrap { position: relative; }
@@ -782,8 +785,15 @@ addEventListener('DOMContentLoaded', function () {
     var vh = innerHeight, s = sec.getBoundingClientRect();
     // the roadmap: pin progress lights the stages and fills the rail
     var p = clamp(-s.top / Math.max(1, s.height - vh));
-    steps.forEach(function (li, i) { li.classList.toggle('is-on', p >= .06 + i * .24); });
-    sec.style.setProperty('--rail', clamp((p - .06) / .72).toFixed(3));
+    if (innerWidth < 640) {
+      // no pin on a phone: a stage lights when it reaches the lower third of the screen
+      var line = vh * .72, f = steps[0].getBoundingClientRect().top, l = steps[steps.length - 1].getBoundingClientRect().top;
+      steps.forEach(function (li) { li.classList.toggle('is-on', li.getBoundingClientRect().top < line); });
+      sec.style.setProperty('--rail', clamp((line - f) / Math.max(1, l - f)).toFixed(3));
+    } else {
+      steps.forEach(function (li, i) { li.classList.toggle('is-on', p >= .06 + i * .24); });
+      sec.style.setProperty('--rail', clamp((p - .06) / .72).toFixed(3));
+    }
     // the sensor: from the statement's dock down onto the roadmap, then it turns as the stages pass
     var on = innerWidth >= 1024 && land.offsetParent !== null;
     html.classList.toggle('has-rider', on);
