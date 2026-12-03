@@ -52,7 +52,7 @@ The sections, in order (by `id`):
 - **Brand colours:** `#0e0637` navy, `#24aacc` cyan, `#f4f7f9` off-white, `#aab7c4` grey. The theme is set by the `--p-*` tokens on `:root`, and `assets/system.css` builds `--bg`, `--ink` and the rest from them.
 - **Light theme:** `html[data-theme="light"]` overrides the tokens: ground `#f4f7f9`, ink navy, accent text `#0f7f9e`, buttons still `#24aacc`. The light-theme rules sit together near the end of the second `<style>` block. Anything new with a hardcoded colour needs a light-theme rule.
 - **Glass cards:** `.glass-card, .card, .app-shot, #team .tile__media, .menu-card` share fill `--gc-bg`, `backdrop-filter: blur(31px) saturate(160%)`, no borders and no white edges (the client asked for seamless cards). Keep the backdrop blur: removing it was reverted.
-- **Light orbs:** each section has an `<svg class="orbs">` with circles filled from shared gradients (`#orb-c`, `#orb-g`, `#orb-b`). They use `overflow: visible` so the light flows across section edges without seams. Don't clip them. With a mouse, an orb under the cursor (within 62% of its radius) leans, stretches and brightens toward it, by inline transforms on its circle, run in rAF only while one is active. There is no general cursor glow, at the client's request.
+- **Light orbs:** each section has an `<svg class="orbs">` with circles filled from shared gradients (`#orb-c`, `#orb-g`, `#orb-b`). They use `overflow: visible` so the light flows across section edges without seams. Don't clip them. With a mouse, an orb under the cursor (within 80% of its radius) drifts, stretches and brightens toward it. It's drawn with the SVG `transform` attribute (not CSS transforms, which Firefox renders differently on SVG shapes) and runs in rAF only while one is active. There is no general cursor glow, at the client's request.
 - **Type:** IBM Plex Sans/Mono (Google Fonts); Open Sauce One 700 (jsDelivr `@fontsource/open-sauce-one@5.3.0`) for the WATER CONNECT name. The type scale is bumped up from the kit's defaults (tokens `--t-*` and `--ly-*`).
 - **Centring:** section heads are centred; when columns stack below 1024px, their text centres too.
 
@@ -108,6 +108,7 @@ Installed at `~/.claude/plugins/cache/nateherk/nateherk-design/0.3.1/skills/scro
 
 ## Working notes
 
+- **Firefox:** `/usr/bin/firefox` plus `/snap/bin/geckodriver` are installed. Start `geckodriver --port 4444`, open a session with `moz:firefoxOptions.args: ["-headless"]` (add `prefs: {"layout.css.devPixelsPerPx": "1.5"}` to mimic a laptop's 150% display scaling), and drive it over the WebDriver HTTP API (url, execute/sync, actions, screenshot).
 - **Verifying in the browser pane:** when the pane is hidden it doesn't run `requestAnimationFrame` or CSS animations, so screenshots go stale. Verify with JS measurements instead: dispatch `scroll` events by hand, or seek animations with `getAnimations({subtree:true})` and set `currentTime`.
 - **Performance:** the client rejected changes that altered the look (removing the card blur, rebuilding the entrance). Look for wins that keep the appearance the same.
 - **Commits:** each commit ends with the Co-Authored-By line given in the session. Push to `origin main`.
