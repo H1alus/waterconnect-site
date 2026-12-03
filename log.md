@@ -53,3 +53,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Team and docs
 - **Portrait:** Vincenzo Altomare's new photo, with corrected contrast and the background removed (supplied by the client).
 - **Docs:** added `CLAUDE.md` (skills, site structure, repo) and this `log.md`.
+
+### Product names
+- **Modules:** Poseidon, Echo and Hygea are set as names (Open Sauce One Bold, cyan, 30–42px) instead of small labels.
+- **Olympus:** the dashboard's name sits above its heading, in the same face, larger.

@@ -528,6 +528,11 @@
   html[data-theme="light"] .theme-toggle { background: rgb(14 6 55 / .06); }
   html[data-theme="light"] .logo-name, html[data-theme="light"] .intro__name { color: #0e0637; }
   html[data-theme="light"] .card .t-label { color: #0f7f9e; }
+  /* product names (Poseidon, Echo, Hygea, Olympus) in the lockup's face, so they read as names, not labels */
+  .product-name, .card .t-label.product-name { font-family: "Open Sauce One", var(--font-display); font-weight: 700; font-size: clamp(30px, 1.4vw + 24px, 42px); line-height: 1.05; letter-spacing: -0.01em; color: #24aacc; }
+  #dashboard .section-head .product-name--lead { margin: 0 0 var(--s-2); max-width: none; line-height: 1.05; font-size: clamp(36px, 2vw + 28px, 56px); color: #24aacc; }
+  html[data-theme="light"] #dashboard .section-head .product-name--lead { color: #0f7f9e; }
+  html[data-theme="light"] .product-name, html[data-theme="light"] .card .t-label.product-name { color: #0f7f9e; }
   html[data-theme="light"] .app-shot__bar i { background: rgb(14 6 55 / .2); }
   html[data-theme="light"] .steps::before { background: rgb(14 6 55 / .12); }
   html[data-theme="light"] .hero--product .hero__stage > img.is-cutout { filter: drop-shadow(0 40px 50px rgb(14 6 55 / .3)) drop-shadow(0 0 60px rgb(36 170 204 / .25)); }
@@ -695,19 +700,19 @@
       </div>
       <div class="grid" data-sc-parallax="1">
         <article class="card card--row span-4">
-          <p class="t-label">Poseidon</p>
+          <p class="t-label product-name">Poseidon</p>
           <h3>Detects contamination</h3>
           <p>Safeguards against contamination: it measures water quality continuously and alerts you the moment a pollutant enters.</p>
           <div class="panel panel--inset"><img width="1024" height="683" src="img/outfall.jpg" srcset="img/outfall-480.jpg 480w, img/outfall.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="An outfall pouring water into a river among reeds" loading="eager" decoding="async" data-source="client" data-subject="outfall into a river"></div>
         </article>
         <article class="card card--row span-4">
-          <p class="t-label">Echo</p>
+          <p class="t-label product-name">Echo</p>
           <h3>Finds leaks and theft</h3>
           <p>Prevents water loss and theft: it spots pressure drops and unusual draws and points to the stretch of pipe to check.</p>
           <div class="panel panel--inset"><img width="1024" height="576" src="img/leak.jpg" srcset="img/leak-360.jpg 360w, img/leak.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="A buried pipe spraying water from a break" loading="eager" decoding="async" data-source="client" data-subject="leak from a buried pipe"></div>
         </article>
         <article class="card card--row span-4">
-          <p class="t-label">Hygea</p>
+          <p class="t-label product-name">Hygea</p>
           <h3>Proves the water is safe</h3>
           <p>Guarantees safe water compliance: it keeps the quality record regulators ask for, from source to tap.</p>
           <div class="panel panel--inset"><img width="720" height="480" src="img/tap.jpg" srcset="img/tap-480.jpg 480w, img/tap.jpg 720w" sizes="(max-width: 639px) 100vw, 50vw" alt="A hand filling a glass of water at the tap" loading="eager" decoding="async" data-source="client" data-subject="water from the tap"></div>
@@ -721,6 +726,7 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
+          <p class="product-name product-name--lead">Olympus</p>
           <h2 id="dashboard-h">The Water Connect dashboard</h2>
           <p>Every sensor in the network on one map, with its quality, pressure and flow. When a reading leaves its range, the alert arrives with the exact spot.</p>
         </div>
@@ -876,7 +882,7 @@
       'Garantisce la conformità dell’acqua potabile: conserva lo storico della qualità richiesto dagli enti di controllo, dalla fonte al rubinetto.']],
     ['#moduli .panel img', 'all', 'alt', ['Uno scarico che riversa acqua in un fiume tra i canneti', 'Un tubo interrato che spruzza acqua da una rottura', 'Una mano che riempie un bicchiere d’acqua al rubinetto']],
     ['#dashboard-h', 0, 'html', 'La dashboard di Water Connect'],
-    ['#dashboard .section-head p', 0, 'html', 'Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata. Quando una lettura esce dal suo intervallo, l’allerta arriva con il punto esatto.'],
+    ['#dashboard .section-head p:not(.product-name)', 0, 'html', 'Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata. Quando una lettura esce dal suo intervallo, l’allerta arriva con il punto esatto.'],
     ['#dashboard .app-shot', 'all', 'aria-label', ['La dashboard di Water Connect: indicatori a sinistra, la mappa della rete con i sensori al centro, l’elenco degli allarmi a destra', 'Dettaglio della mappa: sensori lungo il fiume, collegati da una linea luminosa']],
     ['#dashboard .rows .rows__name', 'all', 'html', [
       'Riduzione dei costi<p>Costi operativi più bassi fermando le perdite in anticipo.</p>',
