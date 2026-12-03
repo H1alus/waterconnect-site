@@ -204,7 +204,7 @@
     #dashboard .rows > li { padding-block: var(--s-4); }
   }
   /* the three modules stay one row from 1024: three cards, never two and one alone */
-  @media (min-width: 1024px) and (max-width: 1279px) { #moduli .grid > .moduli__drift { grid-column: auto / span 4; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #moduli .grid > .card { grid-column: auto / span 4; } }
   @media (max-width: 1023px) {
     .device-stage { min-height: 360px; }
     .app-shot--map .app-shot__screen { aspect-ratio: 16 / 10; }
@@ -359,7 +359,8 @@
   main > section > .wrap, footer.closing > .wrap, .percorso__stage > .wrap { position: relative; z-index: 1; }
 
   /* the market chart: built from data-chart by the script, sized in percent of its frame so it scales to any width */
-  .chart { --n: 11; margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s-3); height: 100%; min-height: clamp(260px, 40vw, 560px); align-self: start; }
+  .chart { --n: 11; margin: 0; padding: clamp(20px, 2.6vw, 36px) clamp(20px, 2.6vw, 36px) clamp(16px, 2vw, 28px) clamp(44px, 4.6vw, 64px); border-radius: 20px;
+    background: linear-gradient(160deg, #2bb5d6, #1e9dbf); box-shadow: 0 24px 60px -24px rgb(2 0 20 / .6); color: var(--p-accent-ink); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s-3); height: 100%; min-height: clamp(260px, 40vw, 560px); align-self: start; }
   .chart__unit { font-family: var(--font-mono); font-size: 13px; color: color-mix(in oklab, var(--p-accent-ink) 75%, transparent); margin: 0; }
   .chart__plot { position: relative; min-height: 0; }
   .chart__grid { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
@@ -370,6 +371,7 @@
   .chart__bar { position: absolute; inset: 0; border-radius: 8px 8px 0 0; transform-origin: bottom;
     background: linear-gradient(180deg, rgb(14 6 55 / .82), rgb(14 6 55 / .55)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 18px 30px -18px rgb(14 6 55 / .6);
     transform: scaleY(var(--k, 1)); }
+  .chart__bars, .chart__years { color: var(--p-accent-ink); }
   .chart__val { position: absolute; left: 50%; bottom: 100%; translate: -50% -6px; font-family: var(--font-mono); font-size: clamp(11px, .95vw, 13px); color: var(--p-accent-ink); opacity: var(--o, 1); white-space: nowrap; }
   .chart__years { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(4px, 1vw, 12px); font-family: var(--font-mono); font-size: clamp(11px, .95vw, 13px); text-align: center; margin: 0; padding: 0; list-style: none; }
   /* as soon as the chart comes into view every bar rises from zero, one after another from left to right,
@@ -379,7 +381,7 @@
   .chart.is-grow.is-in .chart__bar { transform: scaleY(1); }
   .chart.is-grow.is-in .chart__val { opacity: 1; }
   @media (max-width: 639px) {
-    .chart { padding-left: 24px; }
+    .chart { padding-left: 40px; }
     .chart__val { display: none; }
     .chart__years li:not(:first-child, :nth-child(6), :last-child) { visibility: hidden; }
     .chart__years { font-size: 11px; }
@@ -401,7 +403,7 @@
 </svg>
 <!-- type: product (hardware, site-kind tech)
      deal: hero product (the device cut-out on the stage), nav nav-mega, close close-word, footer footer-dark,
-     rhythm brand-band (#mercato), buttons solid, mark arc replaced by the client's logo; palette: the client's own
+     rhythm brand-band (the cyan now only in the market chart's box), buttons solid, mark arc replaced by the client's logo; palette: the client's own
      colours through start.mjs brand (#0e0637, #f4f7f9, #aab7c4, #24aacc), type plex
      look: glassmorphism on the brand navy, as the client asked
      moments: liquid-type in #fonte (the client's glass lettering ripples like type seen through water) -->
@@ -534,25 +536,25 @@
       <div class="section-head">
         <h2 id="moduli-h">Three modules for three network risks</h2>
       </div>
-      <div class="grid">
-        <div class="span-4 moduli__drift" data-sc-parallax="0.6"><article class="card card--row">
+      <div class="grid" data-sc-parallax="1">
+        <article class="card card--row span-4">
           <p class="t-label">Poseidon</p>
           <h3>Detects contamination</h3>
           <p>Safeguards against contamination: it measures water quality continuously and alerts you the moment a pollutant enters.</p>
           <div class="panel panel--inset"><img width="1024" height="683" src="img/outfall.jpg" srcset="img/outfall-480.jpg 480w, img/outfall.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="An outfall pouring water into a river among reeds" loading="eager" decoding="async" data-source="client" data-subject="outfall into a river"></div>
-        </article></div>
-        <div class="span-4 moduli__drift" data-sc-parallax="1.2"><article class="card card--row">
+        </article>
+        <article class="card card--row span-4">
           <p class="t-label">Echo</p>
           <h3>Finds leaks and theft</h3>
           <p>Prevents water loss and theft: it spots pressure drops and unusual draws and points to the stretch of pipe to check.</p>
           <div class="panel panel--inset"><img width="1024" height="576" src="img/leak.jpg" srcset="img/leak-360.jpg 360w, img/leak.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="A buried pipe spraying water from a break" loading="eager" decoding="async" data-source="client" data-subject="leak from a buried pipe"></div>
-        </article></div>
-        <div class="span-4 moduli__drift" data-sc-parallax="1.8"><article class="card card--row">
+        </article>
+        <article class="card card--row span-4">
           <p class="t-label">Hygea</p>
           <h3>Proves the water is safe</h3>
           <p>Guarantees safe water compliance: it keeps the quality record regulators ask for, from source to tap.</p>
           <div class="panel panel--inset"><img width="720" height="480" src="img/tap.jpg" srcset="img/tap-480.jpg 480w, img/tap.jpg 720w" sizes="(max-width: 639px) 100vw, 50vw" alt="A hand filling a glass of water at the tap" loading="eager" decoding="async" data-source="client" data-subject="water from the tap"></div>
-        </article></div>
+        </article>
       </div>
     </div>
   </section>
@@ -616,8 +618,8 @@
     </div>
   </section>
 
-  <section class="section ground-brand" id="mercato" data-sc-act="flow" aria-labelledby="mercato-h">
-    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="78%" cy="30%" r="28.6%" fill="url(#orb-w)" opacity="0.38"/><circle cx="60%" cy="90%" r="23.9%" fill="url(#orb-b)" opacity="0.35"/></svg>
+  <section class="section" id="mercato" data-sc-act="flow" aria-labelledby="mercato-h">
+    <svg class="orbs" aria-hidden="true" focusable="false"><circle cx="80%" cy="45%" r="26%" fill="url(#orb-c)" opacity=".5"/><circle cx="24%" cy="70%" r="20%" fill="url(#orb-b)" opacity=".42"/></svg>
     <div class="wrap grid">
       <div class="span-5">
         <div class="section-head">
@@ -638,20 +640,20 @@
       <div class="section-head">
         <h2 id="team-h">The Water Connect team. <span class="muted">Four engineers, from sensor to model.</span></h2>
       </div>
-      <div class="grid">
-        <article class="tile tile--portrait span-3" data-sc-parallax="0.5">
+      <div class="grid" data-sc-parallax="1">
+        <article class="tile tile--portrait span-3">
           <div class="tile__media"><img width="263" height="334" src="img/giorgio-ubbriaco.png" alt="Giorgio Ubbriaco" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Giorgio Ubbriaco</h3></div><p class="tile__facts">Embedded Software Engineer</p>
         </article>
-        <article class="tile tile--portrait span-3" data-sc-parallax="1.1">
+        <article class="tile tile--portrait span-3">
           <div class="tile__media"><img width="361" height="443" src="img/francesco-nicoletti.png" alt="Francesco Nicoletti" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Francesco Nicoletti</h3></div><p class="tile__facts">Lead Software Engineer</p>
         </article>
-        <article class="tile tile--portrait span-3" data-sc-parallax="0.5">
+        <article class="tile tile--portrait span-3">
           <div class="tile__media"><img width="280" height="280" src="img/vincenzo-altomare.png" alt="Vincenzo Altomare" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Vincenzo Altomare</h3></div><p class="tile__facts">AI &amp; ML Engineer</p>
         </article>
-        <article class="tile tile--portrait span-3" data-sc-parallax="1.1">
+        <article class="tile tile--portrait span-3">
           <div class="tile__media"><img width="260" height="347" src="img/vittorio-folino.png" alt="Vittorio Folino" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Vittorio Folino</h3></div><p class="tile__facts">Embedded Hardware Engineer</p>
         </article>
@@ -736,7 +738,7 @@
 addEventListener('DOMContentLoaded', function () {
   // the bar over a light ground (the cyan market band): denser glass, so the cyan WATER still reads
   (function () {
-    var nav = document.querySelector('header.nav'), bar = nav && nav.querySelector('.nav__bar'), bands = document.querySelectorAll('.ground-brand');
+    var nav = document.querySelector('header.nav'), bar = nav && nav.querySelector('.nav__bar'), bands = document.querySelectorAll('.ground-brand, .chart');
     if (!bar || !bands.length) return;
     function check() {
       var b = bar.getBoundingClientRect(), over = false;
