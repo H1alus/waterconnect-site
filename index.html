@@ -45,6 +45,7 @@
 }
 </style>
 <script>(function(){try{var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},9000)}catch(e){}})()</script>
+<script>(function(){try{if(localStorage.getItem('wc-lang')==='it')document.documentElement.lang='it'}catch(e){}})()</script>
 <script>(function(){try{var t=localStorage.getItem('wc-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name=theme-color]').setAttribute('content','#f4f7f9')}}catch(e){}})()</script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
@@ -497,6 +498,14 @@
   .nav:not(.is-open) .nav__actions > .theme-toggle { display: inline-grid; }
   .nav.is-open .nav__actions > .theme-toggle { justify-self: center; }
   @media (max-width: 1023px) { header.nav .nav__toggle { margin-left: 8px; } }
+  /* the language switch: the other language's code, in the same pill as the theme switch */
+  .lang-toggle { pointer-events: auto; display: inline-grid; place-items: center; flex: none; height: 34px; min-width: 34px; padding: 0 8px; border: 0; border-radius: 17px;
+    background: rgb(244 247 249 / .08); color: var(--p-ink); font: 600 13px/1 var(--font-mono); letter-spacing: .04em; cursor: pointer; transition: background .2s ease; }
+  .lang-toggle:hover { background: rgb(36 170 204 / .2); }
+  .lang-toggle:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+  html[data-theme="light"] .lang-toggle { background: rgb(14 6 55 / .06); }
+  .nav:not(.is-open) .nav__actions > .lang-toggle { display: inline-grid; }
+  .nav.is-open .nav__actions > .lang-toggle { justify-self: center; }
   html.theme-anim, html.theme-anim *, html.theme-anim *::before { transition: background-color .4s ease, color .4s ease, border-color .4s ease, fill .4s ease !important; }
 
   /* the light theme: the brand's #f4f7f9 as the ground, the navy as the ink, the cyan kept for the action and the
@@ -625,6 +634,7 @@
     </nav>
     <div class="nav__actions">
       <a class="btn btn--primary" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry">Contact us</a>
+      <button class="lang-toggle" type="button" aria-label="Passa all'italiano" lang="it">IT</button>
       <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
         <svg class="theme-toggle__sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
         <svg class="theme-toggle__moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg>
@@ -815,7 +825,7 @@
     <div class="closing__cta close--word">
       <div class="section-head--split">
         <div><h2 id="close-h">Here's how to reach us</h2></div>
-        <a class="btn btn--primary" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry">Contact us<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+        <a class="btn btn--primary" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry"><span class="btn__label">Contact us</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
       <a class="close__lockup" href="#top" aria-label="Water Connect, back to the top" data-sc-parallax="-1.2"><img class="logo-mark" src="img/logo-mark.svg" alt="" width="22" height="32"><span class="logo-name"><span class="logo-name__w">WATER</span> CONNECT</span></a>
     </div>
@@ -836,6 +846,93 @@
     </div>
   </div>
 </footer>
+
+<script>
+/* the Italian translation: [selector, which match (or 'all' in order), what to set, the Italian]; the English is read
+   from the page itself the first time, so the page's own words stay the source. English is the default; the choice
+   is remembered on this browser */
+(function () {
+  var IT = [
+    ['title', 0, 'text', 'Water Connect: monitoraggio IoT intelligente di perdite e inquinamento nelle reti idriche'],
+    ['meta[name=description]', 0, 'content', 'Sensori nella rete idrica e una dashboard con AI che segnalano perdite, furti d’acqua e contaminazioni sulla mappa, 24/7.'],
+    ['.skip-link', 0, 'html', 'Vai al contenuto'],
+    ['.nav__links', 0, 'aria-label', 'Principale'],
+    ['.nav__links .nav__link', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team']],
+    ['.nav__actions .btn', 0, 'html', 'Contattaci'],
+    ['.nav__toggle', 0, 'aria-label', 'Menu'],
+    ['#hero-h', 0, 'html', 'Monitoraggio IoT intelligente per le reti idriche'],
+    ['.hero__lead', 0, 'html', 'Un sensore nella rete idrica misura qualità e portata dell’acqua 24/7. L’AI segnala perdite, furti e contaminazioni sulla mappa prima che diventino un costo.'],
+    ['.hero__stage img', 0, 'alt', 'Il sensore Water Connect: un modulo grigio scuro con il logo a goccia e un LED blu'],
+    ['#problema-h', 0, 'html', 'Dalla fonte al rubinetto qualcosa si rompe. <span class="muted">E quasi sempre nessuno se ne accorge in tempo.</span>'],
+    ['#problema .section-head p', 0, 'html', 'I controlli periodici arrivano dopo il guasto. Nel frattempo l’acqua si disperde nel terreno o arriva contaminata nelle case.'],
+    ['.facts .rows__value', 'all', 'html', ['2 mld', '14 mld $', '40%']],
+    ['.facts .rows__name', 'all', 'html', ['persone bevono acqua contaminata', 'persi ogni anno a causa delle perdite', 'dell’acqua è persa a causa dei furti']],
+    ['#problema .frame img', 'all', 'alt', ['Un tubo arrugginito da cui esce acqua', 'Due tubi che scaricano acqua torbida in un canale', 'Schiuma inquinata sulla superficie del mare']],
+    ['#moduli-h', 0, 'html', 'Tre moduli per tre rischi della rete'],
+    ['#moduli .card h3', 'all', 'html', ['Rileva la contaminazione', 'Trova perdite e furti', 'Dimostra che l’acqua è sicura']],
+    ['#moduli .card > p:not(.t-label)', 'all', 'html', [
+      'Protegge dalla contaminazione: misura di continuo la qualità dell’acqua e ti avvisa nel momento in cui entra un inquinante.',
+      'Previene perdite e furti d’acqua: individua cali di pressione e prelievi anomali e indica il tratto di tubo da controllare.',
+      'Garantisce la conformità dell’acqua potabile: conserva lo storico della qualità richiesto dagli enti di controllo, dalla fonte al rubinetto.']],
+    ['#moduli .panel img', 'all', 'alt', ['Uno scarico che riversa acqua in un fiume tra i canneti', 'Un tubo interrato che spruzza acqua da una rottura', 'Una mano che riempie un bicchiere d’acqua al rubinetto']],
+    ['#dashboard-h', 0, 'html', 'La dashboard di Water Connect'],
+    ['#dashboard .section-head p', 0, 'html', 'Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata. Quando una lettura esce dal suo intervallo, l’allerta arriva con il punto esatto.'],
+    ['#dashboard .app-shot', 'all', 'aria-label', ['La dashboard di Water Connect: indicatori a sinistra, la mappa della rete con i sensori al centro, l’elenco degli allarmi a destra', 'Dettaglio della mappa: sensori lungo il fiume, collegati da una linea luminosa']],
+    ['#dashboard .rows .rows__name', 'all', 'html', [
+      'Riduzione dei costi<p>Costi operativi più bassi fermando le perdite in anticipo.</p>',
+      'Mitigazione del rischio<p>Garantisci la potabilità ed evita sanzioni ambientali.</p>',
+      'Tracciamento<p>Individua i problemi sulla mappa in tempo reale.</p>',
+      'Scalabilità<p>Espandi la rete senza costi aggiuntivi.</p>']],
+    ['.fonte__line', 'all', 'html', ['Dalla fonte', 'al rubinetto']],
+    ['.fonte__row p', 0, 'html', 'Water Connect porta il monitoraggio continuo dove oggi ci sono solo letture periodiche: fiumi e falde, condotte, campi irrigati, abitazioni.'],
+    ['.fonte__row .link', 0, 'html', 'Guarda la roadmap'],
+    ['#percorso-h', 0, 'html', 'Quattro fasi verso il mercato'],
+    ['.steps h3', 'all', 'html', ['Monitoraggio', 'Integrazione', 'Modellazione', 'Validazione']],
+    ['.steps p', 'all', 'html', ['Calibrazione dei sensori ed energy harvesting.', 'Clustering della flotta e gestione dei dati.', 'Rilevamento delle anomalie e manutenzione predittiva.', 'Certificazioni e preparazione al mercato.']],
+    ['.device-stage img', 0, 'alt', 'Il sensore Water Connect visto di tre quarti'],
+    ['#mercato-h', 0, 'html', 'Un mercato che cresce del 12,5% l’anno'],
+    ['#mercato .section-head p', 0, 'html', 'Il monitoraggio idrico intelligente passa da 19 a 61,7 miliardi di dollari tra il 2024 e il 2034. La maggior parte dei gestori usa ancora sistemi obsoleti e letture periodiche.'],
+    ['.market-stat', 0, 'html', '61,7 mld $ entro il 2034'],
+    ['.market-stat + p', 0, 'html', 'Water Connect lavora in tempo reale, con AI e automazione.'],
+    ['.footnote', 0, 'html', 'Fonte: <a href="https://market.us/" rel="noopener">market.us</a> (2024)'],
+    ['.chart', 0, 'aria-label', 'Dimensione del mercato in miliardi di dollari, dal 2024 al 2034: 19; 21,4; 24,1; 27,1; 30,5; 34,3; 38,5; 43,4; 48,8; 54,9; 61,7'],
+    ['.chart', 0, 'data-unit', 'Miliardi di USD'],
+    ['#team-h', 0, 'html', 'Il team di Water Connect. <span class="muted">Quattro ingegneri, dal sensore al modello.</span>'],
+    ['#close-h', 0, 'html', 'Ecco come raggiungerci'],
+    ['#contact .btn__label', 0, 'html', 'Contattaci'],
+    ['.close__lockup', 0, 'aria-label', 'Water Connect, torna su'],
+    ['.footer__lede', 0, 'html', 'Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite'],
+    ['.footer__col h3', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team']],
+    ['.footer__col a', 'all', 'html', ['Poseidon, Echo, Hygea', 'Il problema', 'La mappa', 'Roadmap', 'Crescita', 'Le persone']]
+  ];
+  var root = document.documentElement, btn = document.querySelector('.lang-toggle'), EN = [];
+  function get(el, what) { return what === 'html' ? el.innerHTML : what === 'text' ? el.textContent : el.getAttribute(what); }
+  function set(el, what, v) { if (what === 'html') el.innerHTML = v; else if (what === 'text') el.textContent = v; else el.setAttribute(what, v); }
+  function targets(r) { var all = [].slice.call(document.querySelectorAll(r[0])); return r[1] === 'all' ? all : all.slice(r[1], r[1] + 1); }
+  // the English, read once from the page
+  IT.forEach(function (r, i) { EN[i] = targets(r).map(function (el) { return get(el, r[2]); }); });
+  function apply(lang) {
+    var it = lang === 'it';
+    IT.forEach(function (r, i) {
+      targets(r).forEach(function (el, j) {
+        var v = it ? (Array.isArray(r[3]) ? r[3][j] : r[3]) : EN[i][j];
+        if (v != null) set(el, r[2], v);
+      });
+    });
+    var unit = document.querySelector('.chart__unit'); if (unit) unit.textContent = document.querySelector('.chart').getAttribute('data-unit');
+    root.lang = it ? 'it' : 'en';
+    if (btn) { btn.textContent = it ? 'EN' : 'IT'; btn.setAttribute('lang', it ? 'en' : 'it'); btn.setAttribute('aria-label', it ? 'Switch to English' : 'Passa all’italiano'); }
+    dispatchEvent(new Event('wc-lang'));
+  }
+  if (root.lang === 'it') apply('it');
+  window.wcLangApply = apply;
+  if (btn) btn.addEventListener('click', function () {
+    var next = root.lang === 'it' ? 'en' : 'it';
+    apply(next);
+    try { localStorage.setItem('wc-lang', next); } catch (e) {}
+  });
+})();
+</script>
 
 <script>
 /* the entrance's timeline: draw, then the name, then the flight onto the bar's logo; a click or a key skips ahead */
@@ -907,7 +1004,8 @@ addEventListener('DOMContentLoaded', function () {
     function sync() {
       var light = root.getAttribute('data-theme') === 'light';
       btn.setAttribute('aria-pressed', String(light));
-      btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+      var it = root.lang === 'it';
+      btn.setAttribute('aria-label', light ? (it ? 'Passa al tema scuro' : 'Switch to dark theme') : (it ? 'Passa al tema chiaro' : 'Switch to light theme'));
       if (meta) meta.setAttribute('content', light ? '#f4f7f9' : '#0e0637');
     }
     btn.addEventListener('click', function () {
@@ -917,7 +1015,7 @@ addEventListener('DOMContentLoaded', function () {
       try { localStorage.setItem('wc-theme', light ? 'light' : 'dark'); } catch (e) {}
       sync(); setTimeout(function () { root.classList.remove('theme-anim'); }, 450);
     });
-    sync();
+    sync(); addEventListener('wc-lang', sync);
   })();
   // the bar leaves once the footer takes the screen, and comes back above it
   (function () {
