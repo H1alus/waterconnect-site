@@ -67,3 +67,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Top edge and logo:** the top now ends in a crisp specular rim with a thin crease into the front and side, so it reads as a separate face. The Water Connect drop logo is inlaid at the centre of the ring button.
 - **Logo in the dish:** the logo is debossed into the button's concave disc (light lip below, dark edge above). The dish's tint and top-to-bottom shading are laid over it, clipped to its shape, so it darkens and curves with the surface instead of sitting on top.
 - **Firmer and squarer:** the logo is more solid (lighter dish shading over it). The body is more rectangular: a flatter side (-14deg instead of -18.7deg), so a thinner top; tighter corners; and crisper edges (narrower bevel bands).
+- **Vivid logo:** on the sensor the logo's colours are about 15% brighter and more saturated. The dish shading over it is lighter, and the grey tint is gone.
