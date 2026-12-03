@@ -215,7 +215,7 @@
     #dashboard .rows > li { padding-block: var(--s-4); }
   }
   /* the three modules stay one row from 1024: three cards, never two and one alone */
-  @media (min-width: 1024px) and (max-width: 1279px) { #moduli .grid > .card { grid-column: auto / span 4; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #moduli .grid > .moduli__drift { grid-column: auto / span 4; } }
   @media (max-width: 1023px) {
     .device-stage { min-height: 360px; }
     .chart { min-height: 340px; }
@@ -478,7 +478,7 @@
     </div></div>
   </section>
 
-  <section class="section" id="problema" aria-labelledby="problema-h">
+  <section class="section" id="problema" data-sc-act="flow" aria-labelledby="problema-h">
     <div class="wrap grid">
       <div class="span-5">
         <div class="section-head">
@@ -494,9 +494,9 @@
         </div>
       </div>
       <div class="pics span-6 start-7">
-        <div class="frame pic-tall"><img width="960" height="540" src="img/rusty-pipe.jpg" alt="A rusty pipe with water pouring out" loading="lazy" data-source="client" data-subject="leaking pipe"></div>
-        <div class="frame pic-small"><img width="740" height="408" src="img/pipes-outfall.jpg" srcset="img/pipes-outfall-280.jpg 280w, img/pipes-outfall.jpg 740w" sizes="(max-width: 639px) 50vw, 33vw" alt="Two pipes discharging murky water into a channel" loading="lazy" data-source="client" data-subject="polluted outfall"></div>
-        <div class="frame pic-small"><img width="641" height="428" src="img/sea-foam.jpg" srcset="img/sea-foam-280.jpg 280w, img/sea-foam.jpg 641w" sizes="(max-width: 639px) 50vw, 33vw" alt="Polluted foam on the surface of the sea" loading="lazy" data-source="client" data-subject="polluted sea"></div>
+        <div class="frame pic-tall" data-sc-parallax="1"><img width="960" height="540" src="img/rusty-pipe.jpg" alt="A rusty pipe with water pouring out" loading="lazy" data-source="client" data-subject="leaking pipe"></div>
+        <div class="frame pic-small" data-sc-parallax="-0.6"><img width="740" height="408" src="img/pipes-outfall.jpg" srcset="img/pipes-outfall-280.jpg 280w, img/pipes-outfall.jpg 740w" sizes="(max-width: 639px) 50vw, 33vw" alt="Two pipes discharging murky water into a channel" loading="lazy" data-source="client" data-subject="polluted outfall"></div>
+        <div class="frame pic-small" data-sc-parallax="-1.1"><img width="641" height="428" src="img/sea-foam.jpg" srcset="img/sea-foam-280.jpg 280w, img/sea-foam.jpg 641w" sizes="(max-width: 639px) 50vw, 33vw" alt="Polluted foam on the surface of the sea" loading="lazy" data-source="client" data-subject="polluted sea"></div>
       </div>
     </div>
   </section>
@@ -507,29 +507,29 @@
         <h2 id="moduli-h">Three modules for three network risks</h2>
       </div>
       <div class="grid">
-        <article class="card card--row span-4">
+        <div class="span-4 moduli__drift" data-sc-parallax="0.6"><article class="card card--row">
           <p class="t-label">Poseidon</p>
           <h3>Detects contamination</h3>
           <p>Safeguards against contamination: it measures water quality continuously and alerts you the moment a pollutant enters.</p>
-          <div class="panel panel--inset" data-sc-reveal="up" data-sc-reveal-at="0.16 0.40"><img width="1024" height="683" src="img/outfall.jpg" srcset="img/outfall-480.jpg 480w, img/outfall.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="An outfall pouring water into a river among reeds" loading="lazy" data-source="client" data-subject="outfall into a river"></div>
-        </article>
-        <article class="card card--row span-4">
+          <div class="panel panel--inset"><img width="1024" height="683" src="img/outfall.jpg" srcset="img/outfall-480.jpg 480w, img/outfall.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="An outfall pouring water into a river among reeds" loading="eager" decoding="async" data-source="client" data-subject="outfall into a river"></div>
+        </article></div>
+        <div class="span-4 moduli__drift" data-sc-parallax="1.2"><article class="card card--row">
           <p class="t-label">Echo</p>
           <h3>Finds leaks and theft</h3>
           <p>Prevents water loss and theft: it spots pressure drops and unusual draws and points to the stretch of pipe to check.</p>
-          <div class="panel panel--inset" data-sc-reveal="up" data-sc-reveal-at="0.22 0.46"><img width="1024" height="576" src="img/leak.jpg" srcset="img/leak-360.jpg 360w, img/leak.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="A buried pipe spraying water from a break" loading="lazy" data-source="client" data-subject="leak from a buried pipe"></div>
-        </article>
-        <article class="card card--row span-4">
+          <div class="panel panel--inset"><img width="1024" height="576" src="img/leak.jpg" srcset="img/leak-360.jpg 360w, img/leak.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="A buried pipe spraying water from a break" loading="eager" decoding="async" data-source="client" data-subject="leak from a buried pipe"></div>
+        </article></div>
+        <div class="span-4 moduli__drift" data-sc-parallax="1.8"><article class="card card--row">
           <p class="t-label">Hygea</p>
           <h3>Proves the water is safe</h3>
           <p>Guarantees safe water compliance: it keeps the quality record regulators ask for, from source to tap.</p>
-          <div class="panel panel--inset" data-sc-reveal="up" data-sc-reveal-at="0.28 0.52"><img width="720" height="480" src="img/tap.jpg" srcset="img/tap-480.jpg 480w, img/tap.jpg 720w" sizes="(max-width: 639px) 100vw, 50vw" alt="A hand filling a glass of water at the tap" loading="lazy" data-source="client" data-subject="water from the tap"></div>
-        </article>
+          <div class="panel panel--inset"><img width="720" height="480" src="img/tap.jpg" srcset="img/tap-480.jpg 480w, img/tap.jpg 720w" sizes="(max-width: 639px) 100vw, 50vw" alt="A hand filling a glass of water at the tap" loading="eager" decoding="async" data-source="client" data-subject="water from the tap"></div>
+        </article></div>
       </div>
     </div>
   </section>
 
-  <section class="section g2" id="dashboard" aria-labelledby="dashboard-h">
+  <section class="section g2" id="dashboard" data-sc-act="flow" aria-labelledby="dashboard-h">
     <div class="wrap">
       <div class="group">
         <div class="grid">
@@ -548,17 +548,17 @@
           <li><span class="rows__name">Tracking<p>Pinpoint issues on the map in real time.</p></span></li>
           <li><span class="rows__name">Scalability<p>Expand your network with zero overhead.</p></span></li>
         </ul>
-        <div class="app-shot app-shot--map span-6 start-7" role="img" aria-label="Close-up of the map: sensors along the river, linked by a glowing line">
+        <div class="app-shot app-shot--map span-6 start-7" data-sc-parallax="0.9" role="img" aria-label="Close-up of the map: sensors along the river, linked by a glowing line">
           <div class="app-shot__screen"><img width="1600" height="753" src="img/dashboard.jpg" alt="" loading="lazy" data-source="client" data-subject="sensor map"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section statement" id="fonte" data-moment="liquid-type" aria-labelledby="fonte-h">
+  <section class="section statement" id="fonte" data-sc-act="flow" data-moment="liquid-type" aria-labelledby="fonte-h">
     <div class="wrap">
       <span class="fonte__dock" aria-hidden="true"></span>
-      <h2 class="fonte__type mo-lt__type" id="fonte-h">From source<br>to tap</h2>
+      <h2 class="fonte__type mo-lt__type" id="fonte-h" data-sc-parallax="-0.7">From source<br>to tap</h2>
       <div class="fonte__row"><p>Water Connect brings continuous monitoring to places that get periodic readings today: rivers and aquifers, pipelines, irrigated fields, homes.</p><a class="link" href="#percorso">See the roadmap</a></div>
     </div>
   </section>
@@ -584,7 +584,7 @@
     </div>
   </section>
 
-  <section class="section ground-brand" id="mercato" aria-labelledby="mercato-h">
+  <section class="section ground-brand" id="mercato" data-sc-act="flow" aria-labelledby="mercato-h">
     <div class="wrap grid">
       <div class="span-5">
         <div class="section-head">
@@ -595,7 +595,7 @@
         <p>Water Connect works in real time, with AI and automation.</p>
         <p class="footnote">Source: <a href="https://market.us/" rel="noopener">market.us</a> (2024)</p>
       </div>
-      <figure class="chart span-6 start-7" role="img" aria-label="Market size in billions of US dollars, 2024 to 2034: 19, 21.4, 24.1, 27.1, 30.5, 34.3, 38.5, 43.4, 48.8, 54.9, 61.7">
+      <figure class="chart span-6 start-7" data-sc-parallax="-0.6" role="img" aria-label="Market size in billions of US dollars, 2024 to 2034: 19, 21.4, 24.1, 27.1, 30.5, 34.3, 38.5, 43.4, 48.8, 54.9, 61.7">
         <div class="chart__bars" aria-hidden="true">
           <div class="chart__bar" style="--v:19"><span>19</span></div>
           <div class="chart__bar" style="--v:21.4"><span>21.4</span></div>
@@ -614,25 +614,25 @@
     </div>
   </section>
 
-  <section class="section" id="team" aria-labelledby="team-h">
+  <section class="section" id="team" data-sc-act="flow" aria-labelledby="team-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="team-h">The Water Connect team. <span class="muted">Four engineers, from sensor to model.</span></h2>
       </div>
       <div class="grid">
-        <article class="tile tile--portrait span-3">
+        <article class="tile tile--portrait span-3" data-sc-parallax="0.5">
           <div class="tile__media"><img width="263" height="334" src="img/giorgio-ubbriaco.png" alt="Giorgio Ubbriaco" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Giorgio Ubbriaco</h3></div><p class="tile__facts">Embedded Software Engineer</p>
         </article>
-        <article class="tile tile--portrait span-3">
+        <article class="tile tile--portrait span-3" data-sc-parallax="1.1">
           <div class="tile__media"><img width="361" height="443" src="img/francesco-nicoletti.png" alt="Francesco Nicoletti" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Francesco Nicoletti</h3></div><p class="tile__facts">Lead Software Engineer</p>
         </article>
-        <article class="tile tile--portrait span-3">
+        <article class="tile tile--portrait span-3" data-sc-parallax="0.5">
           <div class="tile__media"><img width="280" height="280" src="img/vincenzo-altomare.png" alt="Vincenzo Altomare" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Vincenzo Altomare</h3></div><p class="tile__facts">AI &amp; ML Engineer</p>
         </article>
-        <article class="tile tile--portrait span-3">
+        <article class="tile tile--portrait span-3" data-sc-parallax="1.1">
           <div class="tile__media"><img width="260" height="347" src="img/vittorio-folino.png" alt="Vittorio Folino" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Vittorio Folino</h3></div><p class="tile__facts">Embedded Hardware Engineer</p>
         </article>
@@ -641,14 +641,14 @@
   </section>
 </main>
 
-<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+<footer class="footer closing footer--dark ground-inverse" id="contact" data-sc-act="flow" aria-labelledby="close-h">
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">
         <div><h2 id="close-h">Here's how to reach us</h2></div>
         <a class="btn btn--primary" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry">Contact us<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
-      <p class="close__word" aria-hidden="true">Water Connect</p>
+      <p class="close__word" aria-hidden="true" data-sc-parallax="-1.2">Water Connect</p>
     </div>
     <div class="closing__links">
       <div class="grid">
