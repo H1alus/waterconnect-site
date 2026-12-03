@@ -477,7 +477,25 @@
 
   /* the footer's lockup: the drop and WATER CONNECT in the bar's colours, set as wide as the page's lines
      (where the big name stood); the mark is twice the name's size, as in the bar */
-  .close__lockup { --lk: calc(min(100vw - 2 * var(--gut), 1280px) / 11); display: flex; align-items: center; gap: calc(var(--lk) * .625); margin-top: auto; text-decoration: none; }
+  /* a short desktop window (a laptop with display scaling, 776px tall at 1782 wide): the kit fixes each section to
+     exactly its screens from 1280px up, so content taller than that was cut (the dashboard card) or overlapped (the
+     footer's lockup over its tagline). As the kit already does below 1280px, a section keeps at least its screens
+     and grows past them instead; where the content fits, nothing changes */
+  @media (min-width: 1280px) {
+    main > :is(section, .section):not(.hero, .section--hero, .percorso), footer.closing {
+      height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh);
+    }
+    :where(main > :is(section, .section):not(.hero, .section--hero, .percorso), footer.closing) { display: flex; flex-direction: column; }
+    main > :is(section, .section):not(.hero, .section--hero, .percorso) > :is(.wrap, .container), footer.closing > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
+  }
+  /* the dashboard's two screens hold their content on a desktop: the screenshot is as wide as the lines only while the
+     heading and it fit one screen (the width that leaves it ~450px tall at 900px high), and the map close-up is 4:3 */
+  @media (min-width: 1024px) {
+    #dashboard .group > .app-shot { width: min(100%, calc((100vh - 490px) * 2.35)); width: min(100%, calc((100svh - 490px) * 2.35)); margin-inline: auto; }
+    #dashboard .app-shot--map .app-shot__screen { aspect-ratio: 4 / 3; }
+  }
+  /* the lockup is as wide as the page's lines, capped at 13vh, which only bites on short screens (at 1440x900 the width rules) */
+  .close__lockup { --lk: min(calc(min(100vw - 2 * var(--gut), 1280px) / 11), 13vh); display: flex; align-items: center; gap: calc(var(--lk) * .625); margin-top: auto; text-decoration: none; }
   .close__lockup .logo-mark { width: calc(var(--lk) * 1.375); height: calc(var(--lk) * 2); flex: none; }
   .close__lockup .logo-name { font-size: var(--lk); line-height: 1; letter-spacing: -0.02em; }
 
