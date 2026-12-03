@@ -495,7 +495,6 @@
   html[data-theme="light"] .theme-toggle__moon { opacity: 1; transform: none; }
   header.nav .nav__actions { gap: 10px; }
   .nav:not(.is-open) .nav__actions > .theme-toggle { display: inline-grid; }
-  .nav.is-open .nav__actions > .theme-toggle { justify-self: center; }
   @media (max-width: 1023px) { header.nav .nav__toggle { margin-left: 8px; } }
   /* the language switch: the other language's code, in the same pill as the theme switch */
   .lang-toggle { pointer-events: auto; display: inline-grid; place-items: center; flex: none; height: 34px; min-width: 34px; padding: 0 8px; border: 0; border-radius: 17px;
@@ -504,7 +503,41 @@
   .lang-toggle:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
   html[data-theme="light"] .lang-toggle { background: rgb(14 6 55 / .06); }
   .nav:not(.is-open) .nav__actions > .lang-toggle { display: inline-grid; }
-  .nav.is-open .nav__actions > .lang-toggle { justify-self: center; }
+  /* the menu locks the page's scroll: keep the scrollbar's gutter so the bar doesn't shift sideways when it opens */
+  @media (max-width: 1023px) { html { scrollbar-gutter: stable; } }
+  /* the open menu on a phone or tablet: the bar stays as it was (logo, IT/EN, sun/moon, and the cross where the menu
+     button was); only Contact us leaves it, for the foot of the sheet */
+  @media (max-width: 1023px) {
+    header.nav.is-open .nav__actions { display: flex; position: static; gap: 10px; margin-left: auto; padding: 0; background: none; border: 0; z-index: auto; }
+    header.nav.is-open .nav__actions + .nav__toggle { margin-left: 0; }
+    header.nav.is-open .nav__actions > .lang-toggle, header.nav.is-open .nav__actions > .theme-toggle { display: inline-grid; }
+    header.nav.is-open .nav__actions > .btn--primary {
+      display: inline-flex; position: fixed; left: var(--gut); right: var(--gut); bottom: calc(var(--s-5) + env(safe-area-inset-bottom)); z-index: 52;
+      width: auto; height: 48px; font-size: var(--t-body);
+    }
+    header.nav.is-open .nav__links { padding-bottom: calc(48px + var(--s-5) * 2); }
+  }
+  /* the sheet rolls down from under the bar, its words follow one after another and Contact us rises from the foot;
+     closing plays it backwards (.is-closing, set for .22s before the kit closes the menu) */
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    header.nav.is-open .nav__links { animation: wc-sheet-in .38s cubic-bezier(.2, .8, .2, 1) both; }
+    header.nav.is-open .nav__item { animation: wc-item-in .42s cubic-bezier(.2, .8, .2, 1) both; }
+    header.nav.is-open .nav__item:nth-child(1) { animation-delay: .08s; }
+    header.nav.is-open .nav__item:nth-child(2) { animation-delay: .13s; }
+    header.nav.is-open .nav__item:nth-child(3) { animation-delay: .18s; }
+    header.nav.is-open .nav__item:nth-child(4) { animation-delay: .23s; }
+    header.nav.is-open .nav__actions > .btn--primary { animation: wc-foot-in .42s .2s cubic-bezier(.2, .8, .2, 1) both; }
+    header.nav.is-closing .nav__links { animation: wc-sheet-out .22s cubic-bezier(.5, 0, .75, 0) both; }
+    header.nav.is-closing .nav__item { animation: none; }
+    header.nav.is-closing .nav__actions > .btn--primary { animation: wc-foot-out .2s cubic-bezier(.5, 0, .75, 0) both; }
+    header.nav .nav__toggle svg { animation: wc-icon .3s cubic-bezier(.2, .8, .2, 1); }
+  }
+  @keyframes wc-sheet-in { from { clip-path: inset(0 0 100% 0); opacity: .3; } to { clip-path: inset(0); opacity: 1; } }
+  @keyframes wc-sheet-out { from { clip-path: inset(0); opacity: 1; } to { clip-path: inset(0 0 100% 0); opacity: 0; } }
+  @keyframes wc-item-in { from { opacity: 0; transform: translateY(-10px); } }
+  @keyframes wc-foot-in { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes wc-foot-out { to { opacity: 0; transform: translateY(24px); } }
+  @keyframes wc-icon { from { opacity: 0; transform: rotate(-90deg) scale(.6); } }
   html.theme-anim, html.theme-anim *, html.theme-anim *::before { transition: background-color .4s ease, color .4s ease, border-color .4s ease, fill .4s ease !important; }
 
   /* the light theme: the brand's #f4f7f9 as the ground, the navy as the ink, the cyan kept for the action and the
@@ -1074,6 +1107,17 @@ addEventListener('DOMContentLoaded', function () {
       e.preventDefault(); snapping = true;
       lenis.scrollTo(stops().ok ? stopFor(el) : el, { duration: 1.2, onComplete: function () { snapping = false; } });
     });
+  })();
+  // the menu's closing animation: a tap on the cross first plays .is-closing, then lets the kit close the menu
+  (function () {
+    var nav = document.querySelector('header.nav'), btn = nav && nav.querySelector('.nav__toggle'), pass = false;
+    if (!btn || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    btn.addEventListener('click', function (e) {
+      if (pass || !nav.classList.contains('is-open') || nav.classList.contains('is-closing')) return;
+      e.stopImmediatePropagation();
+      nav.classList.add('is-closing');
+      setTimeout(function () { pass = true; btn.click(); pass = false; nav.classList.remove('is-closing'); }, 220);
+    }, true);
   })();
   // the sun / moon switch: flips the theme, remembers it on this browser
   (function () {

@@ -82,3 +82,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### Snapping only where it fits
 - **Off on short screens:** snapping now runs only when every section's content fits on screen below the bar (per screen, for the two-screen ones). On phones and short windows the page scrolls freely, so nothing is cut off at a snap stop.
+
+### Phone menu
+- **Bar unchanged when open:** the IT/EN and sun/moon switches stay on the WATER CONNECT row, and the cross sits exactly where the menu button was. Only Contact us moves, to the foot of the sheet. A reserved scrollbar gutter below 1024px stops the row shifting when the page scroll locks.
+- **Animation:** the sheet rolls down from the bar, the four words follow one after another, Contact us rises from the foot, and the menu/cross icon turns in. Closing plays it backwards. No animation under reduced motion.
