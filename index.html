@@ -140,6 +140,9 @@
   .facts .rows__value { font-family: var(--font-display); font-size: var(--t-h3); font-weight: var(--display-weight); color: var(--p-accent); letter-spacing: -0.02em; }
   .facts .rows > li { align-items: baseline; padding-block: var(--s-3); border-bottom-color: var(--glass-line); }
   .facts .rows > li:last-child { border-bottom: 0; }
+  .facts .rows > li { grid-template-columns: auto minmax(0, 1fr); }
+  .facts .rows__value { grid-column: 1; text-align: left; }
+  .facts .rows__name { grid-column: 2; grid-row: 1; text-align: right; }
   .pics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-5); align-content: start; }
   .pics .frame { padding: 0; border-radius: var(--r-lg); overflow: clip; border: 0; box-shadow: 0 8px 32px rgb(2 0 20 / .35); }
   .pics .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -584,16 +587,16 @@
         </div>
         <div class="facts card">
           <ul class="rows">
-            <li><span class="rows__name">people drink contaminated water</span><span class="rows__value">2B</span></li>
-            <li><span class="rows__name">lost every year due to leaks</span><span class="rows__value">$14B</span></li>
-            <li><span class="rows__name">of water is lost due to thefts</span><span class="rows__value">40%</span></li>
+            <li><span class="rows__value">2B</span><span class="rows__name">people drink contaminated water</span></li>
+            <li><span class="rows__value">$14B</span><span class="rows__name">lost every year due to leaks</span></li>
+            <li><span class="rows__value">40%</span><span class="rows__name">of water is lost due to thefts</span></li>
           </ul>
         </div>
       </div>
       <div class="pics span-6 start-7">
-        <div class="frame pic-tall" data-sc-parallax="1"><img width="960" height="540" src="img/rusty-pipe.jpg" alt="A rusty pipe with water pouring out" loading="lazy" data-source="client" data-subject="leaking pipe"></div>
-        <div class="frame pic-small" data-sc-parallax="-0.6"><img width="740" height="408" src="img/pipes-outfall.jpg" srcset="img/pipes-outfall-280.jpg 280w, img/pipes-outfall.jpg 740w" sizes="(max-width: 639px) 50vw, 33vw" alt="Two pipes discharging murky water into a channel" loading="lazy" data-source="client" data-subject="polluted outfall"></div>
-        <div class="frame pic-small" data-sc-parallax="-1.1"><img width="641" height="428" src="img/sea-foam.jpg" srcset="img/sea-foam-280.jpg 280w, img/sea-foam.jpg 641w" sizes="(max-width: 639px) 50vw, 33vw" alt="Polluted foam on the surface of the sea" loading="lazy" data-source="client" data-subject="polluted sea"></div>
+        <div class="frame pic-tall"><img width="960" height="540" src="img/rusty-pipe.jpg" alt="A rusty pipe with water pouring out" loading="lazy" data-source="client" data-subject="leaking pipe"></div>
+        <div class="frame pic-small"><img width="740" height="408" src="img/pipes-outfall.jpg" srcset="img/pipes-outfall-280.jpg 280w, img/pipes-outfall.jpg 740w" sizes="(max-width: 639px) 50vw, 33vw" alt="Two pipes discharging murky water into a channel" loading="lazy" data-source="client" data-subject="polluted outfall"></div>
+        <div class="frame pic-small"><img width="641" height="428" src="img/sea-foam.jpg" srcset="img/sea-foam-280.jpg 280w, img/sea-foam.jpg 641w" sizes="(max-width: 639px) 50vw, 33vw" alt="Polluted foam on the surface of the sea" loading="lazy" data-source="client" data-subject="polluted sea"></div>
       </div>
     </div>
   </section>
