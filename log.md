@@ -60,3 +60,6 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### Section snapping
 - **Snap to centre:** when scrolling stops, the page settles with the nearest section (or screen, for two-screen sections) centred. A short flick moves on to the next section. The roadmap keeps free scrolling while it is pinned. Nav links land on the same stops.
+
+### Sensor in SVG
+- **Vector sensor:** the device is redrawn as `img/device.svg` (gradients for the three faces, soft blurred edges, ring button, cyan LED, port, side vents) and used in the hero, the roadmap and the rider. `device.png` stays as the reference.

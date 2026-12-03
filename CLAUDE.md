@@ -13,7 +13,7 @@ A single-page static site for **Water Connect**, a startup that makes IoT sensor
 ```
 index.html                  the whole site: markup, page CSS (two <style> blocks in <head>) and page scripts (end of <body>)
 img/                        the client's images (Canva originals at full resolution, plus -280/-360/-480/-640 srcset copies)
-  device.png                the sensor cut-out (hero, roadmap, "rider")
+  device.svg                the sensor, hand-drawn vector (hero, roadmap, "rider"); device.png is the original render it was traced from
   logo.svg, logo-mark.svg   the logo; logo-mark is cropped to the drop (viewBox 76 74 786 1143)
   dashboard.jpg             the dashboard screenshot
   <name>.png                team portraits, background removed (RGBA)

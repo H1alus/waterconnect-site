@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 494 669" width="494" height="669">
+  <title>Water Connect sensor</title>
+  <defs>
+    <!-- the three faces of the box: lit front, darker side, top catching the light -->
+    <linearGradient id="d-side" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a3a3e"/>
+      <stop offset="1" stop-color="#232326"/>
+    </linearGradient>
+    <linearGradient id="d-front" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#5b5b60"/>
+      <stop offset=".55" stop-color="#47474c"/>
+      <stop offset="1" stop-color="#36363a"/>
+    </linearGradient>
+    <linearGradient id="d-top" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#6a6a70"/>
+      <stop offset="1" stop-color="#525257"/>
+    </linearGradient>
+    <linearGradient id="d-edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9a9aa2" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#9a9aa2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="d-ring" x1=".2" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#626268"/>
+      <stop offset="1" stop-color="#38383c"/>
+    </linearGradient>
+    <linearGradient id="d-disc" x1=".2" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#36363a"/>
+      <stop offset="1" stop-color="#46464b"/>
+    </linearGradient>
+    <radialGradient id="d-led" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#bff0ff"/>
+      <stop offset=".45" stop-color="#4fc6ea"/>
+      <stop offset="1" stop-color="#1f8fb8"/>
+    </radialGradient>
+    <radialGradient id="d-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#4fc6ea" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#4fc6ea" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- body: three faces blurred together inside the silhouette, so the edges read as the soft rounded shell -->
+  <clipPath id="d-sil"><path d="M14 104 C14 56 48 30 110 20 C200 8 360 16 432 30 C474 38 492 64 492 104 L486 566 C486 594 474 608 448 620 L344 662 C322 670 304 670 282 668 L54 642 C26 638 10 622 10 592 Z"/></clipPath>
+  <filter id="d-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="d-softer" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
+  <g clip-path="url(#d-sil)">
+    <rect width="494" height="669" fill="url(#d-side)"/>
+    <g filter="url(#d-soft)">
+      <path fill="url(#d-top)" d="M0 0 H494 V108 C460 116 420 116 372 116 C270 110 130 98 66 94 C30 92 0 100 0 110 Z"/>
+      <path fill="url(#d-front)" d="M-10 150 C-10 112 24 92 64 94 L296 110 C326 112 340 132 340 162 L334 622 C334 654 314 676 284 674 L-10 650 Z"/>
+    </g>
+    <!-- rim: light along the top and left edges, shade along the bottom and right -->
+    <path filter="url(#d-softer)" fill="none" stroke="#8c8c94" stroke-opacity=".5" stroke-width="10" d="M12 600 L14 110 C16 60 50 30 110 20 C200 8 360 16 432 30"/>
+    <path filter="url(#d-soft)" fill="none" stroke="#111114" stroke-opacity=".8" stroke-width="26" d="M492 100 L486 566 C486 594 474 608 448 620 L344 662 C322 670 304 670 282 668 L54 642 C26 638 10 622 10 592"/>
+    <path filter="url(#d-softer)" fill="none" stroke="#7a7a82" stroke-opacity=".45" stroke-width="7" d="M30 100 C120 104 230 110 314 118 C334 124 340 140 340 162 L336 610"/>
+  </g>
+  <!-- pin hole on top -->
+  <ellipse cx="255" cy="44" rx="7.5" ry="4.5" fill="#1b1b1e"/>
+
+  <!-- the ring button -->
+  <ellipse cx="162" cy="334" rx="91" ry="98" fill="#2a2a2d"/>
+  <ellipse cx="160" cy="331" rx="87" ry="94" fill="url(#d-ring)"/>
+  <ellipse cx="161" cy="333" rx="61" ry="67" fill="#2c2c30"/>
+  <ellipse cx="162" cy="335" rx="57" ry="63" fill="url(#d-disc)"/>
+
+  <!-- the status LED -->
+  <circle cx="160" cy="480" r="38" fill="url(#d-glow)"/>
+  <circle cx="160" cy="480" r="16" fill="url(#d-led)"/>
+
+  <!-- the port -->
+  <rect x="112" y="523" width="98" height="40" rx="20" fill="#28282b" transform="rotate(5 161 543)"/>
+  <rect x="119" y="529" width="84" height="28" rx="14" fill="#4a4a4f" transform="rotate(5 161 543)"/>
+  <rect x="128" y="534" width="66" height="14" rx="7" fill="#323236" transform="rotate(5 161 543)"/>
+
+  <!-- vents on the side -->
+  <g stroke-linecap="round" fill="none">
+    <path stroke="#56565c" stroke-width="3" d="M398 240 L466 206 M398 277 L466 244 M398 315 L466 283"/>
+    <path stroke="#19191c" stroke-width="15" d="M398 232 L466 198 M398 269 L466 236 M398 307 L466 275"/>
+  </g>
+</svg>
