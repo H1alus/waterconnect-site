@@ -393,21 +393,16 @@
     background: linear-gradient(180deg, rgb(14 6 55 / .82), rgb(14 6 55 / .55)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 18px 30px -18px rgb(14 6 55 / .6);
     transform: scaleY(var(--k, 1)); }
   .chart__bars, .chart__years { color: var(--p-accent-ink); }
-  .chart__val { position: absolute; left: 50%; bottom: 100%; translate: -50% -6px; font-family: var(--font-mono); font-size: clamp(11px, .95vw, 13px); color: var(--p-accent-ink); opacity: var(--o, 1); white-space: nowrap; }
   .chart__years { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(4px, 1vw, 12px); font-family: var(--font-mono); font-size: clamp(11px, .95vw, 13px); text-align: center; margin: 0; padding: 0; list-style: none; }
-  /* as soon as the chart comes into view every bar rises from zero, one after another from left to right,
-     the value appearing as its bar lands */
+  /* as soon as the chart comes into view every bar rises from zero, one after another from left to right */
   .chart.is-grow .chart__bar { transform: scaleY(0); transition: transform .7s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 85ms); }
-  .chart.is-grow .chart__val { opacity: 0; transition: opacity .3s ease calc(var(--i) * 85ms + .55s); }
   .chart.is-grow.is-in .chart__bar { transform: scaleY(1); }
-  .chart.is-grow.is-in .chart__val { opacity: 1; }
   /* interactive: the picked year stays lit, the others dim; a small card over its bar gives the figure and the change */
   .chart { cursor: crosshair; outline: none; }
   .chart:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--p-accent-ink) 70%, transparent), 0 24px 60px -24px rgb(2 0 20 / .6); }
   .chart__col { transition: opacity .25s ease, filter .25s ease; }
   .chart.is-picking .chart__col:not(.is-on) { opacity: .38; }
   .chart__col.is-on .chart__bar { filter: brightness(1.25) saturate(1.1); }
-  .chart__col.is-on .chart__val { font-weight: 600; }
   .chart__years li { transition: opacity .25s ease, font-weight .25s ease; }
   .chart.is-picking .chart__years li:not(.is-on) { opacity: .5; }
   .chart__years li.is-on { font-weight: 600; visibility: visible; }
@@ -422,7 +417,6 @@
   html[data-theme="light"] .chart__tip-val { color: #0f7f9e; }
   @media (max-width: 639px) {
     .chart { padding-left: 40px; }
-    .chart__val { display: none; }
     .chart__years li:not(:first-child, :nth-child(6), :last-child) { visibility: hidden; }
     .chart__years { font-size: 11px; }
   }
@@ -1258,12 +1252,11 @@ addEventListener('DOMContentLoaded', function () {
   // the market chart, built from its data: gridlines, one column per year (value + bar), the year row
   document.querySelectorAll('.chart[data-chart]').forEach(function (fig) {
     var rows = JSON.parse(fig.getAttribute('data-chart')), max = +fig.getAttribute('data-max') || Math.max.apply(null, rows.map(function (r) { return r[1]; }));
-    var fmt = function (v) { return String(v); };
     fig.style.setProperty('--n', rows.length); fig.style.setProperty('--max', max);
     var grid = [0, 20, 40, 60].filter(function (g) { return g <= max; }).map(function (g) {
       return '<li style="--at:' + (g / max * 100) + '%"><span>' + g + '</span></li>'; }).join('');
     var cols = rows.map(function (r, i) {
-      return '<div class="chart__col" style="--i:' + i + ';--v:' + r[1] + '"><span class="chart__val">' + fmt(r[1]) + '</span><div class="chart__bar"></div></div>'; }).join('');
+      return '<div class="chart__col" style="--i:' + i + ';--v:' + r[1] + '"><div class="chart__bar"></div></div>'; }).join('');   // no figure over each bar: the card gives it
     var years = rows.map(function (r) { return '<li>' + r[0] + '</li>'; }).join('');
     fig.innerHTML = '<p class="chart__unit" aria-hidden="true">' + fig.getAttribute('data-unit') + '</p>' +
       '<div class="chart__plot" aria-hidden="true"><ul class="chart__grid">' + grid + '</ul><div class="chart__bars">' + cols + '</div></div>' +
@@ -1291,7 +1284,7 @@ addEventListener('DOMContentLoaded', function () {
       var c = colsEl[i], pr = plot.getBoundingClientRect(), cr = c.getBoundingClientRect();
       var x = cr.left + cr.width / 2 - pr.left, half = tip.offsetWidth / 2;
       tip.style.left = Math.max(half, Math.min(pr.width - half, x)) + 'px';
-      tip.style.top = Math.max(0, cr.top - pr.top - 34) + 'px';   // above the bar's own value label
+      tip.style.top = Math.max(0, cr.top - pr.top - 10) + 'px';
       tip.classList.add('is-shown');
       live.textContent = r[0] + ': ' + w.num(r[1]) + ' ' + w.unit + (delta == null ? '' : ', ' + dtxt);
     }

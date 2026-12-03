@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Water Connect</title>
+<meta name="description" content="Sensors in the pipe network and an AI dashboard that flag leaks, water theft and contamination on the map, 24/7." data-it-content="Sensori nella rete idrica e una dashboard con AI che segnalano perdite, furti d’acqua e contaminazioni sulla mappa, 24/7.">
+<meta name="theme-color" content="#0f1320">
+<link rel="icon" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&family=Roboto+Mono:wght@400;500&display=swap">
+<!-- the visitor's choices are shared with the main site: theme (dark by default) and language (English by default); a reload opens at the top -->
+<script>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(localStorage.getItem('wc-theme')==='light')document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('wc-lang')==='it')document.documentElement.lang='it'}catch(e){}})()</script>
+<style>
+/* Water Connect in Material Design 3: one tonal scheme built from the brand cyan #24aacc (primary), the logo's green
+   (tertiary) and the brand navy (the dark surfaces), the M3 type scale in Roboto Flex, M3 shapes (12 / 16 / 28 px),
+   state layers and elevation tones instead of glass */
+:root {
+  --md-primary: #7dd3ee; --md-on-primary: #003543; --md-primary-container: #004e60; --md-on-primary-container: #b8eaff;
+  --md-secondary: #b2cad3; --md-on-secondary: #1d343b; --md-secondary-container: #334a52; --md-on-secondary-container: #cee6ef;
+  --md-tertiary: #85d8ac; --md-on-tertiary: #003822; --md-tertiary-container: #005234; --md-on-tertiary-container: #a1f5c7;
+  --md-surface: #0f1320; --md-surface-dim: #0f1320; --md-surface-bright: #353a49;
+  --md-surface-container-lowest: #0a0d18; --md-surface-container-low: #171b29; --md-surface-container: #1b1f2d;
+  --md-surface-container-high: #262a38; --md-surface-container-highest: #303443;
+  --md-on-surface: #e0e2ee; --md-on-surface-variant: #c3c6d4; --md-outline: #8d909e; --md-outline-variant: #434654;
+  --md-inverse-surface: #e0e2ee; --md-inverse-on-surface: #2c303e; --md-scrim: rgb(0 0 0 / .5);
+  --md-shadow: 0 0 0;
+  --md-font: "Roboto Flex", Roboto, system-ui, sans-serif; --md-mono: "Roboto Mono", ui-monospace, monospace;
+  --md-shape-s: 12px; --md-shape-m: 16px; --md-shape-l: 28px; --md-shape-full: 999px;
+  --md-ease: cubic-bezier(.2, 0, 0, 1); --md-ease-out: cubic-bezier(.05, .7, .1, 1);
+  --gut: clamp(16px, 4vw, 48px); --max: 1240px;
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --md-primary: #006782; --md-on-primary: #ffffff; --md-primary-container: #b8eaff; --md-on-primary-container: #001f29;
+  --md-secondary: #4c626a; --md-on-secondary: #ffffff; --md-secondary-container: #cee6ef; --md-on-secondary-container: #061e25;
+  --md-tertiary: #006c47; --md-on-tertiary: #ffffff; --md-tertiary-container: #8ff7c2; --md-on-tertiary-container: #002113;
+  --md-surface: #f7f9fd; --md-surface-dim: #d7dade; --md-surface-bright: #f7f9fd;
+  --md-surface-container-lowest: #ffffff; --md-surface-container-low: #f1f4f8; --md-surface-container: #ebeef2;
+  --md-surface-container-high: #e5e8ec; --md-surface-container-highest: #dfe3e7;
+  --md-on-surface: #181c1f; --md-on-surface-variant: #40484c; --md-outline: #70787d; --md-outline-variant: #c0c8cc;
+  --md-inverse-surface: #2d3134; --md-inverse-on-surface: #eef1f5;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+body { margin: 0; background: var(--md-surface); color: var(--md-on-surface); font-family: var(--md-font); font-size: 16px; line-height: 1.5; letter-spacing: .015em;
+  transition: background-color .3s var(--md-ease), color .3s var(--md-ease); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--md-primary); }
+h1, h2, h3, p { margin: 0; }
+.wrap { width: min(100% - 2 * var(--gut), var(--max)); margin-inline: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; }
+
+/* the M3 type scale */
+.display-l { font-size: clamp(44px, 5.2vw + 18px, 88px); line-height: 1.04; font-weight: 450; letter-spacing: -.02em; font-variation-settings: "opsz" 144; }
+.display-m { font-size: clamp(36px, 3.4vw + 18px, 60px); line-height: 1.08; font-weight: 450; letter-spacing: -.015em; font-variation-settings: "opsz" 120; }
+.headline-l { font-size: clamp(28px, 1.6vw + 20px, 40px); line-height: 1.2; font-weight: 450; letter-spacing: -.01em; }
+.headline-s { font-size: 24px; line-height: 1.3; font-weight: 500; }
+.title-l { font-size: 22px; line-height: 1.35; font-weight: 500; }
+.title-m { font-size: 16px; line-height: 1.5; font-weight: 600; letter-spacing: .01em; }
+.body-l { font-size: 18px; line-height: 1.6; }
+.label-l { font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.muted { color: var(--md-on-surface-variant); }
+
+/* state layers: hover 8%, focus and press 12%, the M3 way, on every interactive surface */
+.state { position: relative; overflow: hidden; isolation: isolate; }
+.state::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity .2s var(--md-ease); pointer-events: none; z-index: -1; }
+.state:hover::before { opacity: .08; } .state:focus-visible::before { opacity: .12; } .state:active::before { opacity: .12; }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .16; transform: scale(0); animation: ripple .55s var(--md-ease-out) forwards; pointer-events: none; z-index: -1; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+/* buttons: filled, tonal, outlined, text, icon */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 24px; border-radius: var(--md-shape-full); border: 0;
+  font: 600 14px/1 var(--md-font); letter-spacing: .03em; text-decoration: none; cursor: pointer; white-space: nowrap; transition: box-shadow .2s var(--md-ease); }
+.btn--lg { height: 52px; padding: 0 28px; font-size: 16px; }
+.btn--filled { background: var(--md-primary); color: var(--md-on-primary); }
+.btn--filled:hover { box-shadow: 0 1px 3px 1px rgb(var(--md-shadow) / .15), 0 1px 2px rgb(var(--md-shadow) / .3); }
+.btn--tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.btn--outlined { background: transparent; color: var(--md-primary); box-shadow: inset 0 0 0 1px var(--md-outline); }
+.btn--text { background: transparent; color: var(--md-on-surface-variant); padding: 0 14px; }
+.btn--text[aria-current="true"] { color: var(--md-primary); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: var(--md-on-surface-variant); cursor: pointer; font: 600 13px/1 var(--md-mono); }
+.icon-btn svg { width: 22px; height: 22px; }
+.icon-btn svg[hidden] { display: none; }   /* the hidden attribute alone doesn't hide an SVG element */
+
+/* the top app bar: flat on the page, the container tone once the page scrolls under it */
+.appbar { position: sticky; top: 0; z-index: 20; background: var(--md-surface); transition: background-color .25s var(--md-ease), box-shadow .25s var(--md-ease); }
+.appbar.is-raised { background: var(--md-surface-container); box-shadow: 0 1px 2px rgb(var(--md-shadow) / .3), 0 2px 6px 2px rgb(var(--md-shadow) / .15); }
+.appbar__row { display: flex; align-items: center; gap: 8px; height: 72px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--md-on-surface); margin-right: auto; border-radius: var(--md-shape-s); padding: 6px 8px 6px 4px; }
+.brand img { width: 22px; height: 32px; }
+.brand__name { font-weight: 700; font-size: 18px; letter-spacing: .02em; }
+.brand__name b { color: var(--md-primary); font-weight: 700; }
+.appbar nav { display: flex; gap: 2px; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 30; }
+.skip:focus { top: 12px; }
+
+/* the navigation bar: on a phone the four destinations sit at the foot, M3 style, with the active indicator pill */
+.navbar { display: none; }
+@media (max-width: 839px) {
+  .appbar nav, .appbar .btn--filled { display: none; }
+  .navbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: calc(80px + env(safe-area-inset-bottom));
+    padding: 12px 8px env(safe-area-inset-bottom); background: var(--md-surface-container); box-shadow: 0 -1px 0 var(--md-outline-variant); }
+  .navbar a { display: grid; justify-items: center; align-content: start; gap: 4px; text-decoration: none; color: var(--md-on-surface-variant); font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+  .navbar .pill { display: grid; place-items: center; width: 64px; height: 32px; border-radius: var(--md-shape-full); transition: background-color .25s var(--md-ease); }
+  .navbar svg { width: 24px; height: 24px; }
+  .navbar a[aria-current="true"] { color: var(--md-on-surface); }
+  .navbar a[aria-current="true"] .pill { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+
+section { padding-block: clamp(56px, 7vw, 112px); }
+.sec-head { display: grid; gap: 12px; max-width: 760px; margin-bottom: clamp(28px, 3.4vw, 48px); }
+.sec-head--c { margin-inline: auto; text-align: center; justify-items: center; }
+.overline { color: var(--md-tertiary); }
+
+/* cards: filled (container tones), elevated, outlined */
+.card { border-radius: var(--md-shape-m); background: var(--md-surface-container); color: var(--md-on-surface); }
+.card--elev { background: var(--md-surface-container-low); box-shadow: 0 1px 2px rgb(var(--md-shadow) / .3), 0 1px 3px 1px rgb(var(--md-shadow) / .15); }
+.card--out { background: var(--md-surface); box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
+
+/* hero */
+.hero { padding-top: clamp(16px, 3vw, 40px); }
+.hero__grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+.hero__text { display: grid; gap: 24px; justify-items: start; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero__media { position: relative; border-radius: var(--md-shape-l); background: radial-gradient(70% 60% at 50% 55%, color-mix(in oklab, var(--md-primary) 30%, transparent), transparent 70%), var(--md-primary-container);
+  aspect-ratio: 1 / 1; display: grid; place-items: center; overflow: hidden; }
+.hero__media img { width: 58%; filter: drop-shadow(0 30px 40px rgb(0 0 0 / .45)); transition: transform .6s var(--md-ease-out); }
+.hero__media:hover img { transform: translateY(-6px) rotate(-2deg); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--md-outline-variant); color: var(--md-on-surface-variant); font-size: 14px; font-weight: 500; }
+.chip svg { width: 18px; height: 18px; color: var(--md-primary); }
+@media (max-width: 839px) { .hero__grid { grid-template-columns: 1fr; } .hero__media { aspect-ratio: 4 / 3; } .hero__media img { width: 40%; } }
+
+/* the problem: three stat cards and the photographs */
+.problem { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+.stats { display: grid; gap: 12px; margin-top: 28px; }
+.stat { display: grid; grid-template-columns: minmax(96px, auto) 1fr; gap: 20px; align-items: center; padding: 20px 24px; }
+.stat__v { font-size: 40px; line-height: 1; font-weight: 500; color: var(--md-primary); letter-spacing: -.02em; }
+.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.photos img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--md-shape-m); }
+.photos .tall { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.photos .small { aspect-ratio: 4 / 3; }
+@media (max-width: 839px) { .problem { grid-template-columns: 1fr; } }
+
+/* modules: M3 cards with the photograph on top */
+.cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.mod { display: grid; grid-template-rows: auto 1fr; overflow: hidden; text-decoration: none; transition: box-shadow .25s var(--md-ease), transform .25s var(--md-ease); }
+.mod:hover { transform: translateY(-2px); box-shadow: 0 2px 6px 2px rgb(var(--md-shadow) / .15), 0 1px 2px rgb(var(--md-shadow) / .3); }
+.mod img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.mod__body { display: grid; gap: 8px; align-content: start; padding: 20px 24px 24px; }
+.mod__name { font-size: 28px; line-height: 1.1; font-weight: 600; color: var(--md-tertiary); letter-spacing: -.01em; }
+@media (max-width: 839px) { .cards3 { grid-template-columns: 1fr; } .mod { grid-template-columns: 40% 1fr; grid-template-rows: none; } .mod img { height: 100%; aspect-ratio: auto; } }
+@media (max-width: 519px) { .mod { grid-template-columns: 1fr; } .mod img { aspect-ratio: 16 / 9; } }
+
+/* dashboard */
+.shot { padding: 8px; border-radius: var(--md-shape-l); }
+.shot img { border-radius: 20px; width: 100%; }
+.benefits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+.benefit { display: grid; gap: 8px; align-content: start; padding: 20px; }
+.benefit svg { width: 28px; height: 28px; color: var(--md-on-primary-container); background: var(--md-primary-container); border-radius: 12px; padding: 8px; box-sizing: content-box; }
+@media (max-width: 1023px) { .benefits { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 519px) { .benefits { grid-template-columns: 1fr; } }
+
+/* the statement band */
+.band { border-radius: var(--md-shape-l); background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); padding: clamp(32px, 6vw, 88px); display: grid; gap: 24px; }
+.band .btn--filled { background: var(--md-on-tertiary-container); color: var(--md-tertiary-container); justify-self: start; }
+
+/* roadmap: a vertical stepper, each stage lights as it reaches the middle of the screen */
+.road { display: grid; grid-template-columns: 1fr .8fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.steps li { display: grid; grid-template-columns: 48px 1fr; gap: 4px 20px; position: relative; padding-bottom: 28px; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 23px; top: 52px; bottom: 4px; width: 2px; border-radius: 2px; background: var(--md-outline-variant); }
+.steps li.is-on:not(:last-child)::after { background: var(--md-primary); transition: background-color .4s var(--md-ease); }
+.step-n { grid-row: span 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; font: 600 15px/1 var(--md-mono);
+  background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); transition: background-color .4s var(--md-ease), color .4s var(--md-ease), transform .4s var(--md-ease-out); }
+.steps li.is-on .step-n { background: var(--md-primary); color: var(--md-on-primary); transform: scale(1.06); }
+.steps h3 { align-self: end; }
+.road__media { border-radius: var(--md-shape-l); background: var(--md-surface-container-high); aspect-ratio: 4 / 5; display: grid; place-items: center; }
+.road__media img { width: 55%; filter: drop-shadow(0 24px 34px rgb(0 0 0 / .4)); }
+@media (max-width: 839px) { .road { grid-template-columns: 1fr; } .road__media { display: none; } }
+
+/* market and the chart */
+.market { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+.big { font-size: clamp(44px, 4vw + 20px, 72px); line-height: 1; font-weight: 500; color: var(--md-primary); letter-spacing: -.02em; margin: 24px 0 8px; }
+.chart { padding: 24px 24px 16px 56px; display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-height: 420px; outline: none; cursor: crosshair; }
+.chart:focus-visible { box-shadow: 0 0 0 3px var(--md-primary); }
+.chart__unit { font: 500 13px/1 var(--md-mono); color: var(--md-on-surface-variant); }
+.chart__plot { position: relative; }
+.chart__grid { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.chart__grid li { position: absolute; left: 0; right: 0; bottom: var(--at); border-top: 1px dashed var(--md-outline-variant); }
+.chart__grid span { position: absolute; right: 100%; translate: -10px -50%; font: 13px/1 var(--md-mono); color: var(--md-on-surface-variant); }
+.chart__bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: clamp(4px, 1vw, 10px); align-items: end; }
+.chart__col { position: relative; height: calc(var(--v) / var(--max) * 100%); transition: opacity .2s var(--md-ease); }
+.chart__bar { position: absolute; inset: 0; border-radius: 8px 8px 4px 4px; background: var(--md-primary); transform-origin: bottom; transform: scaleY(0);
+  transition: transform .7s var(--md-ease-out) calc(var(--i) * 70ms), background-color .2s var(--md-ease); }
+.chart.is-in .chart__bar { transform: scaleY(1); }
+.chart.is-picking .chart__col:not(.is-on) { opacity: .35; }
+.chart__col.is-on .chart__bar { background: var(--md-tertiary); }
+.chart__years { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: clamp(4px, 1vw, 10px); margin: 0; padding: 0; list-style: none; font: 12px/1 var(--md-mono); color: var(--md-on-surface-variant); text-align: center; }
+.chart__years li.is-on { color: var(--md-on-surface); font-weight: 600; }
+/* the M3 plain tooltip, over the picked bar */
+.chart__tip { position: absolute; z-index: 2; translate: -50% -100%; padding: 8px 12px; border-radius: 8px; background: var(--md-inverse-surface); color: var(--md-inverse-on-surface);
+  font: 500 13px/1.35 var(--md-font); white-space: nowrap; text-align: center; pointer-events: none; opacity: 0; transform: scale(.9); transition: opacity .15s var(--md-ease), transform .15s var(--md-ease); }
+.chart__tip.is-shown { opacity: 1; transform: none; }
+.chart__tip b { display: block; font-size: 18px; font-weight: 600; }
+@media (max-width: 839px) { .market { grid-template-columns: 1fr; } .chart { min-height: 320px; padding-left: 44px; } .chart__years li:not(:first-child, :nth-child(6), :last-child) { visibility: hidden; } }
+
+/* team */
+.team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.person { overflow: hidden; }
+.person__img { background: linear-gradient(180deg, var(--md-primary-container), var(--md-surface-container-high)); aspect-ratio: 4 / 5; display: flex; align-items: flex-end; justify-content: center; }
+.person__img img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.person__body { padding: 16px 20px 20px; display: grid; gap: 2px; }
+@media (max-width: 839px) { .team { grid-template-columns: 1fr 1fr; } }
+
+/* footer */
+footer { background: var(--md-surface-container-low); padding-block: clamp(48px, 6vw, 88px) 32px; margin-top: clamp(24px, 4vw, 56px); }
+.contact { display: grid; justify-items: center; gap: 20px; text-align: center; padding-bottom: clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--md-outline-variant); }
+.foot { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 24px; padding-top: 32px; }
+.foot h3 { font-size: 14px; font-weight: 600; letter-spacing: .04em; color: var(--md-on-surface-variant); margin-bottom: 12px; }
+.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.foot a { color: var(--md-on-surface); text-decoration: none; }
+.foot a:hover { color: var(--md-primary); text-decoration: underline; }
+.legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 40px; color: var(--md-on-surface-variant); font-size: 14px; }
+@media (max-width: 839px) { .foot { grid-template-columns: 1fr 1fr; } .foot > :first-child { grid-column: 1 / -1; } }
+
+/* entrance: content rises into place as it enters, the M3 emphasized-decelerate curve; replays when you come back */
+.rise { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--md-ease-out), transform .6s var(--md-ease-out); transition-delay: var(--d, 0s); }
+.rise.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rise { opacity: 1; transform: none; transition: none; }
+  .chart__bar { transform: none; transition: none; }
+  .ripple { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="btn btn--filled skip" href="#main" data-it="Vai al contenuto">Skip to content</a>
+
+<header class="appbar">
+  <div class="wrap appbar__row">
+    <a class="brand state" href="#top" aria-label="Water Connect"><img src="../img/logo-mark.svg" alt="" width="22" height="32"><span class="brand__name"><b>WATER</b> CONNECT</span></a>
+    <nav aria-label="Main" data-it-aria-label="Principale">
+      <a class="btn btn--text state" href="#modules" data-it="Moduli">Modules</a>
+      <a class="btn btn--text state" href="#dashboard">Dashboard</a>
+      <a class="btn btn--text state" href="#market" data-it="Mercato">Market</a>
+      <a class="btn btn--text state" href="#team">Team</a>
+    </nav>
+    <a class="btn btn--filled state" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry" data-it="Contattaci">Contact us</a>
+    <button class="icon-btn state lang" type="button" aria-label="Passa all’italiano" lang="it">IT</button>
+    <button class="icon-btn state theme" type="button" aria-label="Switch to light theme">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="navbar" aria-label="Sections" data-it-aria-label="Sezioni">
+  <a href="#modules" class="state"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" opacity=".9"/></svg></span><span data-it="Moduli">Modules</span></a>
+  <a href="#dashboard" class="state"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/></svg></span><span>Dashboard</span></a>
+  <a href="#market" class="state"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20h3v-7H4zm6 0h3V9h-3zm6 0h3V4h-3z"/></svg></span><span data-it="Mercato">Market</span></a>
+  <a href="#team" class="state"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.8 2 1.9 2 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z"/></svg></span><span>Team</span></a>
+</nav>
+
+<main id="main">
+  <span id="top"></span>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="label-l overline rise" data-it="Monitoraggio IoT per l’acqua">IoT water monitoring</p>
+        <h1 class="display-l rise" id="hero-h" style="--d:.05s" data-it="Monitoraggio IoT intelligente per le reti idriche">Smart IoT monitoring for water networks</h1>
+        <p class="body-l muted rise" style="--d:.1s" data-it="Un sensore nella rete idrica misura qualità e portata dell’acqua 24/7. L’AI segnala perdite, furti e contaminazioni sulla mappa prima che diventino un costo.">A sensor in the pipe network measures water quality and flow 24/7. AI flags leaks, theft and contamination on the map before they turn into a cost.</p>
+        <div class="hero__actions rise" style="--d:.15s">
+          <a class="btn btn--filled btn--lg state" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry" data-it="Contattaci">Contact us</a>
+          <a class="btn btn--outlined btn--lg state" href="#modules" data-it="Scopri i moduli">Explore the modules</a>
+        </div>
+        <div class="chips rise" style="--d:.2s">
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.7c-.3 0-.5.1-.7.4C9.6 5.6 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-3.6-8.4-5.3-10.9a.8.8 0 0 0-.7-.4z"/></svg><span data-it="Qualità">Quality</span></span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span data-it="Pressione">Pressure</span></span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 8c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/></svg><span data-it="Portata">Flow</span></span>
+        </div>
+      </div>
+      <div class="hero__media rise" style="--d:.1s"><img src="../img/device.svg" width="494" height="669" alt="The Water Connect sensor: a dark grey module with the drop logo on its button" data-it-alt="Il sensore Water Connect: un modulo grigio scuro con il logo a goccia sul pulsante"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="problem-h">
+    <div class="wrap problem">
+      <div>
+        <div class="sec-head">
+          <h2 class="display-m rise" id="problem-h" data-it="Dalla fonte al rubinetto qualcosa si rompe. <span class=&quot;muted&quot;>E quasi sempre nessuno se ne accorge in tempo.</span>">From source to tap is broken. <span class="muted">Mostly, nobody sees it in time.</span></h2>
+          <p class="body-l muted rise" data-it="I controlli periodici arrivano dopo il guasto. Nel frattempo l’acqua si disperde nel terreno o arriva contaminata nelle case.">Periodic checks come after the failure. Meanwhile water drains into the ground or reaches homes contaminated.</p>
+        </div>
+        <div class="stats">
+          <div class="stat card rise"><span class="stat__v" data-it="2 mld">2B</span><span class="title-m" data-it="persone bevono acqua contaminata">people drink contaminated water</span></div>
+          <div class="stat card rise" style="--d:.08s"><span class="stat__v" data-it="14 mld $">$14B</span><span class="title-m" data-it="persi ogni anno a causa delle perdite">lost every year due to leaks</span></div>
+          <div class="stat card rise" style="--d:.16s"><span class="stat__v">40%</span><span class="title-m" data-it="dell’acqua è persa a causa dei furti">of water is lost due to thefts</span></div>
+        </div>
+      </div>
+      <div class="photos">
+        <img class="tall rise" src="../img/rusty-pipe.jpg" width="960" height="540" alt="A rusty pipe with water pouring out" data-it-alt="Un tubo arrugginito da cui esce acqua" loading="lazy">
+        <img class="small rise" style="--d:.08s" src="../img/pipes-outfall.jpg" width="740" height="408" alt="Two pipes discharging murky water into a channel" data-it-alt="Due tubi che scaricano acqua torbida in un canale" loading="lazy">
+        <img class="small rise" style="--d:.16s" src="../img/sea-foam.jpg" width="641" height="428" alt="Polluted foam on the surface of the sea" data-it-alt="Schiuma inquinata sulla superficie del mare" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section id="modules" aria-labelledby="modules-h">
+    <div class="wrap">
+      <div class="sec-head sec-head--c">
+        <h2 class="display-m rise" id="modules-h" data-it="Tre moduli per tre rischi della rete">Three modules for three network risks</h2>
+      </div>
+      <div class="cards3">
+        <article class="mod card card--elev rise">
+          <img src="../img/outfall.jpg" width="1024" height="683" alt="An outfall pouring water into a river among reeds" data-it-alt="Uno scarico che riversa acqua in un fiume tra i canneti" loading="lazy">
+          <div class="mod__body"><p class="mod__name">Poseidon</p><h3 class="title-l" data-it="Rileva la contaminazione">Detects contamination</h3>
+            <p class="muted" data-it="Protegge dalla contaminazione: misura di continuo la qualità dell’acqua e ti avvisa nel momento in cui entra un inquinante.">Safeguards against contamination: it measures water quality continuously and alerts you the moment a pollutant enters.</p></div>
+        </article>
+        <article class="mod card card--elev rise" style="--d:.08s">
+          <img src="../img/leak.jpg" width="1024" height="576" alt="A buried pipe spraying water from a break" data-it-alt="Un tubo interrato che spruzza acqua da una rottura" loading="lazy">
+          <div class="mod__body"><p class="mod__name">Echo</p><h3 class="title-l" data-it="Trova perdite e furti">Finds leaks and theft</h3>
+            <p class="muted" data-it="Previene perdite e furti d’acqua: individua cali di pressione e prelievi anomali e indica il tratto di tubo da controllare.">Prevents water loss and theft: it spots pressure drops and unusual draws and points to the stretch of pipe to check.</p></div>
+        </article>
+        <article class="mod card card--elev rise" style="--d:.16s">
+          <img src="../img/tap.jpg" width="720" height="480" alt="A hand filling a glass of water at the tap" data-it-alt="Una mano che riempie un bicchiere d’acqua al rubinetto" loading="lazy">
+          <div class="mod__body"><p class="mod__name">Hygea</p><h3 class="title-l" data-it="Dimostra che l’acqua è sicura">Proves the water is safe</h3>
+            <p class="muted" data-it="Garantisce la conformità dell’acqua potabile: conserva lo storico della qualità richiesto dagli enti di controllo, dalla fonte al rubinetto.">Guarantees safe water compliance: it keeps the quality record regulators ask for, from source to tap.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="dashboard" aria-labelledby="dashboard-h">
+    <div class="wrap">
+      <div class="sec-head sec-head--c">
+        <p class="mod__name rise" style="font-size:clamp(32px,2vw + 24px,52px)">Olympus</p>
+        <h2 class="display-m rise" id="dashboard-h" data-it="La dashboard di Water Connect">The Water Connect dashboard</h2>
+        <p class="body-l muted rise" data-it="Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata. Quando una lettura esce dal suo intervallo, l’allerta arriva con il punto esatto.">Every sensor in the network on one map, with its quality, pressure and flow. When a reading leaves its range, the alert arrives with the exact spot.</p>
+      </div>
+      <div class="shot card rise"><img src="../img/dashboard.jpg" width="1600" height="753" alt="The Water Connect dashboard: gauges on the left, the network map with its sensors in the middle, the alert list on the right" data-it-alt="La dashboard di Water Connect: indicatori a sinistra, la mappa della rete con i sensori al centro, l’elenco degli allarmi a destra" loading="lazy"></div>
+      <div class="benefits">
+        <div class="benefit card rise"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15.9V19h-2v-1.1a4 4 0 0 1-3-3.4h2a2 2 0 0 0 4 0c0-1-1-1.6-2.3-2-2-.6-3.7-1.4-3.7-3.5a3.5 3.5 0 0 1 3-3.3V4.6h2v1.1a3.5 3.5 0 0 1 3 3.3h-2a1.5 1.5 0 0 0-3 0c0 .8.8 1.2 2.3 1.6 1.8.6 3.7 1.4 3.7 3.9a4 4 0 0 1-3 3.4z"/></svg><h3 class="title-m" data-it="Riduzione dei costi">Cost reduction</h3><p class="muted" data-it="Costi operativi più bassi fermando le perdite in anticipo.">Lower operational costs by stopping leaks early.</p></div>
+        <div class="benefit card rise" style="--d:.06s"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5zm-1.5 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z"/></svg><h3 class="title-m" data-it="Mitigazione del rischio">Risk mitigation</h3><p class="muted" data-it="Garantisci la potabilità ed evita sanzioni ambientali.">Ensure potability and avoid environmental fines.</p></div>
+        <div class="benefit card rise" style="--d:.12s"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z"/></svg><h3 class="title-m" data-it="Tracciamento">Tracking</h3><p class="muted" data-it="Individua i problemi sulla mappa in tempo reale.">Pinpoint issues on the map in real time.</p></div>
+        <div class="benefit card rise" style="--d:.18s"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 6l2.3 2.3-4.9 4.9-4-4L2 16.6 3.4 18l6-6 4 4 6.3-6.3L22 12V6z"/></svg><h3 class="title-m" data-it="Scalabilità">Scalability</h3><p class="muted" data-it="Espandi la rete senza costi aggiuntivi.">Expand your network with zero overhead.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="band-h" style="padding-block: clamp(24px, 3vw, 48px)">
+    <div class="wrap">
+      <div class="band rise">
+        <h2 class="display-l" id="band-h" data-it="Dalla fonte al rubinetto">From source to tap</h2>
+        <p class="body-l" style="max-width:60ch" data-it="Water Connect porta il monitoraggio continuo dove oggi ci sono solo letture periodiche: fiumi e falde, condotte, campi irrigati, abitazioni.">Water Connect brings continuous monitoring to places that get periodic readings today: rivers and aquifers, pipelines, irrigated fields, homes.</p>
+        <a class="btn btn--filled btn--lg state" href="#roadmap" data-it="Guarda la roadmap">See the roadmap</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap" aria-labelledby="roadmap-h">
+    <div class="wrap road">
+      <div>
+        <div class="sec-head"><h2 class="display-m rise" id="roadmap-h" data-it="Quattro fasi verso il mercato">Four stages to market</h2></div>
+        <ol class="steps">
+          <li><span class="step-n">S1</span><h3 class="title-l" data-it="Monitoraggio">Monitoring</h3><p class="muted" data-it="Calibrazione dei sensori ed energy harvesting.">Sensor calibration and energy harvesting.</p></li>
+          <li><span class="step-n">S2</span><h3 class="title-l" data-it="Integrazione">Integration</h3><p class="muted" data-it="Clustering della flotta e gestione dei dati.">Fleet clustering and data management.</p></li>
+          <li><span class="step-n">S3</span><h3 class="title-l" data-it="Modellazione">Modeling</h3><p class="muted" data-it="Rilevamento delle anomalie e manutenzione predittiva.">Anomaly detection and predictive maintenance.</p></li>
+          <li><span class="step-n">S4</span><h3 class="title-l" data-it="Validazione">Validation</h3><p class="muted" data-it="Certificazioni e preparazione al mercato.">Certifications and market readiness.</p></li>
+        </ol>
+      </div>
+      <div class="road__media rise"><img src="../img/device.svg" width="494" height="669" alt="The Water Connect sensor in three-quarter view" data-it-alt="Il sensore Water Connect visto di tre quarti" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section id="market" aria-labelledby="market-h">
+    <div class="wrap market">
+      <div>
+        <div class="sec-head">
+          <h2 class="display-m rise" id="market-h" data-it="Un mercato che cresce del 12,5% l’anno">A market growing 12.5% a year</h2>
+          <p class="body-l muted rise" data-it="Il monitoraggio idrico intelligente passa da 19 a 61,7 miliardi di dollari tra il 2024 e il 2034. La maggior parte dei gestori usa ancora sistemi obsoleti e letture periodiche.">Smart water monitoring grows from $19B to $61.7B between 2024 and 2034. Most operators still run legacy systems and periodic readings.</p>
+        </div>
+        <p class="big rise" data-it="61,7 mld $ entro il 2034">$61.7B by 2034</p>
+        <p class="title-m rise" data-it="Water Connect lavora in tempo reale, con AI e automazione.">Water Connect works in real time, with AI and automation.</p>
+        <p class="muted rise" style="margin-top:16px;font-size:14px" data-it="Fonte: <a href=&quot;https://market.us/&quot; rel=&quot;noopener&quot;>market.us</a> (2024)">Source: <a href="https://market.us/" rel="noopener">market.us</a> (2024)</p>
+      </div>
+      <figure class="chart card rise" style="margin:0" tabindex="0" role="group"
+        data-chart='[[2024,19],[2025,21.4],[2026,24.1],[2027,27.1],[2028,30.5],[2029,34.3],[2030,38.5],[2031,43.4],[2032,48.8],[2033,54.9],[2034,61.7]]' data-max="70"
+        aria-label="Market size in billions of US dollars, 2024 to 2034. Use the arrow keys to read each year."
+        data-it-aria-label="Dimensione del mercato in miliardi di dollari, dal 2024 al 2034. Usa le frecce per leggere ogni anno."></figure>
+    </div>
+  </section>
+
+  <section id="team" aria-labelledby="team-h">
+    <div class="wrap">
+      <div class="sec-head sec-head--c">
+        <h2 class="display-m rise" id="team-h" data-it="Il team di Water Connect. <span class=&quot;muted&quot;>Quattro ingegneri, dal sensore al modello.</span>">The Water Connect team. <span class="muted">Four engineers, from sensor to model.</span></h2>
+      </div>
+      <div class="team">
+        <article class="person card rise"><div class="person__img"><img src="../img/giorgio-ubbriaco.png" width="263" height="334" alt="Giorgio Ubbriaco" loading="lazy"></div><div class="person__body"><h3 class="title-m">Giorgio Ubbriaco</h3><p class="muted">Embedded Software Engineer</p></div></article>
+        <article class="person card rise" style="--d:.06s"><div class="person__img"><img src="../img/francesco-nicoletti.png" width="361" height="443" alt="Francesco Nicoletti" loading="lazy"></div><div class="person__body"><h3 class="title-m">Francesco Nicoletti</h3><p class="muted">Lead Software Engineer</p></div></article>
+        <article class="person card rise" style="--d:.12s"><div class="person__img"><img src="../img/vincenzo-altomare.png" width="560" height="539" alt="Vincenzo Altomare" loading="lazy"></div><div class="person__body"><h3 class="title-m">Vincenzo Altomare</h3><p class="muted">AI &amp; ML Engineer</p></div></article>
+        <article class="person card rise" style="--d:.18s"><div class="person__img"><img src="../img/vittorio-folino.png" width="260" height="347" alt="Vittorio Folino" loading="lazy"></div><div class="person__body"><h3 class="title-m">Vittorio Folino</h3><p class="muted">Embedded Hardware Engineer</p></div></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="contact">
+      <h2 class="display-m" id="close-h" data-it="Ecco come raggiungerci">Here's how to reach us</h2>
+      <a class="btn btn--filled btn--lg state" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg><span data-it="Contattaci">Contact us</span></a>
+    </div>
+    <div class="foot">
+      <div>
+        <a class="brand state" href="#top" aria-label="Water Connect, back to the top" data-it-aria-label="Water Connect, torna su" style="margin-bottom:12px"><img src="../img/logo-mark.svg" alt="" width="22" height="32"><span class="brand__name"><b>WATER</b> CONNECT</span></a>
+        <p class="muted" data-it="Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite">Smart IoT Monitoring Solution for Pollution &amp; Leak Detection</p>
+      </div>
+      <div><h3 data-it="Moduli">Modules</h3><ul><li><a href="#modules">Poseidon, Echo, Hygea</a></li></ul></div>
+      <div><h3>Dashboard</h3><ul><li><a href="#dashboard" data-it="La mappa">The map</a></li><li><a href="#roadmap">Roadmap</a></li></ul></div>
+      <div><h3 data-it="Mercato">Market</h3><ul><li><a href="#market" data-it="Crescita">Growth</a></li></ul></div>
+      <div><h3>Team</h3><ul><li><a href="#team" data-it="Le persone">The people</a></li></ul></div>
+    </div>
+    <div class="legal"><span>&copy; 2026 Water Connect</span><a href="../" data-it="Versione principale del sito">Main version of the site</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // language: the Italian sits on each element (data-it, data-it-alt, data-it-aria-label, data-it-content); the English
+  // is kept from the page the first time. The choice is shared with the main site
+  var langBtn = document.querySelector('.lang');
+  function setLang(it) {
+    document.querySelectorAll('[data-it]').forEach(function (el) { if (el.dataset.en == null) el.dataset.en = el.innerHTML; el.innerHTML = it ? el.dataset.it : el.dataset.en; });
+    [['alt', 'itAlt', 'enAlt'], ['aria-label', 'itAriaLabel', 'enAriaLabel'], ['content', 'itContent', 'enContent']].forEach(function (a) {
+      document.querySelectorAll('[data-it-' + a[0] + ']').forEach(function (el) { if (el.dataset[a[2]] == null) el.dataset[a[2]] = el.getAttribute(a[0]); el.setAttribute(a[0], it ? el.dataset[a[1]] : el.dataset[a[2]]); });
+    });
+    root.lang = it ? 'it' : 'en';
+    langBtn.textContent = it ? 'EN' : 'IT'; langBtn.setAttribute('lang', it ? 'en' : 'it');
+    langBtn.setAttribute('aria-label', it ? 'Switch to English' : 'Passa all’italiano');
+    themeLabel(); dispatchEvent(new Event('wc-lang'));
+  }
+  langBtn.addEventListener('click', function () { var it = root.lang !== 'it'; setLang(it); try { localStorage.setItem('wc-lang', it ? 'it' : 'en'); } catch (e) {} });
+
+  // theme: sun / moon, shared with the main site, dark by default
+  var themeBtn = document.querySelector('.theme');
+  function themeLabel() {
+    var light = root.getAttribute('data-theme') === 'light', it = root.lang === 'it';
+    themeBtn.querySelector('.sun').toggleAttribute('hidden', light); themeBtn.querySelector('.moon').toggleAttribute('hidden', !light);   // SVG has no .hidden property
+    themeBtn.setAttribute('aria-label', light ? (it ? 'Passa al tema scuro' : 'Switch to dark theme') : (it ? 'Passa al tema chiaro' : 'Switch to light theme'));
+    document.querySelector('meta[name=theme-color]').setAttribute('content', light ? '#f7f9fd' : '#0f1320');
+  }
+  themeBtn.addEventListener('click', function () {
+    var light = root.getAttribute('data-theme') !== 'light';
+    root.setAttribute('data-theme', light ? 'light' : 'dark'); themeLabel();
+    try { localStorage.setItem('wc-theme', light ? 'light' : 'dark'); } catch (e) {}
+  });
+  if (root.lang === 'it') setLang(true); else themeLabel();
+
+  // ripples: from the point pressed, on every button, link button and card with a state layer
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest && e.target.closest('.state'); if (!el || reduce) return;
+    var r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+    s.className = 'ripple'; s.style.width = s.style.height = d + 'px'; s.style.left = (e.clientX - r.left - d / 2) + 'px'; s.style.top = (e.clientY - r.top - d / 2) + 'px';
+    el.appendChild(s); s.addEventListener('animationend', function () { s.remove(); });
+  });
+
+  // the app bar takes the container tone once the page scrolls under it; the destination in view is marked
+  var bar = document.querySelector('.appbar'), links = [].slice.call(document.querySelectorAll('.appbar nav a, .navbar a'));
+  var targets = ['#modules', '#dashboard', '#market', '#team'].map(function (id) { return document.querySelector(id); });
+  function onScroll() {
+    bar.classList.toggle('is-raised', scrollY > 4);
+    var mid = innerHeight * .4, cur = null;
+    targets.forEach(function (t) { var r = t.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = '#' + t.id; });
+    links.forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('href') === cur)); });
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // content rises in as it enters and resets once wholly out of view, so it plays again each time; the roadmap's
+  // stages light as they reach the middle of the screen
+  var rises = [].slice.call(document.querySelectorAll('.rise')), steps = [].slice.call(document.querySelectorAll('.steps li'));
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('is-in', e.isIntersecting); }); }, { rootMargin: '0px 0px -8% 0px' });
+    rises.forEach(function (el) { io.observe(el); });
+  } else rises.forEach(function (el) { el.classList.add('is-in'); });
+  function stepsLit() { var line = innerHeight * .6; steps.forEach(function (li) { li.classList.toggle('is-on', li.getBoundingClientRect().top < line); }); }
+  addEventListener('scroll', stepsLit, { passive: true }); stepsLit();
+
+  // the market chart: built from its data, the bars rise when it comes into view (again each visit); pointing at a
+  // year, tapping it or the arrow keys pick its bar and the M3 tooltip shows the value and the change on the year before
+  var fig = document.querySelector('.chart'), rows = JSON.parse(fig.dataset.chart), max = +fig.dataset.max;
+  fig.style.setProperty('--n', rows.length); fig.style.setProperty('--max', max);
+  fig.innerHTML = '<p class="chart__unit" aria-hidden="true"></p><div class="chart__plot" aria-hidden="true"><ul class="chart__grid">' +
+    [0, 20, 40, 60].map(function (g) { return '<li style="--at:' + g / max * 100 + '%"><span>' + g + '</span></li>'; }).join('') + '</ul><div class="chart__bars">' +
+    rows.map(function (r, i) { return '<div class="chart__col" style="--i:' + i + ';--v:' + r[1] + '"><div class="chart__bar"></div></div>'; }).join('') +
+    '</div><div class="chart__tip"></div></div><ul class="chart__years" aria-hidden="true">' + rows.map(function (r) { return '<li>' + r[0] + '</li>'; }).join('') +
+    '</ul><p class="sr-only" aria-live="polite"></p>';
+  var plot = fig.querySelector('.chart__plot'), tip = fig.querySelector('.chart__tip'), live = fig.querySelector('[aria-live]'), unit = fig.querySelector('.chart__unit');
+  var cols = [].slice.call(fig.querySelectorAll('.chart__col')), years = [].slice.call(fig.querySelectorAll('.chart__years li')), cur = -1;
+  function num(v) { return root.lang === 'it' ? String(v).replace('.', ',') : String(v); }
+  function setUnit() { unit.textContent = root.lang === 'it' ? 'Miliardi di USD' : 'USD billion'; }
+  setUnit(); addEventListener('wc-lang', function () { setUnit(); var i = cur; cur = -1; if (i >= 0) pick(i); });
+  function pick(i) {
+    if (i === cur) return; cur = i;
+    fig.classList.toggle('is-picking', i >= 0);
+    cols.forEach(function (c, j) { c.classList.toggle('is-on', j === i); }); years.forEach(function (y, j) { y.classList.toggle('is-on', j === i); });
+    if (i < 0) { tip.classList.remove('is-shown'); return; }
+    var it = root.lang === 'it', r = rows[i], p = rows[i - 1], d = p ? (r[1] / p[1] - 1) * 100 : null;
+    var dt = d == null ? (it ? 'anno base' : 'base year') : '+' + num(d.toFixed(1)) + (it ? '% sull’anno prima' : '% on the year before');
+    tip.innerHTML = r[0] + '<b>$' + num(r[1]) + (it ? ' mld' : 'B') + '</b>' + dt;
+    var pr = plot.getBoundingClientRect(), cr = cols[i].getBoundingClientRect(), half = tip.offsetWidth / 2;
+    tip.style.left = Math.max(half, Math.min(pr.width - half, cr.left + cr.width / 2 - pr.left)) + 'px';
+    tip.style.top = Math.max(0, cr.top - pr.top - 10) + 'px';
+    tip.classList.add('is-shown');
+    live.textContent = r[0] + ': ' + num(r[1]) + (it ? ' miliardi di dollari, ' : ' billion dollars, ') + dt;
+  }
+  function at(x) { var pr = plot.getBoundingClientRect(); return Math.max(0, Math.min(rows.length - 1, Math.floor((x - pr.left) / pr.width * rows.length))); }
+  plot.addEventListener('pointermove', function (e) { pick(at(e.clientX)); });
+  plot.addEventListener('pointerdown', function (e) { pick(at(e.clientX)); });
+  plot.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') pick(-1); });
+  fig.addEventListener('keydown', function (e) {
+    var k = e.key, n = rows.length;
+    if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); pick(Math.max(0, Math.min(n - 1, (cur < 0 ? (k === 'ArrowRight' ? -1 : n) : cur) + (k === 'ArrowRight' ? 1 : -1)))); }
+    else if (k === 'Home' || k === 'End') { e.preventDefault(); pick(k === 'Home' ? 0 : n - 1); }
+    else if (k === 'Escape') pick(-1);
+  });
+  fig.addEventListener('focus', function () { if (cur < 0) pick(rows.length - 1); });
+  fig.addEventListener('blur', function () { pick(-1); });
+  document.addEventListener('pointerdown', function (e) { if (!fig.contains(e.target)) pick(-1); });
+  function chartIn() { var r = fig.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) fig.classList.add('is-in'); else fig.classList.remove('is-in'); }
+  if (reduce) fig.classList.add('is-in'); else { addEventListener('scroll', chartIn, { passive: true }); chartIn(); }
+
+  addEventListener('load', function () { scrollTo(0, 0); });
+})();
+</script>
+</body>
+</html>
