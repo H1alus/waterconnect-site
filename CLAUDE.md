@@ -61,6 +61,7 @@ The sections, in order (by `id`):
 2. **i18n:** the `IT` array lists `[selector, index | 'all', 'html' | 'text' | attribute, Italian]`. The English is read from the DOM on first run. The choice is stored in `localStorage['wc-lang']`, and an early inline script in `<head>` sets `<html lang="it">` before paint. **When you add or change visible text, add or update its Italian entry.**
 3. **DOMContentLoaded:**
    - Lenis smooth scroll, paused during the intro and while the menu is open; anchor links scroll through Lenis.
+   - **Snapping** (inside the Lenis block): when a gesture ends, the page settles with the nearest screen centred. One-screen sections have one stop (their centre), `--h: 2` sections have two; the pinned roadmap and any screen taller than the viewport scroll freely between a top and a bottom stop. A gesture over 30px always moves to the next stop in its direction. Wheel waits 140ms after the last wheel event; touch, keys and scrollbar wait 160ms after the scroll. Anchor links go to the section's first stop. No snapping under reduced motion (Lenis is off).
    - The theme switch (`localStorage['wc-theme']`, applied early in `<head>`).
    - The bar hiding at the footer.
    - The `#fonte` sway.

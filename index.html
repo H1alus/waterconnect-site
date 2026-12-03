@@ -999,11 +999,63 @@ addEventListener('DOMContentLoaded', function () {
       lenis.raf(t); requestAnimationFrame(raf);
     }
     requestAnimationFrame(raf);
+
+    /* snapping: when a gesture ends the page settles with the nearest screen centred. A section of one screen has one
+       stop (its centre), a section of two (--h: 2) has two, and where a screen is taller than the viewport, or the
+       roadmap pins, the scroll runs free between its top and bottom stops. A gesture of more than 30px always moves on
+       to the next stop in its direction, so a short flick changes section instead of springing back */
+    var blocks = [].slice.call(document.querySelectorAll('main > section, body > section, footer.closing'));
+    function stops() {
+      var vh = innerHeight, max = document.documentElement.scrollHeight - vh, pts = [], free = [], y0 = scrollY;
+      var clamp = function (v) { return Math.max(0, Math.min(max, Math.round(v))); };
+      blocks.forEach(function (s) {
+        var r = s.getBoundingClientRect(), top = r.top + y0, h = r.height;
+        if (s.getAttribute('data-sc-act') === 'pin' && h > vh * 1.1) { free.push([clamp(top), clamp(top + h - vh)]); pts.push(clamp(top), clamp(top + h - vh)); return; }
+        var n = Math.max(1, Math.round(h / vh)), part = h / n;
+        for (var i = 0; i < n; i++) {
+          var a = top + i * part;
+          if (part > vh * 1.1) { free.push([clamp(a), clamp(a + part - vh)]); pts.push(clamp(a), clamp(a + part - vh)); }
+          else pts.push(clamp(a + part / 2 - vh / 2));
+        }
+      });
+      pts.sort(function (a, b) { return a - b; });
+      return { pts: pts.filter(function (v, i) { return i === 0 || v - pts[i - 1] > 2; }), free: free };
+    }
+    function stopFor(el) {
+      var s = el.closest('main > section, body > section, footer.closing') || el, top = s.getBoundingClientRect().top + scrollY;
+      var st = stops().pts;
+      return st.filter(function (p) { return p >= top - innerHeight / 2 - 1; })[0] || st[st.length - 1];
+    }
+    var timer = 0, start = null, snapping = false;
+    function settle() {
+      timer = 0;
+      if (lenis.isStopped || snapping) { start = null; return; }
+      var y = lenis.targetScroll, from = start == null ? y : start, d = y - from, s = stops(), target = null;
+      start = null;
+      for (var i = 0; i < s.free.length; i++) if (y > s.free[i][0] + 1 && y < s.free[i][1] - 1) return;
+      var near = function (list) { return list.reduce(function (b, p) { return b == null || Math.abs(p - y) < Math.abs(b - y) ? p : b; }, null); };
+      if (Math.abs(d) < 30) target = near(s.pts);
+      else target = near(s.pts.filter(function (p) { return d > 0 ? p > from + 1 : p < from - 1; }));
+      if (target == null) target = near(s.pts);
+      if (Math.abs(target - y) < 2) return;
+      snapping = true;
+      lenis.scrollTo(target, { duration: .8, easing: function (t) { return 1 - Math.pow(1 - t, 3); }, onComplete: function () { snapping = false; } });
+    }
+    function poke(wait) {
+      if (start == null) start = lenis.animatedScroll;
+      clearTimeout(timer); timer = setTimeout(settle, wait);
+    }
+    // wheel and trackpad: wait for the input to stop, not for the glide; touch, keys and the scrollbar: wait for the scroll
+    addEventListener('wheel', function () { snapping = false; poke(140); }, { passive: true });
+    addEventListener('touchstart', function () { if (snapping) { snapping = false; lenis.scrollTo(scrollY, { immediate: true }); } clearTimeout(timer); start = null; }, { passive: true });
+    lenis.on('scroll', function () { if (!snapping && lenis.isScrolling !== 'smooth') poke(160); });
+
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]'), id = a && a.getAttribute('href');
       if (!id || id.length < 2) return;
       var el = document.querySelector(id); if (!el) return;
-      e.preventDefault(); lenis.scrollTo(el, { duration: 1.2 });
+      e.preventDefault(); snapping = true;
+      lenis.scrollTo(stopFor(el), { duration: 1.2, onComplete: function () { snapping = false; } });
     });
   })();
   // the sun / moon switch: flips the theme, remembers it on this browser

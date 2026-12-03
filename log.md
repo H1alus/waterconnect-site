@@ -57,3 +57,6 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Product names
 - **Modules:** Poseidon, Echo and Hygea are set as names (Open Sauce One Bold, cyan, 30–42px) instead of small labels.
 - **Olympus:** the dashboard's name sits above its heading, in the same face, larger. The head now sits 32px above the dashboard shot (it was 96px).
+
+### Section snapping
+- **Snap to centre:** when scrolling stops, the page settles with the nearest section (or screen, for two-screen sections) centred. A short flick moves on to the next section. The roadmap keeps free scrolling while it is pinned. Nav links land on the same stops.
