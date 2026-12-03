@@ -1123,16 +1123,17 @@ addEventListener('DOMContentLoaded', function () {
       lenis.scrollTo(stops().ok ? stopFor(el) : el, { duration: 1.2, onComplete: function () { snapping = false; } });
     });
   })();
-  // the light orbs answer the cursor: over an orb's bright core the light drifts toward the pointer, stretches along
-  // that line and brightens a little, then settles back when it leaves; off the orbs nothing lights up (no glow
-  // follows the cursor). Drawn with the SVG transform attribute in the orbs' own pixels (they have no viewBox), which
-  // Firefox and Chrome render alike, unlike CSS transforms with transform-box on SVG shapes
+  // the light orbs answer the cursor: an orb with the pointer over its bright core is stretched along the way the
+  // pointer is moving, more the faster it moves, and relaxes back to round when the pointer stops or leaves. No drift,
+  // no brightening, no turning: the stretch axis follows the smoothed motion, so a change of direction passes through
+  // round instead of swinging. Off the orbs nothing lights up. Drawn with the SVG transform attribute in the orbs' own
+  // pixels (they have no viewBox), which Firefox and Chrome render alike
   (function () {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     var orbs = [].map.call(document.querySelectorAll('svg.orbs circle'), function (c) {
-      return { c: c, svg: c.ownerSVGElement, op: parseFloat(c.getAttribute('opacity') || '1'), k: 0, tk: 0, dx: 0, dy: 0, tdx: 0, tdy: 0, x: 0, y: 0 };
+      return { c: c, svg: c.ownerSVGElement, k: 0, tk: 0, vx: 0, vy: 0, x: 0, y: 0 };
     });
-    var raf = 0, px = -1e4, py = -1e4, last = 0, ss = function (t) { return t * t * (3 - 2 * t); };
+    var raf = 0, px = -1e4, py = -1e4, mvx = 0, mvy = 0, moved = 0, last = 0, ss = function (t) { return t * t * (3 - 2 * t); };
     function aim() {
       var vh = innerHeight;
       orbs.forEach(function (o) {
@@ -1140,31 +1141,36 @@ addEventListener('DOMContentLoaded', function () {
         if (r.bottom < -vh || r.top > 2 * vh) { o.tk = 0; return; }
         o.x = parseFloat(o.c.getAttribute('cx')) / 100 * r.width; o.y = parseFloat(o.c.getAttribute('cy')) / 100 * r.height;
         var rad = parseFloat(o.c.getAttribute('r')) / 100 * Math.sqrt((r.width * r.width + r.height * r.height) / 2);
-        var core = rad * .8, dx = px - (r.left + o.x), dy = py - (r.top + o.y), d = Math.hypot(dx, dy), q = d / core;
-        o.tk = q < 1 ? ss(1 - q * q) : 0;   // strong across most of the core, fading only near its edge
-        if (o.tk) { o.tdx = dx; o.tdy = dy; }
+        var q = Math.hypot(px - (r.left + o.x), py - (r.top + o.y)) / (rad * .8);
+        o.tk = q < 1 ? ss(1 - q * q) : 0;
       });
     }
     function tick(t) {
       raf = 0;
-      var f = 1 - Math.pow(.88, Math.min(4, (t - (last || t)) / 16.7 || 1)), live = false;   // the same easing at any frame rate
+      var f = 1 - Math.pow(.86, Math.min(4, (t - (last || t)) / 16.7 || 1)), live = false;   // the same easing at any frame rate
       last = t;
+      var still = performance.now() - moved > 90, tvx = still ? 0 : mvx, tvy = still ? 0 : mvy;
       orbs.forEach(function (o) {
-        o.k += (o.tk - o.k) * f; o.dx += (o.tdx - o.dx) * f; o.dy += (o.tdy - o.dy) * f;
-        if (o.k < .003 && o.tk === 0) { if (o.on) { o.c.removeAttribute('transform'); o.c.setAttribute('opacity', o.op); o.on = false; } return; }
-        live = true; o.on = true;
-        var k = o.k, a = Math.atan2(o.dy, o.dx) * 180 / Math.PI;
-        // drift: the light leaves its spot toward the cursor (55% of the way at full strength); stretch: 40% longer
-        // along that line and 18% narrower across it, so it reads as light pulled by the pointer, not a turn
-        o.c.setAttribute('transform', 'translate(' + (o.dx * .55 * k).toFixed(1) + ' ' + (o.dy * .55 * k).toFixed(1) + ') ' +
-          'translate(' + o.x.toFixed(1) + ' ' + o.y.toFixed(1) + ') rotate(' + a.toFixed(1) + ') scale(' + (1 + .4 * k).toFixed(3) + ' ' + (1 - .18 * k).toFixed(3) + ') ' +
-          'rotate(' + (-a).toFixed(1) + ') translate(' + (-o.x).toFixed(1) + ' ' + (-o.y).toFixed(1) + ')');
-        o.c.setAttribute('opacity', Math.min(1, o.op * (1 + .5 * k)).toFixed(3));
+        o.k += (o.tk - o.k) * f;
+        o.vx += (tvx * o.tk - o.vx) * f; o.vy += (tvy * o.tk - o.vy) * f;
+        var sp = Math.hypot(o.vx, o.vy), st = Math.min(.55, sp * .8) * o.k;
+        if (st < .004 && o.tk === 0) { if (o.on) { o.c.removeAttribute('transform'); o.on = false; } return; }
+        live = true;
+        if (st < .004) { if (o.on) { o.c.removeAttribute('transform'); o.on = false; } return; }
+        o.on = true;
+        var a = (Math.atan2(o.vy, o.vx) * 180 / Math.PI).toFixed(1);
+        o.c.setAttribute('transform', 'translate(' + o.x.toFixed(1) + ' ' + o.y.toFixed(1) + ') rotate(' + a + ') scale(' +
+          (1 + st).toFixed(3) + ' ' + (1 - st * .4).toFixed(3) + ') rotate(' + (-a) + ') translate(' + (-o.x).toFixed(1) + ' ' + (-o.y).toFixed(1) + ')');
       });
-      if (live) raf = requestAnimationFrame(tick); else last = 0;
+      if (live || !still) raf = requestAnimationFrame(tick); else last = 0;
     }
     function kick() { aim(); if (!raf) raf = requestAnimationFrame(tick); }
-    addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY; kick(); }, { passive: true });
+    addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var now = performance.now(), dt = Math.max(8, now - moved);
+      if (px > -1e4 && dt < 120) { mvx = (e.clientX - px) / dt; mvy = (e.clientY - py) / dt; } else { mvx = mvy = 0; }
+      px = e.clientX; py = e.clientY; moved = now; kick();
+    }, { passive: true });
     addEventListener('scroll', function () { if (px > -1e4) kick(); }, { passive: true });
     document.documentElement.addEventListener('pointerleave', function () { px = py = -1e4; kick(); });
   })();
