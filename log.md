@@ -72,3 +72,6 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### Module cards
 - **Centred titles:** in the Poseidon, Echo and Hygea cards the name and its heading are centred.
+
+### Entrance drop in the light theme
+- **Water blue:** on the light ground the entrance drop looked grey (its base is a translucent navy). In the light theme it now fills with water blue, with a deeper blue rim and glow; the dark theme is unchanged.

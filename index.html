@@ -530,6 +530,15 @@
   html[data-theme="light"] .nav.is-open .nav__links { background: rgb(244 247 249 / .86); }
   html[data-theme="light"] .theme-toggle { background: rgb(14 6 55 / .06); }
   html[data-theme="light"] .logo-name, html[data-theme="light"] .intro__name { color: #0e0637; }
+  /* the entrance drop on the light ground: its navy base turned grey there, so it fills with water blue instead */
+  html[data-theme="light"] .intro__drop > path:nth-of-type(2) { fill: rgb(36 170 204 / .3); }
+  html[data-theme="light"] #drop-body stop { stop-color: #1e9fd0; }
+  html[data-theme="light"] #drop-body stop:nth-child(1) { stop-opacity: .2; }
+  html[data-theme="light"] #drop-body stop:nth-child(2) { stop-opacity: .42; }
+  html[data-theme="light"] #drop-body stop:nth-child(3) { stop-opacity: .75; }
+  html[data-theme="light"] .intro__drop > path:nth-of-type(4) { stroke: #1e9fd0; stroke-opacity: .45; }
+  html[data-theme="light"] #drop-rim stop:nth-child(3) { stop-color: #0f7fae; stop-opacity: .9; }
+  html[data-theme="light"] #drop-trail stop { stop-color: #24aacc; }
   html[data-theme="light"] .card .t-label { color: #0f7f9e; }
   /* product names (Poseidon, Echo, Hygea, Olympus) in the lockup's face, so they read as names, not labels */
   .product-name, .card .t-label.product-name { font-family: "Open Sauce One", var(--font-display); font-weight: 700; font-size: clamp(30px, 1.4vw + 24px, 42px); line-height: 1.05; letter-spacing: -0.01em; color: #24aacc; }
