@@ -81,8 +81,11 @@
   .glass-card, .card, .app-shot, #team .tile__media, .menu-card {
     position: relative; overflow: hidden; border-radius: 20px;
     background: var(--gc-bg); border: 0; box-shadow: var(--gc-sh);
-    -webkit-backdrop-filter: var(--gc-blur); backdrop-filter: var(--gc-blur);
   }
+  /* the frost (a live blur of what is behind) only where it shows: on the bar's dropdown, over the page's words and
+     photographs. The cards sit on the soft lights, which a blur would barely change, and a live blur under a card that
+     moves with the scroll is recomputed every frame: they keep the translucent fill without it */
+  header.nav :is(.glass-card, .menu-card) { -webkit-backdrop-filter: var(--gc-blur); backdrop-filter: var(--gc-blur); }
   #moduli .panel::after, .menu-card .panel::after { display: none; }
   /* the bar floats: a centred glass card 12px under the top edge, reaching 24px past the page's lines so its logo
      and button sit on them (after pindaco.it's bar, rounded 16px); its frost sits on a layer of its own, since a backdrop-filter on the bar itself
@@ -242,69 +245,106 @@
   }
   html.intro-on .nav__logo { opacity: 0; }
   .intro__lockup { display: flex; align-items: center; gap: calc(var(--mh) * 10 / 32); transform: translateX(var(--shift, 0px)); transform-origin: 0 50%; will-change: transform; }
+  /* the entrance runs on the GPU: every piece is its own layer that only moves (transform) or fades (opacity);
+     the waterline's cut is a clipping box that slides up while its contents slide down by the same amount, so
+     nothing is repainted while it plays. --u is one unit of the logo's drawing (its viewBox is 1143 tall), in px */
+  .intro { --u: calc(var(--mh) / 1143); }
+  html.intro-on .intro { background: none; }
+  html.intro-on .intro::before { content: ""; position: absolute; inset: 0; background: radial-gradient(40% 50% at 50% 50%, rgb(36 170 204 / .16), transparent 70%), var(--p-bg); }
+  .intro__lockup { position: relative; z-index: 1; } .intro__sea, .intro__fx { z-index: 2; }
+  .intro__mark { position: relative; height: var(--mh); aspect-ratio: 786 / 1143; }
+  .intro__mark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   /* on a phone the drop falls and is drawn larger, then settles to the lockup's size as the name arrives */
   @media (max-width: 639px) { .intro__mark { scale: 2.2; transform-origin: 50% 50%; } .intro.is-name .intro__mark { animation: intro-settle .8s cubic-bezier(.65,0,.25,1) forwards; } @keyframes intro-settle { to { scale: 1; } } }
-  .intro__mark { height: var(--mh); width: auto; overflow: visible; }
-  /* the name as the slides set it: Open Sauce One Bold in capitals, WATER in the cyan, CONNECT in the white */
+  /* the two sides of the waterline (34 units above the mark's top): above it the drop, below it the logo */
+  .intro__clip { position: absolute; left: -100vw; right: -100vw; overflow: hidden; will-change: transform; }
+  .intro__clip--above { top: -400vh; height: calc(400vh - 34 * var(--u)); }
+  .intro__clip--below { top: calc(-34 * var(--u)); height: 400vh; }
+  .intro__clip-in { position: absolute; left: 100vw; width: calc(786 * var(--u)); height: var(--mh); will-change: transform; }
+  .intro__clip--above .intro__clip-in { top: 400vh; }
+  .intro__clip--below .intro__clip-in { top: calc(34 * var(--u)); }
+  .intro__dropper, .intro__sinker { position: absolute; inset: 0; transform-origin: 50% 100%; transform: translateY(var(--fall, -3000px)); will-change: transform; }
+  .intro__dropper { opacity: 0; }
+  .intro__trail { position: absolute; left: calc(478 * var(--u)); top: calc(-774 * var(--u)); width: calc(12 * var(--u)); height: calc(960 * var(--u)); opacity: 0;
+    background: linear-gradient(180deg, rgb(244 247 249 / 0), rgb(244 247 249 / .28)); }
+  .intro__outline path { fill: none; stroke: url(#intro-grad); stroke-width: 7; stroke-linejoin: round; }
+  .intro__fill path { fill: var(--fill); }
+  .intro__fill { opacity: 0; }
+  /* the water: one screen-wide layer under the surface (placed by the script at --surf), the light in its top
+     band and a bright line on the surface; it climbs to the top edge and dissolves */
+  .intro__sea { position: absolute; left: 0; right: 0; top: var(--surf, 60vh); height: 300vh; will-change: transform, opacity;
+    background: linear-gradient(180deg, rgb(36 170 204 / .2) 0, rgb(36 170 204 / .1) calc(720 * var(--us, .17px)), rgb(170 183 196 / .05) calc(3600 * var(--us, .17px)), transparent calc(9000 * var(--us, .17px))); }
+  .intro__sea-glow { position: absolute; inset: 0 0 auto; height: calc(260 * var(--us, .17px)); background: linear-gradient(180deg, rgb(36 170 204 / .22), transparent); }
+  .intro__sea-line { position: absolute; left: 0; right: 0; top: -3px; height: 6px; background: linear-gradient(90deg, rgb(244 247 249 / 0) 5%, rgb(244 247 249 / .7) 50%, rgb(244 247 249 / 0) 95%); }
+  /* where the drop goes in (the script places the point): rings spreading on the surface, droplets thrown up */
+  .intro__fx { position: absolute; left: var(--fx-x, 50vw); top: var(--surf, 60vh); width: 0; height: 0; }
+  .intro__ripple { position: absolute; left: calc(-1020 * var(--us, .17px)); top: calc(-156 * var(--us, .17px)); width: calc(2040 * var(--us, .17px)); height: calc(312 * var(--us, .17px));
+    border: 1px solid rgb(244 247 249 / .45); border-radius: 50%; transform: scale(0); opacity: 0; will-change: transform, opacity; }
+  .intro__drip { position: absolute; left: calc(var(--r) * -1 * var(--us, .17px)); top: calc((-10 - var(--r)) * var(--us, .17px)); width: calc(var(--r) * 2 * var(--us, .17px)); aspect-ratio: 1; border-radius: 50%;
+    background: rgb(244 247 249 / .7); transform: scale(0); will-change: transform, opacity; }
+  /* the name as the slides set it: Open Sauce One Bold in capitals, WATER in the cyan, CONNECT in the white;
+     it is uncovered by a window sliding in from the left (the window moves right, the words inside move back) */
   .intro__name {
+    display: block; overflow: hidden; transform: translateX(-100%); will-change: transform;
     font-family: "Open Sauce One", var(--font-display); font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; color: #f4f7f9;
-    font-size: calc(var(--mh) * 0.5); line-height: 1; clip-path: inset(0 100% 0 0);
+    font-size: calc(var(--mh) * 0.5); line-height: 1.1;
   }
+  .intro__name-in { display: block; transform: translateX(100%); will-change: transform; }
   .intro__w { color: #24aacc; }
   /* 0 to .8 s the drop falls to the surface; .8 s it enters (a small splash, ripples) and sinks, slowed by the
      water, until 2.2 s, the logo's outline moving with it under the waterline; 1 to 2 s the level rises to the page's
      top edge and dissolves there (to 2.35 s); the logo fills from 2.2 s; 3.4 s the name; 5.2 s the flight */
-  .intro__shape { fill: var(--fill); fill-opacity: 0; stroke: url(#intro-grad); stroke-width: 7; stroke-linejoin: round; }
-  .intro__logo { transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(var(--fall, -3000px)); }
-  .intro__water { transform-origin: 469px 40px; }
-  .intro__drop { transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(var(--fall, -3000px)); opacity: 0; }
-  .intro__trail { opacity: 0; }
-  .intro__splash circle { fill: #f4f7f9; fill-opacity: .7; transform-box: fill-box; transform-origin: center; transform: scale(0); }
-  .intro__ripples ellipse { fill: none; stroke: #f4f7f9; stroke-opacity: .45; stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: 0; }
-  .intro.is-draw .intro__drop { animation: intro-fall 2.2s linear forwards; }
+  .intro.is-draw .intro__dropper { animation: intro-fall 2.2s linear forwards; }
   .intro.is-draw .intro__trail { animation: intro-trail 2.2s linear forwards; }
-  .intro.is-draw .intro__splash circle { animation: intro-splash .7s linear .8s forwards; }
-  .intro.is-draw .intro__ripples ellipse { animation: intro-ripple 1.5s cubic-bezier(.2,.7,.3,1) calc(.8s + var(--d, 0s)) forwards; }
-  .intro.is-draw .intro__logo { animation: intro-sink 2.2s linear forwards; }
-  .intro.is-draw .intro__shape { animation: intro-fill .55s ease calc(2.2s + .06s * var(--i)) forwards; }
-  .intro.is-draw .intro__water { animation: intro-level 1s cubic-bezier(.45,0,.55,1) 1s forwards, intro-out .45s ease 1.9s forwards; }
-  .intro.is-draw .intro__cut { animation: intro-level 1s cubic-bezier(.45,0,.55,1) 1s forwards; }
-  @keyframes intro-fill { to { fill-opacity: 1; stroke-opacity: 0; } }
+  .intro.is-draw .intro__drip { animation: intro-splash .7s linear .8s forwards; }
+  .intro.is-draw .intro__ripple { animation: intro-ripple 1.5s cubic-bezier(.2,.7,.3,1) calc(.8s + var(--d, 0s)) forwards; }
+  .intro.is-draw .intro__sinker { animation: intro-sink 2.2s linear forwards; }
+  .intro.is-draw .intro__fill { animation: intro-show .55s ease 2.2s forwards; }
+  .intro.is-draw .intro__outline { animation: intro-out .55s ease 2.3s forwards; }
+  .intro.is-draw .intro__sea { animation: intro-sea 1s cubic-bezier(.45,0,.55,1) 1s forwards, intro-out .45s ease 1.9s forwards; }
+  .intro.is-draw .intro__clip { animation: intro-level 1s cubic-bezier(.45,0,.55,1) 1s forwards; }
+  .intro.is-draw .intro__clip-in { animation: intro-unlevel 1s cubic-bezier(.45,0,.55,1) 1s forwards; }
   /* gravity in the air (the drop speeds up, long and thin); in the water it slows down and rounds out */
   @keyframes intro-fall {
     0% { transform: translateY(var(--fall, -3000px)) scale(.8, 1.3); opacity: 1; animation-timing-function: cubic-bezier(.11, 0, .5, 0); }
-    36% { transform: translateY(-1175px) scale(.84, 1.22); opacity: 1; animation-timing-function: cubic-bezier(.15, .6, .3, 1); }
-    55% { transform: translateY(-520px) scale(1.04, .94); opacity: 1; }
+    36% { transform: translateY(calc(-1175 * var(--u))) scale(.84, 1.22); opacity: 1; animation-timing-function: cubic-bezier(.15, .6, .3, 1); }
+    55% { transform: translateY(calc(-520 * var(--u))) scale(1.04, .94); opacity: 1; }
     100% { transform: translateY(0) scale(1, 1); opacity: 0; }
   }
   /* the logo's outline makes the same journey, so the drop's submerged part reads as the logo */
   @keyframes intro-sink {
     0% { transform: translateY(var(--fall, -3000px)) scale(.8, 1.3); animation-timing-function: cubic-bezier(.11, 0, .5, 0); }
-    36% { transform: translateY(-1175px) scale(.84, 1.22); animation-timing-function: cubic-bezier(.15, .6, .3, 1); }
-    55% { transform: translateY(-520px) scale(1.04, .94); }
+    36% { transform: translateY(calc(-1175 * var(--u))) scale(.84, 1.22); animation-timing-function: cubic-bezier(.15, .6, .3, 1); }
+    55% { transform: translateY(calc(-520 * var(--u))) scale(1.04, .94); }
     100% { transform: translateY(0) scale(1, 1); }
   }
   @keyframes intro-trail { 0% { opacity: 0; } 12% { opacity: 1; } 33% { opacity: 1; } 37% { opacity: 0; } 100% { opacity: 0; } }
   /* the splash where it goes in: a few droplets thrown up, falling back */
   @keyframes intro-splash {
     0% { transform: translate(0, 0) scale(1); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
-    45% { transform: translate(calc(var(--dx) * .6), var(--dy)) scale(1); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
-    100% { transform: translate(var(--dx), 20px) scale(.5); opacity: 0; }
+    45% { transform: translate(calc(var(--dx) * .6 * var(--us, .17px)), calc(var(--dy) * var(--us, .17px))) scale(1); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+    100% { transform: translate(calc(var(--dx) * var(--us, .17px)), calc(20 * var(--us, .17px))) scale(.5); opacity: 0; }
   }
-  @keyframes intro-ripple { 0% { transform: scale(.1); opacity: 1; } 100% { transform: scale(3.4); opacity: 0; } }
+  @keyframes intro-ripple { 0% { transform: scale(.03); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+  @keyframes intro-show { to { opacity: 1; } }
   /* the name and the flight run as keyframes, like the rest of the sequence */
   .intro.is-name .intro__lockup { animation: intro-slide .8s cubic-bezier(.65,0,.25,1) forwards; }
-  .intro.is-name .intro__name { animation: intro-reveal .8s cubic-bezier(.65,0,.25,1) .1s forwards; }
+  .intro.is-name .intro__name, .intro.is-name .intro__name-in { animation: intro-reveal .8s cubic-bezier(.65,0,.25,1) .1s forwards; }
   .intro.is-fly .intro__lockup { animation: intro-fly .8s cubic-bezier(.65,0,.25,1) forwards; }
-  .intro.is-fly .intro__name { clip-path: inset(0 0 0 0); animation: none; }
-  html.intro-on .intro.is-fly { animation: intro-clear .5s ease forwards; }
+  .intro.is-fly .intro__name, .intro.is-fly .intro__name-in { transform: none; animation: none; }
+  html.intro-on .intro.is-fly::before { animation: intro-out .5s ease forwards; }
   html .intro.is-gone { opacity: 0; pointer-events: none; }
+  /* a click or a key skips to the logo, filled, and the flight */
+  .intro.is-skip :is(.intro__sea, .intro__fx, .intro__clip--above) { display: none; }
+  .intro.is-skip :is(.intro__clip, .intro__clip-in, .intro__sinker, .intro__fill, .intro__outline) { animation: none; transform: none; }
+  .intro.is-skip .intro__fill { opacity: 1; } .intro.is-skip .intro__outline { opacity: 0; }
   @keyframes intro-slide { from { transform: translateX(var(--shift, 0px)); } to { transform: translateX(0); } }
-  @keyframes intro-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes intro-reveal { to { transform: translateX(0); } }
   @keyframes intro-fly { from { transform: translateX(0); } to { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); } }
-  @keyframes intro-clear { to { background-color: transparent; background-image: none; } }
-  /* the level climbs until the surface meets the page's top edge (--rise, set by the script) */
+  /* the level climbs until the surface meets the page's top edge (--rise, set by the script; --rise-s on the screen) */
   @keyframes intro-level { to { transform: translateY(var(--rise, -2400px)); } }
+  @keyframes intro-unlevel { to { transform: translateY(calc(var(--rise, -2400px) * -1)); } }
+  @keyframes intro-sea { to { transform: translateY(var(--rise-s, -100vh)); } }
   @keyframes intro-out { to { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { html.intro-on .intro { display: none; } html.intro-on { overflow: auto; } html.intro-on .nav__logo { opacity: 1; } }
 
@@ -507,59 +547,34 @@
      the logo slides aside for WATER CONNECT, then the lockup flies into the bar
      (on every load; never under reduced motion; a click or a key skips it) -->
 <div class="intro" aria-hidden="true">
+  <div class="intro__sea"><i class="intro__sea-glow"></i><i class="intro__sea-line"></i></div>
+  <div class="intro__fx">
+    <i class="intro__ripple"></i><i class="intro__ripple" style="--d:.16s"></i><i class="intro__ripple" style="--d:.34s"></i>
+    <i class="intro__drip" style="--r:7; --dx:-150; --dy:-210"></i><i class="intro__drip" style="--r:5; --dx:-70; --dy:-290"></i><i class="intro__drip" style="--r:4; --dx:-230; --dy:-120"></i><i class="intro__drip" style="--r:6; --dx:160; --dy:-230"></i><i class="intro__drip" style="--r:4; --dx:80; --dy:-300"></i>
+  </div>
   <div class="intro__lockup">
-    <svg class="intro__mark" viewBox="76 74 786 1143" overflow="visible">
-      <defs>
-        <linearGradient id="intro-grad" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#24aacc"/><stop offset="1" stop-color="#37b788"/></linearGradient>
-        <radialGradient id="drop-body" cx="45%" cy="62%" r="60%"><stop offset="0" stop-color="#24aacc" stop-opacity=".06"/><stop offset=".7" stop-color="#24aacc" stop-opacity=".16"/><stop offset="1" stop-color="#24aacc" stop-opacity=".34"/></radialGradient>
-        <linearGradient id="drop-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7f9" stop-opacity=".85"/><stop offset=".45" stop-color="#f4f7f9" stop-opacity=".12"/><stop offset="1" stop-color="#24aacc" stop-opacity=".75"/></linearGradient>
-        <linearGradient id="drop-trail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9" stop-opacity="0"/><stop offset="1" stop-color="#f4f7f9" stop-opacity=".28"/></linearGradient>
-        <linearGradient id="water-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24aacc" stop-opacity=".2"/><stop offset=".08" stop-color="#24aacc" stop-opacity=".1"/><stop offset=".4" stop-color="#aab7c4" stop-opacity=".05"/><stop offset="1" stop-color="#0e0637" stop-opacity="0"/></linearGradient>
-        <linearGradient id="water-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24aacc" stop-opacity=".22"/><stop offset="1" stop-color="#24aacc" stop-opacity="0"/></linearGradient>
-        <linearGradient id="water-line" x1="0" y1="0" x2="1" y2="0"><stop offset=".2" stop-color="#f4f7f9" stop-opacity="0"/><stop offset=".5" stop-color="#f4f7f9" stop-opacity=".7"/><stop offset=".8" stop-color="#f4f7f9" stop-opacity="0"/></linearGradient>
-        <clipPath id="cut-above" clipPathUnits="userSpaceOnUse"><rect class="intro__cut" x="-6000" y="-12000" width="13000" height="12040"/></clipPath>
-        <clipPath id="cut-below" clipPathUnits="userSpaceOnUse"><rect class="intro__cut" x="-6000" y="40" width="13000" height="20000"/></clipPath>
-        <filter id="drop-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-      </defs>
-      <g clip-path="url(#cut-above)">
-      <g class="intro__drop">
-        <path class="intro__trail" d="M554 -700 L566 -700 L566 260 L554 260 Z" fill="url(#drop-trail)"/>
-        <path d="M560 82 C640 262 854 520 854 830 A385 385 0 1 1 84 830 C84 560 420 300 560 82 Z" fill="rgb(14 6 55 / .35)"/>
-        <path d="M560 82 C640 262 854 520 854 830 A385 385 0 1 1 84 830 C84 560 420 300 560 82 Z" fill="url(#drop-body)"/>
-        <path d="M560 82 C640 262 854 520 854 830 A385 385 0 1 1 84 830 C84 560 420 300 560 82 Z" fill="none" stroke="#24aacc" stroke-opacity=".28" stroke-width="44" filter="url(#drop-soft)"/>
-        <path d="M560 82 C640 262 854 520 854 830 A385 385 0 1 1 84 830 C84 560 420 300 560 82 Z" fill="none" stroke="url(#drop-rim)" stroke-width="8"/>
-        <path d="M232 720 C240 600 330 470 440 340" fill="none" stroke="#f4f7f9" stroke-opacity=".75" stroke-width="10" stroke-linecap="round"/>
-        <path d="M330 1150 C450 1185 600 1165 700 1090" fill="none" stroke="#f4f7f9" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
-      </g>
-      </g>
-      <g clip-path="url(#cut-below)">
-      <g class="intro__logo">
-        <path class="intro__shape" style="--i:0; --fill:#37b788" d="m 833.7626,731.48625 c -2.05557,-0.75506 -5.75837,-2.7633 -8.22846,-4.46276 -6.92174,-4.76228 -33.97477,-18.50914 -44.13978,-22.4294 C 761.92453,697.08531 742.72555,693.37102 708.5,690.49173 698.05,689.61261 684.325,688.43771 678,687.88085 644.10105,684.89634 612.67158,673.38693 576.13533,650.57822 559.23037,640.02485 557.86615,639.03061 540.5,624.60709 495.75561,587.44448 459.27016,541.70106 430.59336,486.81227 415.09218,457.14225 399.99633,414.07038 394.55967,384 c -5.47959,-30.30787 -6.02547,-37.00035 -6.03585,-74 -0.0105,-37.51365 -0.0331,-37.23947 6.05473,-73.5 3.43318,-20.44873 11.75499,-48.14446 22.68569,-75.5 4.84382,-12.1223 7.38921,-16.52128 24.94219,-43.10541 20.10803,-30.453769 23.52192,-34.489415 30.07539,-35.552898 2.98246,-0.483986 4.03227,-0.05273 7.50167,3.081671 6.86965,6.206318 32.03213,46.817627 42.82288,69.114527 5.25519,10.85879 12.82015,25.64249 16.81104,32.85268 3.99089,7.21019 10.56168,19.18443 14.60175,26.60943 8.21867,15.1046 36.71432,61.41211 46.76713,76 13.15271,19.08623 51.22929,70.72951 72.62402,98.5 16.29489,21.15086 90.13954,136.00128 109.33604,170.05011 10.5786,18.76325 32.97424,63.21649 37.4138,74.26289 5.28184,13.14213 18.73976,54.03614 22.37214,67.98129 1.90457,7.31186 3.75428,17.08566 4.11047,21.71955 l 0.64761,8.42526 -2.71028,1.03045 c -3.50359,1.33206 -6.20375,1.21142 -10.81749,-0.4833 z"/>
-        <path class="intro__shape" style="--i:1; --fill:#24a7cb" d="m 439.58949,764.96372 c -27.89599,-3.16501 -48.44202,-11.12393 -87.41524,-33.86206 -51.8338,-30.24137 -78.9838,-38.16193 -126.14802,-36.8016 -35.33946,1.01928 -62.80618,9.7369 -101.53353,32.22555 C 111.48965,734.07637 106.47792,736 99.808532,736 c -8.088334,0 -9.112784,-1.02896 -8.296113,-8.3326 1.01026,-9.03497 3.936719,-22.82323 9.161971,-43.1674 12.66681,-49.31741 44.72549,-116.06755 86.68539,-180.48969 50.67286,-77.79935 125.46816,-190.2009 128.94852,-193.78238 7.34092,-7.55423 16.82439,-10.27916 23.59286,-6.77904 6.00933,3.10754 7.70369,8.34486 9.58033,29.61319 5.2968,60.0294 19.13867,107.85529 46.48375,160.60879 24.6383,47.53163 53.4922,87.3164 91.51435,126.18322 23.95162,24.48371 42.67816,39.87685 70.52041,57.96749 28.66682,18.62641 30.21097,20.00718 32.57761,29.13084 3.03265,11.69116 -3.08129,21.21544 -20.07761,31.27686 -21.18687,12.54212 -45.11437,21.7435 -66,25.38048 -10.63939,1.85272 -52.76909,2.7315 -64.91051,1.35396 z"/>
-        <path class="intro__shape" style="--i:2; --fill:#1588b2" d="m 434.5,905.90007 c -28.27777,-2.94759 -48.36242,-10.82629 -83.22062,-32.64535 -34.23262,-21.42748 -61.03008,-33.41548 -87.14213,-38.98354 -17.92523,-3.82232 -42.55948,-3.82153 -61.31332,0.002 -30.23092,6.16344 -54.18216,17.05914 -80.83853,36.77439 -15.22205,11.25834 -21.10311,14.18107 -27.685143,13.75876 L 89.526251,884.5 86.799921,872 c -2.572377,-11.79414 -2.728408,-13.97633 -2.763126,-38.64405 -0.02024,-14.37922 0.418815,-30.80422 0.975671,-36.5 L 86.024933,786.5 91.262466,781.58241 C 120.5661,754.06882 157.16013,735.44496 190.5,731.07729 c 16.09753,-2.10886 45.57928,-3.08927 62.02971,-2.0628 43.54393,2.71705 63.33751,9.46053 108.35603,36.91583 46.76438,28.52003 74.20219,37.14028 113.84171,35.7661 32.54736,-1.12831 55.09196,-9.40032 101.27255,-37.15866 32.15688,-19.32894 49.91796,-26.87738 75.3641,-32.02964 29.37232,-5.94722 76.72343,-5.43695 106.6359,1.14915 29.61531,6.52066 59.61952,23.33216 92.52599,51.84273 2.00189,1.73446 2.45816,3.51695 3.43658,13.42548 1.48386,15.02718 -0.34004,64.62009 -2.8346,77.07452 l -1.70251,8.5 -4.43309,0.31827 c -7.64467,0.54883 -12.60988,-1.71918 -31.87413,-14.5595 C 783.65204,850.61849 761.75956,840.81525 733,834.3826 c -17.48576,-3.91104 -44.44935,-4.13197 -62,-0.50801 -24.34414,5.02672 -46.34806,14.50202 -78.23094,33.68771 -56.16894,33.79996 -75.15049,39.62289 -128.12501,39.30468 C 452.46482,906.79383 438.9,906.35871 434.5,905.90007 Z"/>
-        <path class="intro__shape" style="--i:3; --fill:#0b6892" d="m 440.30144,1048.9339 c -34.8169,-3.3701 -56.85903,-11.915 -104.30144,-40.4335 -36.45815,-21.91563 -48.57207,-27.40279 -72.15628,-32.68409 -15.05575,-3.37149 -42.65555,-3.36066 -57.84372,0.0227 -17.76411,3.95718 -33.15729,10.34139 -52.93095,21.95269 -9.83796,5.777 -17.69235,9.2083 -21.07794,9.2083 -2.62543,0 -6.28562,-5.8071 -15.44235,-24.5 -10.39522,-21.22125 -11.95432,-25.47707 -15.52035,-42.36543 -2.381482,-11.27849 -2.908739,-15.48966 -2.123158,-16.95753 2.282278,-4.26448 30.921348,-27.88956 41.874198,-34.54306 15.11135,-9.17966 31.9296,-15.51039 47.80693,-17.99549 25.82328,-4.04183 53.68305,-4.40689 80.74448,-1.05802 28.0563,3.47198 42.90213,9.54585 76.61989,31.34752 34.5191,22.3198 51.38618,30.76096 75.04925,37.55854 35.37326,10.16151 64.96976,9.37798 99.83171,-2.64293 21.13431,-7.28742 34.8539,-14.52222 64.5408,-34.0345 40.29123,-26.48219 67.09827,-34.3236 117.12749,-34.26135 42.83148,0.0533 71.24724,7.59591 99.05329,26.29245 12.25005,8.23683 35.31888,27.04935 37.29755,30.41599 3.59222,6.11199 -3.93928,30.815 -18.36725,60.24381 -4.584,9.35 -9.38057,18.2585 -10.65906,19.7966 -2.24936,2.7062 -2.48622,2.7618 -7.32453,1.7191 -2.75,-0.5926 -9.95,-3.7784 -16,-7.07955 -36.37805,-19.84946 -55.61394,-25.45783 -87,-25.36554 -35.33787,0.10391 -59.10979,8.52951 -105.5,37.39289 -42.51717,26.4536 -63.90308,34.3358 -103,37.9628 -12.939,1.2004 -38.33675,1.2042 -50.69856,0.01 z"/>
-        <path class="intro__shape" style="--i:4; --fill:#1a454e" d="m 425,1206.4644 c -51.79507,-6.5332 -87.20709,-17.5662 -138.24043,-43.0702 -30.53791,-15.2614 -48.58831,-27.6648 -79.25957,-54.4635 -22.06423,-19.2784 -55.5,-60.5995 -55.5,-68.5888 0,-5.8691 9.13068,-13.6884 24.4676,-20.9536 16.98819,-8.0474 32.22898,-10.7635 60.0324,-10.6984 40.09123,0.094 60.65323,6.7878 104,33.8576 46.37361,28.96 81.67937,41.2134 121.66324,42.225 43.75498,1.1071 80.82864,-10.6788 129.83676,-41.2757 32.44045,-20.2533 51.15777,-28.5388 73.511,-32.5409 20.9147,-3.7445 41.09928,-4.0305 63.489,-0.8998 23.75294,3.3214 49.32849,15.8542 55.41424,27.1548 l 1.839,3.4148 -5.68506,8.8126 c -10.72873,16.6309 -20.42049,28.0928 -40.72861,48.1675 -24.56534,24.2831 -30.97761,29.778 -48.11268,41.2293 -58.00866,38.7671 -115.50358,59.4919 -187.71144,67.6632 -29.044,3.2866 -52.77115,3.2765 -79.01545,-0.034 z"/>
-      </g>
-      </g>
-      <g class="intro__water">
-        <rect x="-6000" y="40" width="13000" height="9000" fill="url(#water-body)"/>
-        <rect x="-6000" y="40" width="13000" height="260" fill="url(#water-glow)"/>
-        <rect x="-6000" y="37" width="13000" height="6" fill="url(#water-line)"/>
-        <g class="intro__ripples">
-          <ellipse cx="530" cy="41" rx="300" ry="46"/>
-          <ellipse cx="530" cy="41" rx="300" ry="46" style="--d:.16s"/>
-          <ellipse cx="530" cy="41" rx="300" ry="46" style="--d:.34s"/>
-        </g>
-        <g class="intro__splash">
-          <circle cx="530" cy="30" r="7" style="--dx:-150px; --dy:-210px"/>
-          <circle cx="530" cy="30" r="5" style="--dx:-70px; --dy:-290px"/>
-          <circle cx="530" cy="30" r="4" style="--dx:-230px; --dy:-120px"/>
-          <circle cx="530" cy="30" r="6" style="--dx:160px; --dy:-230px"/>
-          <circle cx="530" cy="30" r="4" style="--dx:80px; --dy:-300px"/>
-        </g>
-      </g>
-    </svg>
-    <span class="intro__name"><span class="intro__w">WATER</span> <span class="intro__c">CONNECT</span></span>
+    <div class="intro__mark">
+      <div class="intro__clip intro__clip--above"><div class="intro__clip-in">
+        <div class="intro__dropper">
+          <i class="intro__trail"></i>
+          <svg viewBox="76 74 786 1143" overflow="visible">
+            <defs>
+              <radialGradient id="drop-body" cx="45%" cy="62%" r="60%"><stop offset="0" stop-color="#24aacc" stop-opacity=".06"/><stop offset=".7" stop-color="#24aacc" stop-opacity=".16"/><stop offset="1" stop-color="#24aacc" stop-opacity=".34"/></radialGradient>
+              <linearGradient id="drop-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7f9" stop-opacity=".85"/><stop offset=".45" stop-color="#f4f7f9" stop-opacity=".12"/><stop offset="1" stop-color="#24aacc" stop-opacity=".75"/></linearGradient>
+              <filter id="drop-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+            </defs>
+            <path d="M560 82 C640 262 854 520 854 830 A385 385 0 1 1 84 830 C84 560 420 300 560 82 Z" fill="rgb(14 6 55 / .35)"/><path d="M560 82 C640 262 854 520 854 830 A385 385 0 1 1 84 830 C84 560 420 300 560 82 Z" fill="url(#drop-body)"/><path d="M560 82 C640 262 854 520 854 830 A385 385 0 1 1 84 830 C84 560 420 300 560 82 Z" fill="none" stroke="#24aacc" stroke-opacity=".28" stroke-width="44" filter="url(#drop-soft)"/><path d="M560 82 C640 262 854 520 854 830 A385 385 0 1 1 84 830 C84 560 420 300 560 82 Z" fill="none" stroke="url(#drop-rim)" stroke-width="8"/><path d="M232 720 C240 600 330 470 440 340" fill="none" stroke="#f4f7f9" stroke-opacity=".75" stroke-width="10" stroke-linecap="round"/><path d="M330 1150 C450 1185 600 1165 700 1090" fill="none" stroke="#f4f7f9" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div></div>
+      <div class="intro__clip intro__clip--below"><div class="intro__clip-in">
+        <div class="intro__sinker">
+          <svg class="intro__outline" viewBox="76 74 786 1143" overflow="visible"><defs><linearGradient id="intro-grad" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#24aacc"/><stop offset="1" stop-color="#37b788"/></linearGradient></defs><path d="m 833.7626,731.48625 c -2.05557,-0.75506 -5.75837,-2.7633 -8.22846,-4.46276 -6.92174,-4.76228 -33.97477,-18.50914 -44.13978,-22.4294 C 761.92453,697.08531 742.72555,693.37102 708.5,690.49173 698.05,689.61261 684.325,688.43771 678,687.88085 644.10105,684.89634 612.67158,673.38693 576.13533,650.57822 559.23037,640.02485 557.86615,639.03061 540.5,624.60709 495.75561,587.44448 459.27016,541.70106 430.59336,486.81227 415.09218,457.14225 399.99633,414.07038 394.55967,384 c -5.47959,-30.30787 -6.02547,-37.00035 -6.03585,-74 -0.0105,-37.51365 -0.0331,-37.23947 6.05473,-73.5 3.43318,-20.44873 11.75499,-48.14446 22.68569,-75.5 4.84382,-12.1223 7.38921,-16.52128 24.94219,-43.10541 20.10803,-30.453769 23.52192,-34.489415 30.07539,-35.552898 2.98246,-0.483986 4.03227,-0.05273 7.50167,3.081671 6.86965,6.206318 32.03213,46.817627 42.82288,69.114527 5.25519,10.85879 12.82015,25.64249 16.81104,32.85268 3.99089,7.21019 10.56168,19.18443 14.60175,26.60943 8.21867,15.1046 36.71432,61.41211 46.76713,76 13.15271,19.08623 51.22929,70.72951 72.62402,98.5 16.29489,21.15086 90.13954,136.00128 109.33604,170.05011 10.5786,18.76325 32.97424,63.21649 37.4138,74.26289 5.28184,13.14213 18.73976,54.03614 22.37214,67.98129 1.90457,7.31186 3.75428,17.08566 4.11047,21.71955 l 0.64761,8.42526 -2.71028,1.03045 c -3.50359,1.33206 -6.20375,1.21142 -10.81749,-0.4833 z"/><path d="m 439.58949,764.96372 c -27.89599,-3.16501 -48.44202,-11.12393 -87.41524,-33.86206 -51.8338,-30.24137 -78.9838,-38.16193 -126.14802,-36.8016 -35.33946,1.01928 -62.80618,9.7369 -101.53353,32.22555 C 111.48965,734.07637 106.47792,736 99.808532,736 c -8.088334,0 -9.112784,-1.02896 -8.296113,-8.3326 1.01026,-9.03497 3.936719,-22.82323 9.161971,-43.1674 12.66681,-49.31741 44.72549,-116.06755 86.68539,-180.48969 50.67286,-77.79935 125.46816,-190.2009 128.94852,-193.78238 7.34092,-7.55423 16.82439,-10.27916 23.59286,-6.77904 6.00933,3.10754 7.70369,8.34486 9.58033,29.61319 5.2968,60.0294 19.13867,107.85529 46.48375,160.60879 24.6383,47.53163 53.4922,87.3164 91.51435,126.18322 23.95162,24.48371 42.67816,39.87685 70.52041,57.96749 28.66682,18.62641 30.21097,20.00718 32.57761,29.13084 3.03265,11.69116 -3.08129,21.21544 -20.07761,31.27686 -21.18687,12.54212 -45.11437,21.7435 -66,25.38048 -10.63939,1.85272 -52.76909,2.7315 -64.91051,1.35396 z"/><path d="m 434.5,905.90007 c -28.27777,-2.94759 -48.36242,-10.82629 -83.22062,-32.64535 -34.23262,-21.42748 -61.03008,-33.41548 -87.14213,-38.98354 -17.92523,-3.82232 -42.55948,-3.82153 -61.31332,0.002 -30.23092,6.16344 -54.18216,17.05914 -80.83853,36.77439 -15.22205,11.25834 -21.10311,14.18107 -27.685143,13.75876 L 89.526251,884.5 86.799921,872 c -2.572377,-11.79414 -2.728408,-13.97633 -2.763126,-38.64405 -0.02024,-14.37922 0.418815,-30.80422 0.975671,-36.5 L 86.024933,786.5 91.262466,781.58241 C 120.5661,754.06882 157.16013,735.44496 190.5,731.07729 c 16.09753,-2.10886 45.57928,-3.08927 62.02971,-2.0628 43.54393,2.71705 63.33751,9.46053 108.35603,36.91583 46.76438,28.52003 74.20219,37.14028 113.84171,35.7661 32.54736,-1.12831 55.09196,-9.40032 101.27255,-37.15866 32.15688,-19.32894 49.91796,-26.87738 75.3641,-32.02964 29.37232,-5.94722 76.72343,-5.43695 106.6359,1.14915 29.61531,6.52066 59.61952,23.33216 92.52599,51.84273 2.00189,1.73446 2.45816,3.51695 3.43658,13.42548 1.48386,15.02718 -0.34004,64.62009 -2.8346,77.07452 l -1.70251,8.5 -4.43309,0.31827 c -7.64467,0.54883 -12.60988,-1.71918 -31.87413,-14.5595 C 783.65204,850.61849 761.75956,840.81525 733,834.3826 c -17.48576,-3.91104 -44.44935,-4.13197 -62,-0.50801 -24.34414,5.02672 -46.34806,14.50202 -78.23094,33.68771 -56.16894,33.79996 -75.15049,39.62289 -128.12501,39.30468 C 452.46482,906.79383 438.9,906.35871 434.5,905.90007 Z"/><path d="m 440.30144,1048.9339 c -34.8169,-3.3701 -56.85903,-11.915 -104.30144,-40.4335 -36.45815,-21.91563 -48.57207,-27.40279 -72.15628,-32.68409 -15.05575,-3.37149 -42.65555,-3.36066 -57.84372,0.0227 -17.76411,3.95718 -33.15729,10.34139 -52.93095,21.95269 -9.83796,5.777 -17.69235,9.2083 -21.07794,9.2083 -2.62543,0 -6.28562,-5.8071 -15.44235,-24.5 -10.39522,-21.22125 -11.95432,-25.47707 -15.52035,-42.36543 -2.381482,-11.27849 -2.908739,-15.48966 -2.123158,-16.95753 2.282278,-4.26448 30.921348,-27.88956 41.874198,-34.54306 15.11135,-9.17966 31.9296,-15.51039 47.80693,-17.99549 25.82328,-4.04183 53.68305,-4.40689 80.74448,-1.05802 28.0563,3.47198 42.90213,9.54585 76.61989,31.34752 34.5191,22.3198 51.38618,30.76096 75.04925,37.55854 35.37326,10.16151 64.96976,9.37798 99.83171,-2.64293 21.13431,-7.28742 34.8539,-14.52222 64.5408,-34.0345 40.29123,-26.48219 67.09827,-34.3236 117.12749,-34.26135 42.83148,0.0533 71.24724,7.59591 99.05329,26.29245 12.25005,8.23683 35.31888,27.04935 37.29755,30.41599 3.59222,6.11199 -3.93928,30.815 -18.36725,60.24381 -4.584,9.35 -9.38057,18.2585 -10.65906,19.7966 -2.24936,2.7062 -2.48622,2.7618 -7.32453,1.7191 -2.75,-0.5926 -9.95,-3.7784 -16,-7.07955 -36.37805,-19.84946 -55.61394,-25.45783 -87,-25.36554 -35.33787,0.10391 -59.10979,8.52951 -105.5,37.39289 -42.51717,26.4536 -63.90308,34.3358 -103,37.9628 -12.939,1.2004 -38.33675,1.2042 -50.69856,0.01 z"/><path d="m 425,1206.4644 c -51.79507,-6.5332 -87.20709,-17.5662 -138.24043,-43.0702 -30.53791,-15.2614 -48.58831,-27.6648 -79.25957,-54.4635 -22.06423,-19.2784 -55.5,-60.5995 -55.5,-68.5888 0,-5.8691 9.13068,-13.6884 24.4676,-20.9536 16.98819,-8.0474 32.22898,-10.7635 60.0324,-10.6984 40.09123,0.094 60.65323,6.7878 104,33.8576 46.37361,28.96 81.67937,41.2134 121.66324,42.225 43.75498,1.1071 80.82864,-10.6788 129.83676,-41.2757 32.44045,-20.2533 51.15777,-28.5388 73.511,-32.5409 20.9147,-3.7445 41.09928,-4.0305 63.489,-0.8998 23.75294,3.3214 49.32849,15.8542 55.41424,27.1548 l 1.839,3.4148 -5.68506,8.8126 c -10.72873,16.6309 -20.42049,28.0928 -40.72861,48.1675 -24.56534,24.2831 -30.97761,29.778 -48.11268,41.2293 -58.00866,38.7671 -115.50358,59.4919 -187.71144,67.6632 -29.044,3.2866 -52.77115,3.2765 -79.01545,-0.034 z"/></svg>
+          <svg class="intro__fill" viewBox="76 74 786 1143"><path style="--i:0; --fill:#37b788" d="m 833.7626,731.48625 c -2.05557,-0.75506 -5.75837,-2.7633 -8.22846,-4.46276 -6.92174,-4.76228 -33.97477,-18.50914 -44.13978,-22.4294 C 761.92453,697.08531 742.72555,693.37102 708.5,690.49173 698.05,689.61261 684.325,688.43771 678,687.88085 644.10105,684.89634 612.67158,673.38693 576.13533,650.57822 559.23037,640.02485 557.86615,639.03061 540.5,624.60709 495.75561,587.44448 459.27016,541.70106 430.59336,486.81227 415.09218,457.14225 399.99633,414.07038 394.55967,384 c -5.47959,-30.30787 -6.02547,-37.00035 -6.03585,-74 -0.0105,-37.51365 -0.0331,-37.23947 6.05473,-73.5 3.43318,-20.44873 11.75499,-48.14446 22.68569,-75.5 4.84382,-12.1223 7.38921,-16.52128 24.94219,-43.10541 20.10803,-30.453769 23.52192,-34.489415 30.07539,-35.552898 2.98246,-0.483986 4.03227,-0.05273 7.50167,3.081671 6.86965,6.206318 32.03213,46.817627 42.82288,69.114527 5.25519,10.85879 12.82015,25.64249 16.81104,32.85268 3.99089,7.21019 10.56168,19.18443 14.60175,26.60943 8.21867,15.1046 36.71432,61.41211 46.76713,76 13.15271,19.08623 51.22929,70.72951 72.62402,98.5 16.29489,21.15086 90.13954,136.00128 109.33604,170.05011 10.5786,18.76325 32.97424,63.21649 37.4138,74.26289 5.28184,13.14213 18.73976,54.03614 22.37214,67.98129 1.90457,7.31186 3.75428,17.08566 4.11047,21.71955 l 0.64761,8.42526 -2.71028,1.03045 c -3.50359,1.33206 -6.20375,1.21142 -10.81749,-0.4833 z"/><path style="--i:1; --fill:#24a7cb" d="m 439.58949,764.96372 c -27.89599,-3.16501 -48.44202,-11.12393 -87.41524,-33.86206 -51.8338,-30.24137 -78.9838,-38.16193 -126.14802,-36.8016 -35.33946,1.01928 -62.80618,9.7369 -101.53353,32.22555 C 111.48965,734.07637 106.47792,736 99.808532,736 c -8.088334,0 -9.112784,-1.02896 -8.296113,-8.3326 1.01026,-9.03497 3.936719,-22.82323 9.161971,-43.1674 12.66681,-49.31741 44.72549,-116.06755 86.68539,-180.48969 50.67286,-77.79935 125.46816,-190.2009 128.94852,-193.78238 7.34092,-7.55423 16.82439,-10.27916 23.59286,-6.77904 6.00933,3.10754 7.70369,8.34486 9.58033,29.61319 5.2968,60.0294 19.13867,107.85529 46.48375,160.60879 24.6383,47.53163 53.4922,87.3164 91.51435,126.18322 23.95162,24.48371 42.67816,39.87685 70.52041,57.96749 28.66682,18.62641 30.21097,20.00718 32.57761,29.13084 3.03265,11.69116 -3.08129,21.21544 -20.07761,31.27686 -21.18687,12.54212 -45.11437,21.7435 -66,25.38048 -10.63939,1.85272 -52.76909,2.7315 -64.91051,1.35396 z"/><path style="--i:2; --fill:#1588b2" d="m 434.5,905.90007 c -28.27777,-2.94759 -48.36242,-10.82629 -83.22062,-32.64535 -34.23262,-21.42748 -61.03008,-33.41548 -87.14213,-38.98354 -17.92523,-3.82232 -42.55948,-3.82153 -61.31332,0.002 -30.23092,6.16344 -54.18216,17.05914 -80.83853,36.77439 -15.22205,11.25834 -21.10311,14.18107 -27.685143,13.75876 L 89.526251,884.5 86.799921,872 c -2.572377,-11.79414 -2.728408,-13.97633 -2.763126,-38.64405 -0.02024,-14.37922 0.418815,-30.80422 0.975671,-36.5 L 86.024933,786.5 91.262466,781.58241 C 120.5661,754.06882 157.16013,735.44496 190.5,731.07729 c 16.09753,-2.10886 45.57928,-3.08927 62.02971,-2.0628 43.54393,2.71705 63.33751,9.46053 108.35603,36.91583 46.76438,28.52003 74.20219,37.14028 113.84171,35.7661 32.54736,-1.12831 55.09196,-9.40032 101.27255,-37.15866 32.15688,-19.32894 49.91796,-26.87738 75.3641,-32.02964 29.37232,-5.94722 76.72343,-5.43695 106.6359,1.14915 29.61531,6.52066 59.61952,23.33216 92.52599,51.84273 2.00189,1.73446 2.45816,3.51695 3.43658,13.42548 1.48386,15.02718 -0.34004,64.62009 -2.8346,77.07452 l -1.70251,8.5 -4.43309,0.31827 c -7.64467,0.54883 -12.60988,-1.71918 -31.87413,-14.5595 C 783.65204,850.61849 761.75956,840.81525 733,834.3826 c -17.48576,-3.91104 -44.44935,-4.13197 -62,-0.50801 -24.34414,5.02672 -46.34806,14.50202 -78.23094,33.68771 -56.16894,33.79996 -75.15049,39.62289 -128.12501,39.30468 C 452.46482,906.79383 438.9,906.35871 434.5,905.90007 Z"/><path style="--i:3; --fill:#0b6892" d="m 440.30144,1048.9339 c -34.8169,-3.3701 -56.85903,-11.915 -104.30144,-40.4335 -36.45815,-21.91563 -48.57207,-27.40279 -72.15628,-32.68409 -15.05575,-3.37149 -42.65555,-3.36066 -57.84372,0.0227 -17.76411,3.95718 -33.15729,10.34139 -52.93095,21.95269 -9.83796,5.777 -17.69235,9.2083 -21.07794,9.2083 -2.62543,0 -6.28562,-5.8071 -15.44235,-24.5 -10.39522,-21.22125 -11.95432,-25.47707 -15.52035,-42.36543 -2.381482,-11.27849 -2.908739,-15.48966 -2.123158,-16.95753 2.282278,-4.26448 30.921348,-27.88956 41.874198,-34.54306 15.11135,-9.17966 31.9296,-15.51039 47.80693,-17.99549 25.82328,-4.04183 53.68305,-4.40689 80.74448,-1.05802 28.0563,3.47198 42.90213,9.54585 76.61989,31.34752 34.5191,22.3198 51.38618,30.76096 75.04925,37.55854 35.37326,10.16151 64.96976,9.37798 99.83171,-2.64293 21.13431,-7.28742 34.8539,-14.52222 64.5408,-34.0345 40.29123,-26.48219 67.09827,-34.3236 117.12749,-34.26135 42.83148,0.0533 71.24724,7.59591 99.05329,26.29245 12.25005,8.23683 35.31888,27.04935 37.29755,30.41599 3.59222,6.11199 -3.93928,30.815 -18.36725,60.24381 -4.584,9.35 -9.38057,18.2585 -10.65906,19.7966 -2.24936,2.7062 -2.48622,2.7618 -7.32453,1.7191 -2.75,-0.5926 -9.95,-3.7784 -16,-7.07955 -36.37805,-19.84946 -55.61394,-25.45783 -87,-25.36554 -35.33787,0.10391 -59.10979,8.52951 -105.5,37.39289 -42.51717,26.4536 -63.90308,34.3358 -103,37.9628 -12.939,1.2004 -38.33675,1.2042 -50.69856,0.01 z"/><path style="--i:4; --fill:#1a454e" d="m 425,1206.4644 c -51.79507,-6.5332 -87.20709,-17.5662 -138.24043,-43.0702 -30.53791,-15.2614 -48.58831,-27.6648 -79.25957,-54.4635 -22.06423,-19.2784 -55.5,-60.5995 -55.5,-68.5888 0,-5.8691 9.13068,-13.6884 24.4676,-20.9536 16.98819,-8.0474 32.22898,-10.7635 60.0324,-10.6984 40.09123,0.094 60.65323,6.7878 104,33.8576 46.37361,28.96 81.67937,41.2134 121.66324,42.225 43.75498,1.1071 80.82864,-10.6788 129.83676,-41.2757 32.44045,-20.2533 51.15777,-28.5388 73.511,-32.5409 20.9147,-3.7445 41.09928,-4.0305 63.489,-0.8998 23.75294,3.3214 49.32849,15.8542 55.41424,27.1548 l 1.839,3.4148 -5.68506,8.8126 c -10.72873,16.6309 -20.42049,28.0928 -40.72861,48.1675 -24.56534,24.2831 -30.97761,29.778 -48.11268,41.2293 -58.00866,38.7671 -115.50358,59.4919 -187.71144,67.6632 -29.044,3.2866 -52.77115,3.2765 -79.01545,-0.034 z"/></svg>
+        </div>
+      </div></div>
+    </div>
+    <span class="intro__name"><span class="intro__name-in"><span class="intro__w">WATER</span> <span class="intro__c">CONNECT</span></span></span>
   </div>
 </div>
 
@@ -806,13 +821,17 @@
     lockup.addEventListener('animationend', function (e) { if (e.animationName === 'intro-fly') land(); });
     at(1700, land);   // if the animation never reports its end (a hidden tab)
   }
-  function skip() { timers.forEach(clearTimeout); timers = []; intro.classList.add('is-draw'); intro.querySelectorAll('.intro__drop, .intro__splash, .intro__ripples, .intro__water').forEach(function (g) { g.style.animation = 'none'; g.style.opacity = 0; }); var lg = intro.querySelector('.intro__logo'); lg.style.animation = 'none'; lg.style.transform = 'none'; intro.querySelectorAll('.intro__cut').forEach(function (c) { c.style.animation = 'none'; c.style.transform = 'translateY(-20000px)'; }); intro.querySelectorAll('.intro__shape').forEach(function (p) { p.style.animation = 'none'; p.style.fillOpacity = 1; p.style.strokeOpacity = 0; }); fly(); }
-  // the fall starts above the screen's top edge: the distance in the mark's own units
+  function skip() { timers.forEach(clearTimeout); timers = []; intro.classList.add('is-draw', 'is-skip'); fly(); }
+  // place the water on the screen, and the distances in the mark's own px (the mark may be scaled up on a phone)
   var mk = intro.querySelector('.intro__mark'), r = mk.getBoundingClientRect();
   if (r.height) {
-    mk.style.setProperty('--fall', -((r.bottom + 40) * 1143 / r.height) + 'px');
-    // the surface (y 40 in the mark) climbs to just past the top edge
-    mk.style.setProperty('--rise', -((r.top + (40 - 74) * r.height / 1143 + 8) * 1143 / r.height) + 'px');
+    var k = r.height / mk.offsetHeight, us = r.height / 1143, surf = r.top - 34 * us;
+    intro.style.setProperty('--us', us + 'px');
+    intro.style.setProperty('--surf', surf + 'px');
+    intro.style.setProperty('--fx-x', (r.left + 454 * us) + 'px');
+    intro.style.setProperty('--rise-s', -(surf + 8) + 'px');
+    mk.style.setProperty('--fall', -((r.bottom + 40) / k) + 'px');
+    mk.style.setProperty('--rise', -((surf + 8) / k) + 'px');
   }
   centre();
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(centre);
@@ -924,6 +943,9 @@ addEventListener('DOMContentLoaded', function () {
     list.style.setProperty('--rail-b', (L.bottom - b.top - b.height / 2).toFixed(1) + 'px');
   }
   railFit(); addEventListener('resize', railFit); document.fonts && document.fonts.ready.then(railFit);
+  // a value is written only when it changes, so a still frame costs no style work
+  var memo = new Map();
+  function setVar(el, k, v) { var key = el.id + k; if (memo.get(key) === v) return; memo.set(key, v); el.style.setProperty(k, v); }
   function frame() {
     var vh = innerHeight, s = sec.getBoundingClientRect();
     // the roadmap: pin progress lights the stages and fills the rail
@@ -932,13 +954,13 @@ addEventListener('DOMContentLoaded', function () {
       // no pin on a phone: a stage lights when it reaches the lower third of the screen
       var line = vh * .72, f = steps[0].getBoundingClientRect().top, l = steps[steps.length - 1].getBoundingClientRect().top;
       steps.forEach(function (li) { li.classList.toggle('is-on', li.getBoundingClientRect().top < line); });
-      sec.style.setProperty('--rail', clamp((line - f) / Math.max(1, l - f)).toFixed(3));
+      setVar(sec, '--rail', clamp((line - f) / Math.max(1, l - f)).toFixed(3));
     } else {
       steps.forEach(function (li, i) { li.classList.toggle('is-on', p >= .06 + i * .24); });
-      sec.style.setProperty('--rail', clamp((p - .06) / .72).toFixed(3));
+      setVar(sec, '--rail', clamp((p - .06) / .72).toFixed(3));
     }
     // the sensor: from the statement's dock down onto the roadmap, then it turns as the stages pass
-    var on = innerWidth >= 1024 && land.offsetParent !== null;
+    var on = innerWidth >= 1024 && land.offsetParent !== null && s.top < vh * 2.5 && s.bottom > -vh;
     html.classList.toggle('has-rider', on);
     if (on) {
       var a = dock.getBoundingClientRect(), b = land.getBoundingClientRect();
@@ -952,7 +974,7 @@ addEventListener('DOMContentLoaded', function () {
       if (tf !== riderT) { riderT = tf; rider.style.transform = tf; }
     }
     // the dashboard faces you as it comes up; the bars grow to the real figures
-    if (shot) { var r = shot.getBoundingClientRect(); shot.style.setProperty('--tilt', (1 - ease(clamp((vh - r.top) / (vh * .75)))).toFixed(3)); }
+    if (shot) { var r = shot.getBoundingClientRect(); if (r.top < vh * 1.5 && r.bottom > -vh * .5) setVar(shot, '--tilt', (1 - ease(clamp((vh - r.top) / (vh * .75)))).toFixed(3)); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
