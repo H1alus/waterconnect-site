@@ -131,3 +131,10 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### "From source to tap" cleaned up
 - **No white edge:** the 1px light outline (`-webkit-text-stroke`) around the glass letters is gone in both themes. The letters keep the cyan-to-white fill, the sheen and the glow.
 - **Sensor clear of the words:** on desktop the parked sensor overlapped the "e" of "source", and at 1920x1080 it also overlapped "See the roadmap". Its spot is now measured from the lettering size (top at 1.2× the type size, height under one type size), so it sits right of "to tap", between "source" and the link. Checked at 1024x768, 1280x800, 1440x900 and 1920x1080.
+
+### Landscape story (`#paesaggio`)
+- **New section after the dashboard:** "Better water, a healthier landscape" / "Acqua migliore, un territorio più sano". The client's clay diorama of a valley improves step by step as you scroll: Poseidon makes the water clearer, Echo means less water lost (the land turns green, spreading out from the water), Hygea puts the quality on record (trees grow), Olympus puts the whole network in view (the flowers bloom in three clusters). The copy talks about water rather than a river, and keeps the claims measured.
+- **Animated with GSAP ScrollTrigger** (3.12.5, cdnjs): one timeline scrubbed over a scroll-craft pin of four screens. It runs crossfades, a glint across the clean water, a radial mask for the green, `back.out` growth for trees and flowers, and gentle zooms. The step in view becomes a glass card and its words come in; under reduced motion only the crossfades remain. Without GSAP the finished valley shows, still.
+- **Layouts:** two columns on desktop; on short desktop windows (under 760px tall) two columns with only the active step; below 1024px heading, scene and the active step.
+- **Assets:** the 9 MB of PNGs became 564 KB of WebP in two sizes (`img/story/`).
+- Checked in Firefox at 1440x900 (dark), 1280x720 (light) and 500px wide; Italian and console checked in Chromium; layout check shows only the expected pin flags.
