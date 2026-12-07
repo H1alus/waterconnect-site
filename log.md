@@ -219,3 +219,8 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Story pacing:** between the landscape story's stops the glide now takes 1.6 s (1.4 s on touch) and eases in and out, so each transition can be watched; moving between sections stays brisk.
 - **Roadmap stops:** the roadmap snaps just after each stage lights, S1 to S4, with the same slow glide; S4 is held, and only the next gesture moves on to the market (it used to leave almost as soon as S4 lit).
 - **Doodles hold still in the stories:** the doodle ground is now one fixed layer moved by the scroll loop; it follows the page, but stops while the landscape story or the roadmap plays, since their scene doesn't move.
+
+### Playground alerts and the Athena chart on phones
+- **Severity glow:** live alerts and alert toasts glow red, amber or green by severity, stronger than the other cards' light.
+- **Dismissing alerts:** each live alert has a close button and can be dragged away sideways with a finger (or the mouse); a short drag springs back. A dismissed alert leaves the live feed but stays in the alert centre.
+- **Athena on phones:** the anomaly chart was squeezed to a thin strip by its legend; the figures now sit in a 2x2 grid, the legend in a row, and the bars have room to read.

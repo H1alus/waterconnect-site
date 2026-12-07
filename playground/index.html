@@ -240,13 +240,23 @@ body{overflow:hidden}
 /* alert feed */
 .right-col{display:grid;grid-template-rows:1fr auto;gap:var(--gap);min-height:0}
 .feed{overflow:hidden}
-.feed-list{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:rgb(170 183 196 / .25) transparent}
-.al{position:relative;border-radius:14px;background:var(--tint);padding:12px 14px 12px 18px;cursor:pointer;transition:transform .15s,background .15s}
+.feed-list{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:rgb(170 183 196 / .25) transparent}
+.al{position:relative;touch-action:pan-y;user-select:none;border-radius:14px;background:var(--tint);padding:12px 14px 12px 18px;cursor:pointer;transition:transform .15s,background .15s}
 .al:hover{background:var(--tint-2);transform:translateY(-1px)}
 .al::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--sevc)}
-.al.critical{--sevc:var(--coral);background:linear-gradient(90deg,rgb(242 92 92 / .14),var(--tint) 45%)}
-.al.warning{--sevc:var(--amber)}
-.al.info{--sevc:#9fb0c4}
+.al.critical{--sevc:var(--coral);--glow:242 92 92}
+.al.warning{--sevc:var(--amber);--glow:242 179 61}
+.al.info{--sevc:var(--green);--glow:52 196 150}
+/* each alert glows in its severity's colour (red, amber, green), stronger than the cards' own light */
+.al,.al:hover{background:radial-gradient(130% 170% at 0% 0%,rgb(var(--glow) / .3),transparent 62%),var(--tint);box-shadow:inset 0 0 0 1px rgb(var(--glow) / .3),0 0 22px -6px rgb(var(--glow) / .6)}
+.al:hover{background:radial-gradient(130% 170% at 0% 0%,rgb(var(--glow) / .38),transparent 66%),var(--tint-2)}
+/* dismissing: the close button, or a sideways drag (a finger or the mouse) */
+.al-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--ink-3)}
+.al-x:hover{background:var(--tint-2);color:var(--ink)}
+.al-r1 .tm{margin-right:28px}
+.al.dragging{transition:none;cursor:grabbing}
+.al.gone{transition:transform .22s ease,opacity .22s ease;opacity:0}
+.al.fold{transition:height .2s ease,margin .2s ease,padding .2s ease;height:0!important;padding-top:0;padding-bottom:0;margin-top:-8px;overflow:hidden}
 .al.new{animation:slidein .45s ease}
 @keyframes slidein{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .al-r1{display:flex;align-items:center;gap:8px}
@@ -266,7 +276,7 @@ body{overflow:hidden}
 .sev{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px}
 .sev.critical{background:rgb(242 92 92 / .2);color:#ff9a9a}
 .sev.warning{background:rgb(242 179 61 / .18);color:#f6c566}
-.sev.info{background:rgb(170 183 196 / .18);color:#cfd8e3}
+.sev.info{background:rgb(52 196 150 / .18);color:#7fe0bd}
 
 /* prediction card */
 .pred{padding-bottom:16px}
@@ -401,6 +411,8 @@ body{overflow:hidden}
 .toasts{position:fixed;right:24px;bottom:44px;transform:scale(var(--k,1));transform-origin:100% 100%;z-index:2000;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .toast{display:flex;align-items:center;gap:12px;min-width:360px;max-width:440px;padding:12px 14px;border-radius:16px;--gc-fill:rgb(40 32 100 / .9);box-shadow:0 18px 40px rgb(2 0 20 / .45);animation:toastin .35s ease;cursor:pointer;--orb-o:.2}
 .toast .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
+.toast.critical{--glow:242 92 92} .toast.warning{--glow:242 179 61} .toast.info{--glow:52 196 150}
+.toast[class*=" "]{box-shadow:inset 0 0 0 1px rgb(var(--glow) / .35),0 0 30px -6px rgb(var(--glow) / .65),0 18px 40px rgb(2 0 20 / .45)}
 .toast b{font-size:13px;display:block;font-weight:600}
 .toast span{font-size:12px;color:var(--ink-3)}
 .toast.out{animation:toastout .3s ease forwards}
@@ -480,7 +492,11 @@ body{overflow:hidden}
   .feed{max-height:520px}
   .cgrid,.cgrid.two{grid-template-columns:1fr 1fr;grid-template-rows:none}
   .cgrid .cc{min-height:220px}
-  .an-card{min-height:340px}
+  /* the anomaly chart: figures in a 2x2 grid, the legend in a row under them, the bars at a readable height */
+  .an-card{min-height:0}
+  #anSum{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+  #anSum .legend{grid-column:1/-1;margin-left:0!important;align-self:auto!important}
+  .an-card .chart{flex:none;height:240px}
   .afc{min-height:320px}
   .atable{min-height:420px}
   .ad-b{overflow:visible}
@@ -1205,6 +1221,7 @@ function alertCard(a){
   const n = NODE[a.node];
   const st = a.status === 'ack' ? 'Acknowledged' : a.status === 'assigned' ? `Assigned · ${a.assignee}` : '';
   return `<article class="al ${a.sev}${a.isNew ? ' new' : ''}" data-id="${a.id}">
+    <button class="al-x" data-x aria-label="Dismiss alert"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     <div class="al-r1"><span class="sev ${a.sev}">${a.sev}</span><span class="tt2">${KIND[a.kind]}</span><span class="tm">${fmtWhen(a.t)}</span></div>
     <div class="al-r2"><span class="mono">${n.id}</span> · ${n.type === 'poseidon' ? n.name : `${n.town}, ${n.name.replace('Main ', 'segment ')}`}</div>
     <div class="al-r3"><span class="conf" title="Athena confidence">${athenaGlyph(12)} Confidence ${a.conf}% <i style="--w:${a.conf}%"></i></span><span class="al-act">· <b>${a.action}</b></span></div>
@@ -1212,7 +1229,7 @@ function alertCard(a){
   </article>`;
 }
 function renderFeed(){
-  const al = activeAlerts().sort((a, b) => b.t - a.t);
+  const al = activeAlerts().filter(a => !a.dismissed).sort((a, b) => b.t - a.t);
   $('#feed').innerHTML = al.map(alertCard).join('') || `<p class="muted" style="padding:20px">No open alerts in this context.</p>`;
   $('#feedCount').textContent = `${al.length} open`;
   al.forEach(a => a.isNew = false);
@@ -1224,7 +1241,43 @@ function alertAction(id, act){
   if(act === 'resolve') a.status = 'resolved';
   refreshStatuses(); renderKPIs(); renderChips(); refreshMap(false); renderView();
 }
+/* dismissing an alert from the live feed: the close button or a sideways drag past a third of its width (or a quick
+   flick); a shorter drag springs back. It slides out, folds away, and stays out of the feed */
+function dismissAlert(card, dir = 1){
+  const a = ALERTS.find(x => x.id === card.dataset.id); if(a) a.dismissed = true;
+  card.classList.remove('dragging'); card.classList.add('gone'); card.style.transform = `translateX(${dir * 110}%)`;
+  setTimeout(() => { card.style.height = card.offsetHeight + 'px'; requestAnimationFrame(() => card.classList.add('fold')); }, 200);
+  setTimeout(() => { card.remove(); $('#feedCount').textContent = `${activeAlerts().filter(x => !x.dismissed).length} open`; }, 430);
+}
+let drag = null, dragged = false;
+$('#feed').addEventListener('pointerdown', e => {
+  const card = e.target.closest('.al'); if(!card || e.target.closest('button') || e.button > 0) return;
+  drag = {card, id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: false, dx: 0};
+});
+$('#feed').addEventListener('pointermove', e => {
+  if(!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if(!drag.on){
+    if(Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ drag = null; return; }   // a vertical scroll, not a dismiss
+    if(Math.abs(dx) < 10) return;
+    drag.on = true; drag.card.setPointerCapture(e.pointerId); drag.card.classList.add('dragging');
+  }
+  drag.dx = dx;
+  drag.card.style.transform = `translateX(${dx}px)`; drag.card.style.opacity = 1 - Math.min(1, Math.abs(dx) / drag.card.offsetWidth) * .7;
+});
+const dragEnd = e => {
+  if(!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null; if(!d.on) return;
+  dragged = true; setTimeout(() => dragged = false, 0);
+  const w = d.card.offsetWidth, v = Math.abs(d.dx) / Math.max(1, performance.now() - d.t);
+  if(Math.abs(d.dx) > w / 3 || v > .8) dismissAlert(d.card, Math.sign(d.dx) || 1);
+  else { d.card.classList.remove('dragging'); d.card.style.transition = 'transform .25s ease, opacity .25s ease'; d.card.style.transform = ''; d.card.style.opacity = '';
+    setTimeout(() => d.card.style.transition = '', 260); }
+};
+$('#feed').addEventListener('pointerup', dragEnd); $('#feed').addEventListener('pointercancel', dragEnd);
 $('#feed').addEventListener('click', e => {
+  if(dragged) return;                                   // the click that ends a drag
+  const x = e.target.closest('[data-x]'); if(x){ e.stopPropagation(); dismissAlert(x.closest('.al')); return; }
   const b = e.target.closest('button[data-a]'), card = e.target.closest('.al'); if(!card) return;
   if(b){ e.stopPropagation(); alertAction(card.dataset.id, b.dataset.a); return; }
   const a = ALERTS.find(x => x.id === card.dataset.id); selectNode(a.node, true);
@@ -1561,7 +1614,7 @@ $('#aSearch').addEventListener('input', e => { S.aQuery = e.target.value; render
 /* ---------- live generation ---------- */
 function toast(a){
   const n = NODE[a.node], el = document.createElement('div');
-  el.className = 'toast';
+  el.className = 'toast ' + a.sev;
   el.innerHTML = `<div class="ic" style="background:${a.sev === 'critical' ? 'rgba(242,92,92,.16)' : a.sev === 'warning' ? 'rgba(242,179,61,.15)' : 'rgba(170,183,196,.14)'}">${shapeSVG(n.type, a.sev === 'info' ? '#cfd8e3' : COL[a.sev], 18)}</div>
     <div style="min-width:0"><b>${KIND[a.kind]} · ${fmtHM(a.t)} · Confidence ${a.conf}%</b><span><span class="mono">${n.id}</span> · ${n.type === 'poseidon' ? n.name : n.town}</span></div>`;
   el.onclick = () => { if(S.route !== 'overview') location.hash = 'overview'; setTimeout(() => selectNode(a.node, true), 60); el.remove(); };
