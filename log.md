@@ -202,3 +202,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Map screen on phones:** just the top bar and the map. The context switch and the type and status filters moved behind a Map button inside the map; the map stays framed on the basin.
 - **KPIs on phones:** the key figures row shows only on the overview.
 - **Thinner doodles:** the doodle lines went from 1.4 to 0.9px and a little fainter (opacity .4 in the dark theme, .34 in the light), so the text reads more easily over them; the playground uses the same tile.
+- **Context in the phone menu:** on small screens All contexts / Water bodies / Municipal networks moved into the sections menu, on every screen including the map; picking one closes the menu. The map's filter menu became one solid panel with larger chips, and its Map button turns cyan when open, so they read clearly over the map.
