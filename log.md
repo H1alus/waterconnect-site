@@ -204,3 +204,10 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Thinner doodles:** the doodle lines went from 1.4 to 0.9px and a little fainter (opacity .4 in the dark theme, .34 in the light), so the text reads more easily over them; the playground uses the same tile.
 - **Context in the phone menu:** on small screens All contexts / Water bodies / Municipal networks moved into the sections menu, on every screen including the map; picking one closes the menu. The map's filter menu became one solid panel with larger chips, and its Map button turns cyan when open, so they read clearly over the map.
 - **Phone top bar and demo controls:** on small screens the top bar is just the view's title (no Powered by Athena, no LIVE clock), and Simulate alert, Pause stream and Reset data moved into the menu, under "Demo". Desktop keeps them as they were.
+
+### Performance pass
+- **Images:** every PNG/JPG the page loads now has a WebP twin (story layers lossless, photos and cut-outs at quality 85): about 3.7 MB down to 2.1 MB, same look. Images below the first screen load lazily, the story layers as the section nears.
+- **Scroll:** the scroll-driven jobs run together once per frame from one listener, and the roadmap sensor's loop no longer runs on every frame while the page is still.
+- **Blur:** 20px instead of 31px on phones, where the frost looks the same and repaints much faster.
+- **Loading:** preconnects to the script CDNs, the WATER CONNECT font file preloaded for the entrance, the unused width axis of IBM Plex dropped.
+- **Playground:** the map libraries (about 1 MB) load only when the map is shown, which on phones means only when Map is opened; the simulated stream and clock pause in a hidden tab.

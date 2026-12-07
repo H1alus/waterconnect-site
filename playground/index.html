@@ -113,9 +113,6 @@ body{overflow:hidden}
 .seg button.on{background:rgb(36 170 204 / .22);color:var(--ink)}
 .seg button .n{font-size:12px;color:var(--ink-3);font-weight:600}
 .seg.sm button{height:28px;padding:0 10px;font-size:12px}
-.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:12px;background:var(--tint);font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap;-webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur)}
-.pill .t{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;font-weight:600;font-size:13px;background:var(--tint-2);color:var(--ink);white-space:nowrap;text-decoration:none;transition:transform .12s,background .15s}
 .btn:hover{background:rgb(170 183 196 / .24);transform:translateY(-1px)}
 .btn:active{transform:translateY(0) scale(.98)}
@@ -470,7 +467,6 @@ body{overflow:hidden}
   .app.route-map .map-filters .chip.on{background:rgb(36 170 204 / .28)}
   .app.route-map .map-filters .chip.off{opacity:.5}
   .topbar{flex-wrap:wrap;gap:12px}
-  .tb-right{display:none}   /* no Powered by / LIVE on small screens */
   .seg{flex-wrap:wrap}
   .views{height:auto}
   .view{position:static}
@@ -556,10 +552,6 @@ fitApp(); addEventListener('resize', fitApp);
         <button data-ctx="all" class="on">All contexts</button>
         <button data-ctx="water"><svg width="14" height="14" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#24aacc"/></svg>Water bodies <span class="n">14</span></button>
         <button data-ctx="muni"><svg width="14" height="14" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="7" fill="#34c496"/></svg>Municipal networks <span class="n">19</span></button>
-      </div>
-      <div class="tb-right">
-        <span class="pill"><svg width="14" height="14" viewBox="0 0 20 20"><path d="M10 1.5 12.3 7.7 18.5 10l-6.2 2.3L10 18.5l-2.3-6.2L1.5 10l6.2-2.3L10 1.5Z" fill="#24aacc"/></svg>Powered by <span class="t">Athena</span></span>
-        <span class="pill"><span class="livebadge"><i></i>LIVE</span><span class="t" id="clock">--:--:--</span></span>
       </div>
     </header>
 
@@ -1591,11 +1583,6 @@ function newAlert(){
 let alertTimer;
 function scheduleAlert(){ clearTimeout(alertTimer); alertTimer = setTimeout(() => { if(!S.paused) newAlert(); scheduleAlert(); }, 26000 + Math.random() * 8000); }
 
-function tickClock(){
-  if(document.hidden) return;
-  const t = now(), d = new Date(t);
-  $('#clock').textContent = S.frozen ? `${fmtDay(t)} · ${fmtHM(t)}` : `${fmtDay(t)} · ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-}
 function tick(){
   if(S.frozen || S.paused || document.hidden) return;   // a hidden tab does no work
   S.saved += .35 + Math.random() * .3;
@@ -1620,7 +1607,6 @@ window.addEventListener('hashchange', route);
 $('#v-overview').classList.add('on'); if(!small()) ensureMap();
 let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if(!small() && !map) ensureMap(); drawAll(); map && map.invalidateSize(); placeCtx(); frameMap(); }, 80); });
 route();
-tickClock(); setInterval(tickClock, 1000);
 setInterval(tick, 1500);
 scheduleAlert();
 document.fonts && document.fonts.ready.then(() => drawAll());

@@ -17,7 +17,11 @@
 <meta name="page-type" content="product">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- the WATER CONNECT name is drawn by the entrance at once: fetch its font file straight away -->
+<link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/files/open-sauce-one-latin-700-normal.woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- the name in the entrance, as the slides set it; loaded without blocking the first paint -->
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/latin-700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/latin-700.css" media="print" onload="this.media='all'">
@@ -80,6 +84,8 @@
     --gc-line: transparent;
     --gc-sh: 0 8px 32px rgb(2 0 20 / .35);
   }
+  /* phones: a smaller blur radius (the frost looks the same at that size and costs much less to repaint) */
+  @media (max-width: 767px) { :root { --gc-blur: blur(20px) saturate(160%); } }
   /* every glass surface carries its own light: a light orb behind (::before) and the frosted fill over it (::after),
      inside the card's own layer, so whatever the card sits on, the frost always has light to blur. A new card gets
      both just by having one of these classes. The orb's colour and place change from card to card (cyan, green,
@@ -398,7 +404,7 @@
   /* a glint across the clean water: a light band clipped to the water's own shape */
   .story__shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
     background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .55) 50%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 120% 0;
-    -webkit-mask: url(img/story/water-clean-768.png) center / 100% 100% no-repeat; mask: url(img/story/water-clean-768.png) center / 100% 100% no-repeat; }
+    -webkit-mask: url(img/story/water-clean-768.webp) center / 100% 100% no-repeat; mask: url(img/story/water-clean-768.webp) center / 100% 100% no-repeat; }
   .story__tree--1 { transform-origin: 24% 66%; }
   .story__tree--2 { transform-origin: 78% 45%; }
   .story__flower--1 { transform-origin: 82% 40%; }
@@ -790,7 +796,7 @@
       </div>
       <div class="hero__stage">
         <div class="hero__glow" aria-hidden="true" data-sc-parallax="1.1"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-glow)"/></svg></div>
-        <img class="is-cutout" data-sc-parallax="-1.2" src="img/device-render.png" alt="The Water Connect sensor: a dark grey module with the drop logo and a blue LED" width="494" height="669" fetchpriority="high" data-source="client" data-subject="Water Connect sensor">
+        <img class="is-cutout" data-sc-parallax="-1.2" src="img/device-render.webp" alt="The Water Connect sensor: a dark grey module with the drop logo and a blue LED" width="494" height="669" fetchpriority="high" data-source="client" data-subject="Water Connect sensor">
       </div>
     </div></div>
   </section>
@@ -811,9 +817,9 @@
         </div>
       </div>
       <div class="pics span-6 start-7">
-        <div class="frame pic-tall"><img width="960" height="540" src="img/rusty-pipe.jpg" alt="A rusty pipe with water pouring out" loading="lazy" data-source="client" data-subject="leaking pipe"></div>
-        <div class="frame pic-small"><img width="740" height="408" src="img/pipes-outfall.jpg" srcset="img/pipes-outfall-280.jpg 280w, img/pipes-outfall.jpg 740w" sizes="(max-width: 639px) 50vw, 33vw" alt="Two pipes discharging murky water into a channel" loading="lazy" data-source="client" data-subject="polluted outfall"></div>
-        <div class="frame pic-small"><img width="641" height="428" src="img/sea-foam.jpg" srcset="img/sea-foam-280.jpg 280w, img/sea-foam.jpg 641w" sizes="(max-width: 639px) 50vw, 33vw" alt="Polluted foam on the surface of the sea" loading="lazy" data-source="client" data-subject="polluted sea"></div>
+        <div class="frame pic-tall"><img width="960" height="540" src="img/rusty-pipe.webp" alt="A rusty pipe with water pouring out" loading="lazy" data-source="client" data-subject="leaking pipe"></div>
+        <div class="frame pic-small"><img width="740" height="408" src="img/pipes-outfall.webp" srcset="img/pipes-outfall-280.jpg 280w, img/pipes-outfall.webp 740w" sizes="(max-width: 639px) 50vw, 33vw" alt="Two pipes discharging murky water into a channel" loading="lazy" data-source="client" data-subject="polluted outfall"></div>
+        <div class="frame pic-small"><img width="641" height="428" src="img/sea-foam.webp" srcset="img/sea-foam-280.webp 280w, img/sea-foam.webp 641w" sizes="(max-width: 639px) 50vw, 33vw" alt="Polluted foam on the surface of the sea" loading="lazy" data-source="client" data-subject="polluted sea"></div>
       </div>
     </div>
   </section>
@@ -828,19 +834,19 @@
           <p class="t-label product-name">Poseidon</p>
           <h3>Detects contamination</h3>
           <p>Safeguards against contamination: it measures water quality continuously and alerts you the moment a pollutant enters.</p>
-          <div class="panel panel--inset"><img width="1024" height="683" src="img/outfall.jpg" srcset="img/outfall-480.jpg 480w, img/outfall.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="An outfall pouring water into a river among reeds" loading="eager" decoding="async" data-source="client" data-subject="outfall into a river"></div>
+          <div class="panel panel--inset"><img width="1024" height="683" src="img/outfall.webp" srcset="img/outfall-480.jpg 480w, img/outfall.webp 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="An outfall pouring water into a river among reeds" loading="eager" decoding="async" data-source="client" data-subject="outfall into a river"></div>
         </article>
         <article class="card card--row span-4">
           <p class="t-label product-name">Echo</p>
           <h3>Finds leaks and theft</h3>
           <p>Prevents water loss and theft: it spots pressure drops and unusual draws and points to the stretch of pipe to check.</p>
-          <div class="panel panel--inset"><img width="1024" height="576" src="img/leak.jpg" srcset="img/leak-360.jpg 360w, img/leak.jpg 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="A buried pipe spraying water from a break" loading="eager" decoding="async" data-source="client" data-subject="leak from a buried pipe"></div>
+          <div class="panel panel--inset"><img width="1024" height="576" src="img/leak.webp" srcset="img/leak-360.webp 360w, img/leak.webp 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="A buried pipe spraying water from a break" loading="eager" decoding="async" data-source="client" data-subject="leak from a buried pipe"></div>
         </article>
         <article class="card card--row span-4">
           <p class="t-label product-name">Hygea</p>
           <h3>Proves the water is safe</h3>
           <p>Guarantees safe water compliance: it keeps the quality record regulators ask for, from source to tap.</p>
-          <div class="panel panel--inset"><img width="720" height="480" src="img/tap.jpg" srcset="img/tap-480.jpg 480w, img/tap.jpg 720w" sizes="(max-width: 639px) 100vw, 50vw" alt="A hand filling a glass of water at the tap" loading="eager" decoding="async" data-source="client" data-subject="water from the tap"></div>
+          <div class="panel panel--inset"><img width="720" height="480" src="img/tap.webp" srcset="img/tap-480.webp 480w, img/tap.webp 720w" sizes="(max-width: 639px) 100vw, 50vw" alt="A hand filling a glass of water at the tap" loading="eager" decoding="async" data-source="client" data-subject="water from the tap"></div>
         </article>
       </div>
     </div>
@@ -856,7 +862,7 @@
         </div>
         <div class="app-shot" role="img" aria-label="The Water Connect dashboard: gauges on the left, the network map with its sensors in the middle, the alert list on the right">
           <div class="app-shot__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="app-shot__screen"><img width="1600" height="753" src="img/dashboard.jpg" srcset="img/dashboard-640.jpg 640w, img/dashboard.jpg 1600w" sizes="(max-width: 1360px) 100vw, 1280px" alt="" loading="lazy" data-source="client" data-subject="Water Connect dashboard"></div>
+          <div class="app-shot__screen"><img width="1600" height="753" src="img/dashboard.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1360px) 100vw, 1280px" alt="" loading="lazy" data-source="client" data-subject="Water Connect dashboard"></div>
         </div>
       </div>
       <div class="grid">
@@ -867,7 +873,7 @@
           <li><span class="rows__name">Scalability<p>Expand your network with zero overhead.</p></span></li>
         </ul>
         <div class="app-shot app-shot--map span-6 start-7" data-sc-parallax="0.9" role="img" aria-label="Close-up of the map: sensors along the river, linked by a glowing line">
-          <div class="app-shot__screen"><img width="1600" height="753" src="img/dashboard.jpg" alt="" loading="lazy" data-source="client" data-subject="sensor map"></div>
+          <div class="app-shot__screen"><img width="1600" height="753" src="img/dashboard.webp" alt="" loading="lazy" data-source="client" data-subject="sensor map"></div>
         </div>
       </div>
     </div>
@@ -888,16 +894,16 @@
         </div>
         <div class="story__view">
           <div class="story__scene" role="img" aria-label="A clay model of a valley that grows greener, with clearer water, as each solution comes in">
-            <img class="story__layer story__dry" src="img/story/landscape-dry.png" srcset="img/story/landscape-dry-768.png 768w, img/story/landscape-dry.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__green" src="img/story/landscape-green.png" srcset="img/story/landscape-green-768.png 768w, img/story/landscape-green.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__dirty" src="img/story/water-dirty.png" srcset="img/story/water-dirty-768.png 768w, img/story/water-dirty.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__clean" src="img/story/water-clean.png" srcset="img/story/water-clean-768.png 768w, img/story/water-clean.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img loading="lazy" class="story__layer story__dry" src="img/story/landscape-dry.webp" srcset="img/story/landscape-dry-768.webp 768w, img/story/landscape-dry.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img loading="lazy" class="story__layer story__green" src="img/story/landscape-green.webp" srcset="img/story/landscape-green-768.webp 768w, img/story/landscape-green.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img loading="lazy" class="story__layer story__dirty" src="img/story/water-dirty.webp" srcset="img/story/water-dirty-768.webp 768w, img/story/water-dirty.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img loading="lazy" class="story__layer story__clean" src="img/story/water-clean.webp" srcset="img/story/water-clean-768.webp 768w, img/story/water-clean.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
             <span class="story__shine" aria-hidden="true"></span>
-            <img class="story__layer story__tree story__tree--1" src="img/story/tree-1.png" srcset="img/story/tree-1-768.png 768w, img/story/tree-1.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__tree story__tree--2" src="img/story/tree-2.png" srcset="img/story/tree-2-768.png 768w, img/story/tree-2.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__flower story__flower--1" src="img/story/flowers-1.png" srcset="img/story/flowers-1-768.png 768w, img/story/flowers-1.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__flower story__flower--2" src="img/story/flowers-2.png" srcset="img/story/flowers-2-768.png 768w, img/story/flowers-2.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__flower story__flower--3" src="img/story/flowers-3.png" srcset="img/story/flowers-3-768.png 768w, img/story/flowers-3.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img loading="lazy" class="story__layer story__tree story__tree--1" src="img/story/tree-1.webp" srcset="img/story/tree-1-768.webp 768w, img/story/tree-1.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img loading="lazy" class="story__layer story__tree story__tree--2" src="img/story/tree-2.webp" srcset="img/story/tree-2-768.webp 768w, img/story/tree-2.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img loading="lazy" class="story__layer story__flower story__flower--1" src="img/story/flowers-1.webp" srcset="img/story/flowers-1-768.webp 768w, img/story/flowers-1.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img loading="lazy" class="story__layer story__flower story__flower--2" src="img/story/flowers-2.webp" srcset="img/story/flowers-2-768.webp 768w, img/story/flowers-2.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img loading="lazy" class="story__layer story__flower story__flower--3" src="img/story/flowers-3.webp" srcset="img/story/flowers-3-768.webp 768w, img/story/flowers-3.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
           </div>
         </div>
       </div>
@@ -928,7 +934,7 @@
       </div>
       <div class="device-stage span-6 start-7">
         <svg class="device-stage__glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-stage)"/></svg>
-        <img src="img/device-render.png" alt="The Water Connect sensor in three-quarter view" width="494" height="669" loading="lazy" data-source="client" data-subject="Water Connect sensor">
+        <img src="img/device-render.webp" alt="The Water Connect sensor in three-quarter view" width="494" height="669" loading="lazy" data-source="client" data-subject="Water Connect sensor">
       </div>
     </div>
     </div>
@@ -956,19 +962,19 @@
       </div>
       <div class="grid" data-sc-parallax="1">
         <article class="tile tile--portrait span-3">
-          <div class="tile__media"><img width="263" height="334" src="img/giorgio-ubbriaco.png" alt="Giorgio Ubbriaco" loading="lazy" data-source="client" data-subject="portrait"></div>
+          <div class="tile__media"><img width="263" height="334" src="img/giorgio-ubbriaco.webp" alt="Giorgio Ubbriaco" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Giorgio Ubbriaco</h3></div><p class="tile__facts">Embedded Software Engineer</p>
         </article>
         <article class="tile tile--portrait span-3">
-          <div class="tile__media"><img width="361" height="443" src="img/francesco-nicoletti.png" alt="Francesco Nicoletti" loading="lazy" data-source="client" data-subject="portrait"></div>
+          <div class="tile__media"><img width="361" height="443" src="img/francesco-nicoletti.webp" alt="Francesco Nicoletti" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Francesco Nicoletti</h3></div><p class="tile__facts">Lead Software Engineer</p>
         </article>
         <article class="tile tile--portrait span-3">
-          <div class="tile__media"><img width="560" height="539" src="img/vincenzo-altomare.png" alt="Vincenzo Altomare" loading="lazy" data-source="client" data-subject="portrait"></div>
+          <div class="tile__media"><img width="560" height="539" src="img/vincenzo-altomare.webp" alt="Vincenzo Altomare" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Vincenzo Altomare</h3></div><p class="tile__facts">AI &amp; ML Engineer</p>
         </article>
         <article class="tile tile--portrait span-3">
-          <div class="tile__media"><img width="260" height="347" src="img/vittorio-folino.png" alt="Vittorio Folino" loading="lazy" data-source="client" data-subject="portrait"></div>
+          <div class="tile__media"><img width="260" height="347" src="img/vittorio-folino.webp" alt="Vittorio Folino" loading="lazy" data-source="client" data-subject="portrait"></div>
           <div class="tile__head"><h3>Vittorio Folino</h3></div><p class="tile__facts">Embedded Hardware Engineer</p>
         </article>
       </div>
@@ -1203,6 +1209,13 @@
 /* scroll: mount the engine (parallax, the modules' wipes, the roadmap pin), then the page's own moves: the sensor
    that travels from the statement into the roadmap and lights its stages, the dashboard tilt, the market bars */
 addEventListener('DOMContentLoaded', function () {
+  // one scroll loop: the scroll-driven jobs below (the bar at the footer, the "source to tap" sway, the story steps,
+  // the chart) run together once per frame, however many scroll events the frame brings
+  var scrollJobs = [], scrollRaf = 0;
+  function onScroll(fn) { scrollJobs.push(fn); }
+  addEventListener('scroll', function () {
+    if (!scrollRaf) scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; for (var i = 0; i < scrollJobs.length; i++) scrollJobs[i](); });
+  }, { passive: true });
   // smooth scrolling (wheel and trackpad, and touch, which Lenis follows 1:1 so the snapping can decide where a swipe lands): paused while the entrance or the menu holds the page
   (function () {
     if (!window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1412,7 +1425,7 @@ addEventListener('DOMContentLoaded', function () {
     var nav = document.querySelector('header.nav'), foot = document.querySelector('footer.closing');
     if (!nav || !foot) return;
     function check() { nav.classList.toggle('is-away', !nav.classList.contains('is-open') && foot.getBoundingClientRect().top < innerHeight * .55); }
-    addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
+    onScroll(check); addEventListener('resize', check); check();
   })();
   // "From source to tap" sways like water while the page scrolls past it: the two lines slide and lean in opposite
   // directions with the scroll's speed, easing back to rest when it stops (transforms only, so it costs nothing)
@@ -1426,13 +1439,13 @@ addEventListener('DOMContentLoaded', function () {
       type.style.setProperty('--sway', sway.toFixed(3));
       raf = requestAnimationFrame(tick);
     }
-    addEventListener('scroll', function () {
+    onScroll(function () {
       var v = scrollY - lastY; lastY = scrollY;
       var r = type.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return;
       want = Math.max(-1, Math.min(1, want + v * .012));
       if (!raf) raf = requestAnimationFrame(tick);
-    }, { passive: true });
+    });
   })();
   // the market chart, built from its data: gridlines, one column per year (value + bar), the year row
   document.querySelectorAll('.chart[data-chart]').forEach(function (fig) {
@@ -1515,7 +1528,7 @@ addEventListener('DOMContentLoaded', function () {
       items.forEach(function (li, i) { li.classList.toggle('is-on', i === on); });
       if (gs && !reduce) gsap.fromTo(items[on].querySelectorAll('.story__tag, h3, p'), { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .06, ease: 'power2.out', overwrite: true });
     }
-    addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
+    onScroll(mark); addEventListener('resize', mark); mark();
     if (!gs) { st.classList.add('is-static'); return; }
     gsap.registerPlugin(ScrollTrigger);
     gsap.matchMedia().add({ motion: '(prefers-reduced-motion: no-preference)', still: '(prefers-reduced-motion: reduce)' }, function (ctx) {
@@ -1547,7 +1560,7 @@ addEventListener('DOMContentLoaded', function () {
       if (r.top < vh && r.bottom > 0) chart.classList.add('is-in');
       else if (r.top >= vh || r.bottom <= 0) chart.classList.remove('is-in');
     };
-    addEventListener('scroll', go, { passive: true }); go();
+    onScroll(go); go();
   }
   var rider = new Image(); rider.src = land.getAttribute('src'); rider.alt = ''; rider.className = 'rider'; rider.setAttribute('aria-hidden', 'true');
   document.body.appendChild(rider);
@@ -1579,8 +1592,9 @@ addEventListener('DOMContentLoaded', function () {
     }
     // the dashboard faces you as it comes up; the bars grow to the real figures
     if (shot) { var r = shot.getBoundingClientRect(); shot.style.setProperty('--tilt', (1 - ease(clamp((vh - r.top) / (vh * .75)))).toFixed(3)); }
-    requestAnimationFrame(frame);
   }
+  // it runs with the scroll loop (and on resize and once things have loaded), not on every frame while the page is still
+  onScroll(frame); addEventListener('resize', frame); addEventListener('load', frame);
   requestAnimationFrame(frame);
 });
 </script>
