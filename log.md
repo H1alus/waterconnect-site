@@ -226,3 +226,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Athena on phones:** the anomaly chart was squeezed to a thin strip by its legend; the figures now sit in a 2x2 grid, the legend in a row, and the bars have room to read.
 - **Glow fills the alert:** the severity colour now tints each alert's whole background (and the toasts'), instead of glowing on its edge.
 - **Close button on toasts too:** the alert notifications that pop up in the corner also have a close button and can be swiped away, like the live alerts.
+- **Roadmap on phones:** under 640px the roadmap isn't pinned, so it no longer snaps on touch: it scrolls natively and smoothly, with its stages lighting as they pass. Touch glides into and out of the story are softer too (1 s, eased in and out).

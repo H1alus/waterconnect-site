@@ -1344,10 +1344,11 @@ addEventListener('DOMContentLoaded', function () {
        where the wheel's snapping is off for a short screen */
     var tStart = null, tZone = false;
     function touchStep(d, ev) {
-      // only the story and the roadmap snap on touch (client's request): elsewhere the phone scrolls natively
+      // only the story and the pinned roadmap snap on touch (client's request): elsewhere the phone scrolls natively.
+      // Under 640px the roadmap isn't pinned (its stages light as they scroll by), so it scrolls natively too
       if (ev.type === 'touchstart') {
         var mid = innerHeight / 2;
-        tZone = ['paesaggio', 'percorso'].some(function (id) { var r = document.getElementById(id).getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; });
+        tZone = ['paesaggio', 'percorso'].some(function (id) { var el = document.getElementById(id), r = el.getBoundingClientRect(); return el.dataset.snap && r.top <= mid && r.bottom >= mid; });
         lenis.options.syncTouch = tZone; tStart = lenis.actualScroll; return true;
       }
       if (!tZone) return true;
@@ -1369,8 +1370,9 @@ addEventListener('DOMContentLoaded', function () {
       if (target === undefined) target = s.pts.reduce(function (b, p) { return b == null || Math.abs(p - y) < Math.abs(b - y) ? p : b; }, null);
       if (target == null) return true;
       snapping = true; clearTimeout(timer);
+      // inside a story: slow, to watch the transition; in or out of one: still smooth, never a jolt
       var slow = within(s.steps, from, target);
-      lenis.scrollTo(target, { duration: slow ? 1.4 : .55, easing: slow ? inOut : outCubic, onComplete: function () { snapping = false; } });
+      lenis.scrollTo(target, { duration: slow ? 1.4 : 1, easing: inOut, onComplete: function () { snapping = false; } });
       return false;
     }
     window.wcStep = function (d) {
