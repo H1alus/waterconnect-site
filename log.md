@@ -157,3 +157,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **One timeline:** the entrance now runs as a single GSAP timeline (GSAP 3.13.0 with CustomEase) instead of CSS keyframes chained by `animationend` and timers. Same plan and look as before: the same timings and the same curves (the CSS cubic-beziers as CustomEases), from the drop's fall to the flight onto the bar.
 - **Why:** GSAP slows its clock instead of skipping when the first frames are slow, so on scaled laptop displays every step still lands in order. The flight is measured from the bar's logo as it starts; a click or a key seeks straight to it.
 - GSAP and ScrollTrigger moved from 3.12.5 to 3.13.0 (the landscape story is unchanged).
+
+### Landscape story: no green spot, muddy water
+- **No green spot at the start:** the green layer's radial mask began at `--g: 0`, which still showed a 14% disc of green in the middle of the dry valley. It now starts at −15 (fully hidden) and grows from there.
+- **Dirty water looks dirty:** the murky water was grey; it's now mud brown in three tones with dull highlights (`water-dirty.svg` and its PNG renders).
