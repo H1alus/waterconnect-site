@@ -426,7 +426,7 @@
   /* a glint across the clean water: a light band clipped to the water's own shape */
   .story__shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
     background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .55) 50%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 120% 0;
-    -webkit-mask: url(img/story/water-clean-768.webp) center / 100% 100% no-repeat; mask: url(img/story/water-clean-768.webp) center / 100% 100% no-repeat; }
+    -webkit-mask: url(img/story/water-clean.svg) center / 100% 100% no-repeat; mask: url(img/story/water-clean.svg) center / 100% 100% no-repeat; }
   .story__tree--1 { transform-origin: 24% 66%; }
   .story__tree--2 { transform-origin: 78% 45%; }
   .story__flower--1 { transform-origin: 82% 40%; }
@@ -912,16 +912,16 @@
         </div>
         <div class="story__view">
           <div class="story__scene" role="img" aria-label="A clay model of a valley that grows greener, with clearer water, as each solution comes in">
-            <img class="story__layer story__dry" src="img/story/landscape-dry.webp" srcset="img/story/landscape-dry-768.webp 768w, img/story/landscape-dry.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__green" src="img/story/landscape-green.webp" srcset="img/story/landscape-green-768.webp 768w, img/story/landscape-green.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__dirty" src="img/story/water-dirty.webp" srcset="img/story/water-dirty-768.webp 768w, img/story/water-dirty.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__clean" src="img/story/water-clean.webp" srcset="img/story/water-clean-768.webp 768w, img/story/water-clean.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__dry" src="img/story/landscape-dry.svg" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__green" src="img/story/landscape-green.svg" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__dirty" src="img/story/water-dirty.svg" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__clean" src="img/story/water-clean.svg" width="1536" height="1024" alt="" decoding="async">
             <span class="story__shine" aria-hidden="true"></span>
-            <img class="story__layer story__tree story__tree--1" src="img/story/tree-1.webp" srcset="img/story/tree-1-768.webp 768w, img/story/tree-1.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__tree story__tree--2" src="img/story/tree-2.webp" srcset="img/story/tree-2-768.webp 768w, img/story/tree-2.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__flower story__flower--1" src="img/story/flowers-1.webp" srcset="img/story/flowers-1-768.webp 768w, img/story/flowers-1.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__flower story__flower--2" src="img/story/flowers-2.webp" srcset="img/story/flowers-2-768.webp 768w, img/story/flowers-2.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__flower story__flower--3" src="img/story/flowers-3.webp" srcset="img/story/flowers-3-768.webp 768w, img/story/flowers-3.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__tree story__tree--1" src="img/story/tree-1.svg" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__tree story__tree--2" src="img/story/tree-2.svg" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__flower story__flower--1" src="img/story/flowers-1.svg" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__flower story__flower--2" src="img/story/flowers-2.svg" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__flower story__flower--3" src="img/story/flowers-3.svg" width="1536" height="1024" alt="" decoding="async">
           </div>
         </div>
       </div>
@@ -1205,11 +1205,16 @@ addEventListener('DOMContentLoaded', function () {
        too short to show some section's content whole, snapping is off and the page scrolls freely */
     var blocks = [].slice.call(document.querySelectorAll('main > section, body > section, footer.closing'));
     function stops() {
-      var vh = innerHeight, max = document.documentElement.scrollHeight - vh, pts = [], free = [], y0 = scrollY, ok = true;
+      var vh = innerHeight, max = document.documentElement.scrollHeight - vh, pts = [], free = [], steps = [], y0 = scrollY, ok = true;
       var bar = document.querySelector('header.nav'), room = vh - (bar ? bar.getBoundingClientRect().bottom : 0);
       var clamp = function (v) { return Math.max(0, Math.min(max, Math.round(v))); };
       blocks.forEach(function (s) {
         var r = s.getBoundingClientRect(), top = r.top + y0, h = r.height;
+        // a pinned story with its own stops (data-snap, fractions of the pin) settles on them instead of running free
+        if (s.dataset.snap && h > vh * 1.1) {
+          var at = s.dataset.snap.split(',').map(function (f) { return clamp(top + parseFloat(f) * (h - vh)); });
+          steps.push(at); pts.push.apply(pts, at); return;
+        }
         if (s.getAttribute('data-sc-act') === 'pin' && h > vh * 1.1) { free.push([clamp(top), clamp(top + h - vh)]); pts.push(clamp(top), clamp(top + h - vh)); return; }
         var n = Math.max(1, Math.round(h / vh)), part = h / n;
         // the content (without the section's padding) must fit below the bar on each of its screens
@@ -1227,7 +1232,7 @@ addEventListener('DOMContentLoaded', function () {
         }
       });
       pts.sort(function (a, b) { return a - b; });
-      return { pts: pts.filter(function (v, i) { return i === 0 || v - pts[i - 1] > 2; }), free: free, ok: ok };
+      return { pts: pts.filter(function (v, i) { return i === 0 || v - pts[i - 1] > 2; }), free: free, steps: steps, ok: ok };
     }
     function stopFor(el) {
       var s = el.closest('main > section, body > section, footer.closing') || el, top = s.getBoundingClientRect().top + scrollY;
@@ -1241,7 +1246,13 @@ addEventListener('DOMContentLoaded', function () {
       if (lenis.isStopped || snapping) { start = null; return; }
       var y = lenis.targetScroll, from = start == null ? y : start, d = y - from, s = stops(), target = null;
       start = null;
-      if (!s.ok) return;   // a screen too short for some section's content: no snapping, the page scrolls freely
+      if (!s.ok) {
+        // a screen too short for some section's content: the page scrolls freely, except inside the story, which
+        // still settles on its acts (its stage always fits). At its top or bottom stop the scroll is free again
+        var inside = s.steps.filter(function (a) { return y > a[0] + 1 && y < a[a.length - 1] - 1; })[0];
+        if (!inside) return;
+        s.pts = inside;
+      }
       for (var i = 0; i < s.free.length; i++) if (y > s.free[i][0] + 1 && y < s.free[i][1] - 1) return;
       var near = function (list) { return list.reduce(function (b, p) { return b == null || Math.abs(p - y) < Math.abs(b - y) ? p : b; }, null); };
       if (Math.abs(d) < 30) target = near(s.pts);
@@ -1397,6 +1408,9 @@ addEventListener('DOMContentLoaded', function () {
     var gs = window.gsap && window.ScrollTrigger;
     // timeline of 10 units: a rest at the start, then each act takes 1.3 and rests .7 (acts start at 1, 3, 5, 7)
     var ACT = [1, 3, 5, 7], LEN = 1.3, TOTAL = 10;
+    // snap stops (fractions of the pin): the start, the rest after each of the first three acts, and the end, which
+    // shows the last act finished. The snapping reads them, so a scroll never stops on a half-done transition
+    st.dataset.snap = [0].concat(ACT.slice(0, -1).map(function (a) { return ((a + LEN + .2) / TOTAL).toFixed(3); }), [1]).join(',');
     function mark() {
       var r = st.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight)) * TOTAL;
       var on = 0; ACT.forEach(function (t, i) { if (p >= t - .15) on = i + 1; });

@@ -139,3 +139,9 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Assets:** the 9 MB of PNGs became 564 KB of WebP in two sizes (`img/story/`).
 - Checked in Firefox at 1440x900 (dark), 1280x720 (light) and 500px wide; Italian and console checked in Chromium; layout check shows only the expected pin flags.
 - **Pacing, no bounce:** the view no longer zooms in and out (it read as bouncing). It now drifts slowly closer over the whole story, one way only (1 → 1.04). The trees and flowers grow with plain ease-outs, no overshoot. The timeline is four equal acts, each followed by a rest on its finished state, and the step's text changes as its act starts, so words and picture move together. The pin is 5 screens (was 4), with a lighter scrub (0.4). Checked in Firefox across 11 points of the pin: each act finishes inside its stretch and the zoom only grows.
+
+## 2026-12-07
+
+### Landscape story: vector layers and snapping on each act
+- **SVG layers:** the nine story layers are now SVG traced from the client's PNGs with Inkscape (`tools/story_svg.py`), replacing the WebPs. Each one is a 96-colour trace that follows the original (shapes, texture, highlights), clipped to the alpha outline, with a 1.5px blur that melts the colour steps (0.7px on trees and flowers, traced at 2x). Coordinates rounded to 0.1 bring the set to about 3.6 MB gzipped. A smoothed, simplified "glossy" version was tried and rejected by the client in favour of matching the original.
+- **Snapping on the story:** the scroll now settles at the start, at the end of each act (in the rest that follows it) and at the end of the pin, so it never stops on a half-done transition. The stops come from the timeline's constants (`data-snap`), and work on short screens too, where the rest of the page scrolls freely.
