@@ -161,3 +161,6 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Landscape story: no green spot, muddy water
 - **No green spot at the start:** the green layer's radial mask began at `--g: 0`, which still showed a 14% disc of green in the middle of the dry valley. It now starts at −15 (fully hidden) and grows from there.
 - **Dirty water looks dirty:** the murky water was grey; it's now mud brown in three tones with dull highlights (`water-dirty.svg` and its PNG renders).
+
+### Snapping: one swipe, one step
+- **Easier to land on each stop:** the snap used to wait for the wheel to go quiet, but a trackpad's momentum keeps sending events for a second or more, so the snap came late or got cut off and the page stopped half way (in the story, on a half-done transition). Now the first movement of a wheel or trackpad gesture glides straight to the next stop (next section, or the next act of the story), and the rest of the gesture is ignored until the glide is done and the wheel is still. Tall screens and the roadmap still scroll freely inside; touch, keys and the scrollbar keep the settle-after-scroll snapping. Checked in Firefox with simulated trackpad swipes: each swipe moved exactly one stop, down and back up.

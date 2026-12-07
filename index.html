@@ -1181,7 +1181,7 @@ addEventListener('DOMContentLoaded', function () {
   // smooth scrolling (wheel and trackpad; touch keeps the phone's own scroll): paused while the entrance or the menu holds the page
   (function () {
     if (!window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var lenis = new Lenis({ lerp: .09, wheelMultiplier: .9 }), root = document.documentElement;
+    var lenis = new Lenis({ lerp: .09, wheelMultiplier: .9, virtualScroll: function (e) { return window.wcStep ? window.wcStep(e) : true; } }), root = document.documentElement;
     function raf(t) {
       var hold = root.classList.contains('intro-on') || document.body.classList.contains('nav-locked');
       if (hold && !lenis.isStopped) lenis.stop(); else if (!hold && lenis.isStopped) lenis.start();
@@ -1259,8 +1259,42 @@ addEventListener('DOMContentLoaded', function () {
       if (start == null) start = lenis.animatedScroll;
       clearTimeout(timer); timer = setTimeout(settle, wait);
     }
-    // wheel and trackpad: wait for the input to stop, not for the glide; touch, keys and the scrollbar: wait for the scroll
-    addEventListener('wheel', function () { snapping = false; poke(140); }, { passive: true });
+    /* wheel and trackpad step from stop to stop: the first movement of a gesture glides straight to the next stop in its
+       direction, and the rest of the gesture (a trackpad's momentum tail) is swallowed until the glide is done and the
+       wheel has been still for 200ms, so one swipe is one step and never ends half way. Inside a section taller than the
+       screen (or the pinned roadmap) the wheel scrolls freely; leaving it at its top or bottom steps again. When the
+       screen is too short for snapping, only the story steps */
+    var lock = false, glided = true, lastWheel = 0, acc = 0;
+    function release() { if (glided && performance.now() - lastWheel > 200) { lock = false; acc = 0; } else setTimeout(release, 60); }
+    window.wcStep = function (d) {
+      var ev = d.event;
+      if (!ev || ev.type !== 'wheel' || ev.ctrlKey || lenis.isStopped) return true;
+      var dy = d.deltaY, y = lenis.targetScroll, s = stops(), dir = dy > 0 ? 1 : -1;
+      lastWheel = performance.now();
+      if (!lock) {
+        var inside = function (a, b) { return dir > 0 ? y >= a - 1 && y < b - 1 : y > a + 1 && y <= b + 1; };
+        for (var i = 0; i < s.free.length; i++) if (inside(s.free[i][0], s.free[i][1])) return true;
+        if (!s.ok) {
+          var st = s.steps.filter(function (a) { return inside(a[0], a[a.length - 1]); })[0];
+          if (!st) return true;
+          s.pts = st;
+        }
+      }
+      ev.preventDefault(); ev.wcStep = true;
+      if (lock) return false;
+      acc += dy;
+      if (Math.abs(acc) < 12) return false;            // ignore a stray nudge
+      var next = s.pts.filter(function (p) { return dir > 0 ? p > y + 2 : p < y - 2; });
+      var target = dir > 0 ? next[0] : next[next.length - 1];
+      acc = 0;
+      if (target === undefined) return false;
+      lock = true; glided = false; snapping = true; clearTimeout(timer);
+      lenis.scrollTo(target, { duration: .9, easing: function (t) { return 1 - Math.pow(1 - t, 3); }, onComplete: function () { snapping = false; glided = true; } });
+      release();
+      return false;
+    };
+    // the rest of the wheel (free stretches) waits for the input to stop; touch, keys and the scrollbar wait for the scroll
+    addEventListener('wheel', function (e) { if (e.wcStep) return; snapping = false; poke(140); }, { passive: true });
     addEventListener('touchstart', function () { if (snapping) { snapping = false; lenis.scrollTo(scrollY, { immediate: true }); } clearTimeout(timer); start = null; }, { passive: true });
     lenis.on('scroll', function () { if (!snapping && lenis.isScrolling !== 'smooth') poke(160); });
 
