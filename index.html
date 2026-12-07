@@ -897,7 +897,7 @@
     </div>
   </section>
 
-  <section class="section story" id="paesaggio" data-sc-act="pin" data-sc-span="4" aria-labelledby="story-h">
+  <section class="section story" id="paesaggio" data-sc-act="pin" data-sc-span="5" aria-labelledby="story-h">
     <div class="story__stage" data-sc-stage>
       <div class="wrap story__grid">
         <div class="story__text">
@@ -1386,41 +1386,43 @@ addEventListener('DOMContentLoaded', function () {
   var shot = document.querySelector('#dashboard .app-shot'), chart = document.querySelector('.chart');
   var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
   var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-  // the landscape story: one GSAP timeline scrubbed over the pin, four acts, one per solution: Poseidon clears the water
-  // (with a glint across it), Echo spreads the green out from the water, Hygea grows the trees, Olympus brings the
-  // flowers; the view leans in gently on the first and third and back out. The step in view is marked from the same
-  // progress, and its words come in. Without GSAP the finished valley shows, still
+  // the landscape story: one GSAP timeline scrubbed over the pin, paced as four equal acts, each followed by a rest
+  // on its finished state: Poseidon clears the water (with a glint across it), Echo spreads the green out from the
+  // water, Hygea grows the trees, Olympus brings the flowers. No overshoot and no zooming in and out: the view only
+  // drifts slowly closer across the whole story. The step in view changes as its act starts, so words and picture
+  // move together. Without GSAP the finished valley shows, still
   (function () {
     var st = document.getElementById('paesaggio'); if (!st) return;
     var items = [].slice.call(st.querySelectorAll('.story__steps > li')), q = function (c) { return st.querySelector(c); }, cur = 0;
     var gs = window.gsap && window.ScrollTrigger;
+    // timeline of 10 units: a rest at the start, then each act takes 1.3 and rests .7 (acts start at 1, 3, 5, 7)
+    var ACT = [1, 3, 5, 7], LEN = 1.3, TOTAL = 10;
     function mark() {
-      var r = st.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight));
-      var on = p < .07 ? 0 : p < .26 ? 1 : p < .46 ? 2 : p < .66 ? 3 : 4;
+      var r = st.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight)) * TOTAL;
+      var on = 0; ACT.forEach(function (t, i) { if (p >= t - .15) on = i + 1; });
       if (on === cur) return; cur = on;
       items.forEach(function (li, i) { li.classList.toggle('is-on', i === on); });
-      if (gs && !reduce) gsap.fromTo(items[on].querySelectorAll('.story__tag, h3, p'), { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .07, ease: 'power2.out', overwrite: true });
+      if (gs && !reduce) gsap.fromTo(items[on].querySelectorAll('.story__tag, h3, p'), { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .06, ease: 'power2.out', overwrite: true });
     }
     addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
     if (!gs) { st.classList.add('is-static'); return; }
     gsap.registerPlugin(ScrollTrigger);
     gsap.matchMedia().add({ motion: '(prefers-reduced-motion: no-preference)', still: '(prefers-reduced-motion: reduce)' }, function (ctx) {
-      var m = ctx.conditions.motion, scene = q('.story__scene');
-      var tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: st, start: 'top top', end: 'bottom bottom', scrub: m ? .6 : true } });
+      var m = ctx.conditions.motion;
+      var tl = gsap.timeline({ defaults: { ease: 'power2.inOut', duration: LEN }, scrollTrigger: { trigger: st, start: 'top top', end: 'bottom bottom', scrub: m ? .4 : true } });
       // Poseidon: clearer water
-      tl.to(q('.story__dirty'), { opacity: 0, duration: 1.4 }, .8).to(q('.story__clean'), { opacity: 1, duration: 1.4 }, .8);
-      if (m) tl.fromTo(q('.story__shine'), { opacity: .9, backgroundPosition: '120% 0' }, { backgroundPosition: '-20% 0', duration: 1.6, ease: 'none' }, 1.5)
-        .to(q('.story__shine'), { opacity: 0, duration: .3 }, 3);
+      tl.to(q('.story__dirty'), { opacity: 0 }, ACT[0]).to(q('.story__clean'), { opacity: 1 }, ACT[0]);
+      if (m) tl.fromTo(q('.story__shine'), { opacity: .8, backgroundPosition: '120% 0' }, { backgroundPosition: '-20% 0', duration: LEN, ease: 'none' }, ACT[0] + .3)
+        .to(q('.story__shine'), { opacity: 0, duration: .3 }, ACT[0] + LEN + .2);
       // Echo: the green spreads out from the water
-      tl.to(q('.story__green'), { '--g': 120, duration: 1.8, ease: 'power1.inOut' }, 2.8);
-      // Hygea: the trees grow from their trunks
-      tl.fromTo(st.querySelectorAll('.story__tree'), { opacity: 0, scale: m ? .3 : 1 }, { opacity: 1, scale: 1, duration: 1.2, stagger: .35, ease: m ? 'back.out(1.7)' : 'none' }, 4.8);
+      tl.to(q('.story__green'), { '--g': 120, ease: 'power1.inOut' }, ACT[1]);
+      // Hygea: the trees grow from their trunks, one after the other
+      tl.fromTo(st.querySelectorAll('.story__tree'), { opacity: 0, scale: m ? .4 : 1 }, { opacity: 1, scale: 1, duration: LEN * .75, stagger: LEN * .25, ease: 'power3.out' }, ACT[2]);
       // Olympus: the flowers, one cluster after another
-      tl.fromTo(st.querySelectorAll('.story__flower'), { opacity: 0, scale: m ? .4 : 1, y: m ? 12 : 0 }, { opacity: 1, scale: 1, y: 0, duration: .9, stagger: .3, ease: m ? 'back.out(2.2)' : 'none' }, 6.8);
-      // the view: in on the water, out, in on the banks, out
-      if (m) tl.to(scene, { scale: 1.06, yPercent: 2, duration: 1.2 }, .6).to(scene, { scale: 1, yPercent: 0, duration: 1.2 }, 2.6)
-        .to(scene, { scale: 1.05, xPercent: 3, yPercent: -1, duration: 1.2 }, 4.6).to(scene, { scale: 1, xPercent: 0, yPercent: 0, duration: 1.2 }, 6.6);
-      tl.to({}, { duration: 1.4 }, 8.6);   // a beat on the finished valley before the pin lets go
+      tl.fromTo(st.querySelectorAll('.story__flower'), { opacity: 0, scale: m ? .6 : 1, y: m ? 8 : 0 }, { opacity: 1, scale: 1, y: 0, duration: LEN * .6, stagger: LEN * .2, ease: 'power3.out' }, ACT[3]);
+      // the view: one slow drift closer over the whole story, never back and forth
+      if (m) tl.fromTo(q('.story__scene'), { scale: 1 }, { scale: 1.04, duration: TOTAL, ease: 'none' }, 0);
+      tl.to({}, { duration: .01 }, TOTAL - .01);   // the timeline runs to the end of the pin, so the last act gets its rest
     });
   })();
   if (reduce) { steps.forEach(function (li) { li.classList.add('is-on'); }); return; }
