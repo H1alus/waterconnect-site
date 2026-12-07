@@ -200,10 +200,6 @@
     box-shadow: 0 30px 60px -20px rgb(2 0 20 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
   .hero-scene__device img { display: block; height: 100%; width: auto; transform: rotate(30deg);
     filter: drop-shadow(0 30px 40px rgb(2 0 20 / .6)) drop-shadow(0 0 60px rgb(36 170 204 / .22)); }
-  /* the pipe (img/pipe.svg rendered to WebP) in the bottom-left corner of the scene, pouring towards the valley, behind it */
-  .hero-scene__pipe { z-index: 1; width: calc(var(--u) * 72); height: auto; left: calc(50% - var(--u) * 128); top: calc(50% + var(--u) * 12);
-    filter: drop-shadow(0 24px 30px rgb(2 0 20 / .5)); }
-  html[data-theme="light"] .hero-scene__pipe { filter: drop-shadow(0 24px 30px rgb(14 6 55 / .22)); }
   @media (max-width: 1023px) { .hero-scene > * { --u: min(.74cqh, .44cqw); } }   /* the whole V stays inside a narrow screen */
   /* the kit lays the head out beside the product only when the stage holds an img: the same for the scene */
   @media (min-width: 1024px) {
@@ -841,7 +837,6 @@
         <div class="hero-scene" role="img" aria-label="A green valley with clear water; behind it, tilted on the diagonals, the Water Connect sensor on the right and the Olympus dashboard on the left">
           <div class="hero-scene__dash"><img src="img/dashboard-640.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1023px) 60vw, 40vw" alt="" width="1600" height="753" fetchpriority="high"></div>
           <div class="hero-scene__device"><img src="img/device-render.webp" alt="" width="494" height="669" fetchpriority="high"></div>
-          <img class="hero-scene__pipe" src="img/pipe.webp" srcset="img/pipe-600.webp 595w, img/pipe.webp 1190w" sizes="(max-width: 1023px) 40vw, 25vw" alt="" width="1190" height="851">
           <img class="hero-scene__valley" src="img/hero-valley.webp" srcset="img/hero-valley-768.webp 768w, img/hero-valley.webp 1536w" sizes="(max-width: 1023px) 90vw, 55vw" alt="" width="1536" height="1024" fetchpriority="high">
         </div>
       </div>
@@ -1259,15 +1254,13 @@
   gsap.set(valley, { opacity: 0, scale: .4 });
   gsap.set(dash, { opacity: 0, scale: .7, xPercent: 18 });
   gsap.set(dev, { opacity: 0, scale: .7, xPercent: -18 });
-  var pipe = scene.querySelector('.hero-scene__pipe'); gsap.set(pipe, { opacity: 0, scale: .7, xPercent: -25, yPercent: 15 });
   var played = false;
   function play() {
     if (played) return; played = true;
     gsap.timeline({ delay: .15 })
       .to(valley, { opacity: 1, scale: 1, duration: 1, ease: 'power3.out' }, 0)
       .to(dash, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .35)
-      .to(dev, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .5)
-      .to(pipe, { opacity: 1, scale: 1, xPercent: 0, yPercent: 0, duration: .9, ease: 'power3.out' }, .65);
+      .to(dev, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .5);
   }
   if (!html.classList.contains('intro-on')) { play(); return; }
   new MutationObserver(function (m, o) { if (!html.classList.contains('intro-on')) { o.disconnect(); play(); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
