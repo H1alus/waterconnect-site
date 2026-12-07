@@ -168,3 +168,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Story: lands on "Today", clearer "Today" tag
 - **No skipping the first act:** scrolling down into the story from a free stretch (short screens, where snapping is off outside the story), momentum could carry past its first stop, so the first step jumped to the second act. Entering the story now always lands on "Today" first. Checked in Firefox at 1366x700 and 1440x900.
 - **"Today" tag:** no longer small grey mono capitals. It's set like the module names (Open Sauce One, 22px) in a muddy amber with a glowing dot, so it reads as the problem the solutions answer.
+- **No dot before "Today":** removed at the client's request; the amber tag stays.

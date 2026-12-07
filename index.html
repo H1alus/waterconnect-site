@@ -363,10 +363,8 @@
   #paesaggio .story__steps li.is-on { box-shadow: var(--gc-sh); }
   .story__steps h3 { margin: 0; font-size: var(--t-card); }
   .story__tag { font-family: var(--font-mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--p-muted); }
-  .story__tag--now { display: inline-flex; align-items: center; gap: 10px; font-family: "Open Sauce One", var(--font-display); font-size: 22px; letter-spacing: -0.01em; text-transform: none; color: #d9a441; }
-  .story__tag--now::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgb(217 164 65 / .18), 0 0 14px rgb(217 164 65 / .6); }
+  .story__tag--now { font-family: "Open Sauce One", var(--font-display); font-size: 22px; letter-spacing: -0.01em; text-transform: none; color: #d9a441; }
   html[data-theme="light"] .story__tag--now { color: #9a6b12; }
-  html[data-theme="light"] .story__tag--now::before { box-shadow: 0 0 0 4px rgb(154 107 18 / .15); }
   .story__tag.product-name { font-family: "Open Sauce One", var(--font-display); font-size: 22px; letter-spacing: -0.01em; text-transform: none; color: #24aacc; }
   /* the step's sentence opens only on the step in view */
   .story__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2, .7, .2, 1); }
