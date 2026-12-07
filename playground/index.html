@@ -45,16 +45,16 @@ a{color:inherit}
    The light is only a hint in a corner, its centre outside the card: the client found the orbs intrusive on a dense
    dashboard, and the outlined logos and doodles behind the glass now give the cards their relief. z-index:0 (not
    isolation) makes the card's layer, so the frost still blurs the drawing behind the card */
-.card,.kpi,.sidebar,.npanel,.toast,.debug{
+.card,.kpi,.sidebar,.npanel,.toast{
   --orb:rgb(36 170 204); --orb-size:min(44%, 200px); --orb-x:calc(var(--orb-size) * -.5); --orb-y:calc(var(--orb-size) * -.5); --orb-o:.22;
   position:relative; overflow:hidden; z-index:0; border-radius:var(--r-lg); background:transparent; border:0; box-shadow:var(--gc-sh);
 }
-:is(.card,.kpi,.sidebar,.npanel,.toast,.debug)::before{
+:is(.card,.kpi,.sidebar,.npanel,.toast)::before{
   content:""; position:absolute; z-index:-2; left:var(--orb-x); top:var(--orb-y); width:var(--orb-size); aspect-ratio:1; border-radius:50%; pointer-events:none;
   background:radial-gradient(circle closest-side,var(--orb) 0,color-mix(in srgb,var(--orb) 80%,transparent) 42%,color-mix(in srgb,var(--orb) 20%,transparent) 74%,transparent 100%);
   opacity:var(--orb-o); transition:opacity .5s ease,transform .7s cubic-bezier(.2,.7,.2,1);
 }
-:is(.card,.kpi,.sidebar,.npanel,.toast,.debug)::after{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:var(--gc-fill,var(--gc-bg)); -webkit-backdrop-filter:var(--gc-blur); backdrop-filter:var(--gc-blur)}
+:is(.card,.kpi,.sidebar,.npanel,.toast)::after{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:var(--gc-fill,var(--gc-bg)); -webkit-backdrop-filter:var(--gc-blur); backdrop-filter:var(--gc-blur)}
 :is(.card,.kpi):nth-child(3n+2){--orb:rgb(52 196 150)}
 :is(.card,.kpi):nth-child(3n+2)::before{left:auto; top:auto; right:calc(var(--orb-size) * -.5); bottom:calc(var(--orb-size) * -.5)}
 :is(.card,.kpi):nth-child(3n){--orb:rgb(40 86 214)}
@@ -407,8 +407,12 @@ body{overflow:hidden}
 @keyframes toastin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes toastout{to{opacity:0;transform:translateY(10px)}}
 .note{position:fixed;right:24px;bottom:12px;transform:scale(var(--k,1));transform-origin:100% 100%;z-index:1500;font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:.02em;pointer-events:none}
-.debug{position:fixed;left:50%;bottom:12px;transform:translateX(-50%) scale(var(--k,1));transform-origin:50% 100%;z-index:1800;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 14px;border-radius:14px;--orb-o:.2}
-.debug .lbl{margin-right:4px}
+/* the demo controls: a section of the sidebar under the views, styled like its links (hidden when it's collapsed) */
+.debug{display:flex;flex-direction:column;gap:2px;margin-top:14px;padding-top:14px;box-shadow:0 -1px 0 var(--line)}
+.debug .lbl{padding:0 10px 6px}
+.debug .btn{justify-content:flex-start;height:40px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:500;color:var(--ink-2);background:transparent}
+.debug .btn:hover{background:var(--tint);color:var(--ink);transform:none}
+.app.collapsed .debug{display:none}
 
 /* less on screen: the small secondary lines are left out (the client asked for fewer words); what the numbers need to
    be read (units, legends, the readings' names) and the "Illustrative data" note stay */
@@ -483,12 +487,11 @@ body{overflow:hidden}
   .nhead{flex-wrap:wrap}
   .nmeta{margin-left:0;flex-wrap:wrap}
   .kpis{grid-template-columns:repeat(2,1fr)}
-  /* the demo controls move into the sections menu (placeCtx), shown only while it's open */
-  .debug{display:none}
-  .app.menu-open .sidebar .debug{display:flex;flex-direction:column;align-items:stretch;gap:2px;flex-basis:100%;position:static;transform:none;margin-top:8px;padding:12px 4px 4px;border-radius:0;box-shadow:0 -1px 0 var(--line);animation:menu-in .32s .22s cubic-bezier(.2,.8,.2,1) both}
-  .sidebar .debug::before,.sidebar .debug::after{display:none}
-  .sidebar .debug .lbl{padding-left:8px;margin:0 0 6px}
-  .sidebar .debug .btn{justify-content:flex-start;height:42px;font-size:15px;padding:0 12px}
+  /* the demo controls show in the sections menu while it's open */
+  .debug,.app.collapsed .debug{display:none}
+  .app.menu-open .debug{display:flex;flex-basis:100%;margin-top:8px;padding:12px 4px 4px;animation:menu-in .32s .22s cubic-bezier(.2,.8,.2,1) both}
+  .debug .lbl{padding-left:8px}
+  .debug .btn{height:42px;font-size:15px}
   .note{position:static;text-align:center;padding:10px}
   .toasts{left:12px;right:12px;align-items:stretch;transform:none}
   .toast{min-width:0}
@@ -532,6 +535,12 @@ fitApp(); addEventListener('resize', fitApp);
       <a href="#alerts" data-r="alerts" title="Alert centre"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 1.8h-13L5 13.5Z" stroke-linejoin="round"/><path d="M8.2 17.3a2 2 0 0 0 3.6 0"/></svg><span class="hide-c">Alert centre</span><span class="badge" id="navBadge">0</span></a>
     </nav>
     <div class="menu-ctx" id="menuCtx"><div class="lbl">Context</div></div>
+    <div class="debug" id="debug">
+      <span class="lbl">Demo</span>
+      <button class="btn sm ghost" id="dbgAlert">Simulate alert</button>
+      <button class="btn sm ghost" id="dbgPause">Pause stream</button>
+      <button class="btn sm ghost" id="dbgReset">Reset data</button>
+    </div>
     <div class="side-foot">
       <div class="athena-card">
         <div class="row"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M10 1.5 12.3 7.7 18.5 10l-6.2 2.3L10 18.5l-2.3-6.2L1.5 10l6.2-2.3L10 1.5Z" fill="#24aacc"/></svg><b>ATHENA</b><span class="dot live" style="margin-left:auto"></span></div>
@@ -630,12 +639,6 @@ fitApp(); addEventListener('resize', fitApp);
   </div>
 </div>
 
-<div class="debug" id="debug">
-  <span class="lbl">Demo</span>
-  <button class="btn sm ghost" id="dbgAlert">Simulate alert</button>
-  <button class="btn sm ghost" id="dbgPause">Pause stream</button>
-  <button class="btn sm ghost" id="dbgReset">Reset data</button>
-</div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="note">Illustrative data</div>
 
@@ -934,9 +937,6 @@ function placeCtx(){
   const seg = $('#ctxSeg'), sm = small();
   if(sm && seg.parentNode !== $('#menuCtx')) $('#menuCtx').append(seg);
   if(!sm && seg.previousElementSibling !== ctxHome) ctxHome.after(seg);
-  const dbg = $('#debug');
-  if(sm && dbg.parentNode !== $('.sidebar')) $('.sidebar .side-foot').before(dbg);
-  if(!sm && dbg.parentNode !== document.body) $('#app').after(dbg);
   if(!(mapMode && sm)){ $('.map-card').classList.remove('filters-open'); $('#mapBtn').setAttribute('aria-expanded', 'false'); }
 }
 // small-screen Map screen: frame the basin (unless a node is open)
