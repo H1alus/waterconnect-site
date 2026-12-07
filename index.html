@@ -180,7 +180,37 @@
   header.nav .nav__logo, .footer .nav__logo { gap: 10px; }
 
   /* hero: the device cut-out on the glow */
-  .hero--product .hero__stage > img.is-cutout { filter: drop-shadow(0 40px 60px rgb(2 0 20 / .65)) drop-shadow(0 0 80px rgb(36 170 204 / .25)); }
+  /* the hero scene: the finished valley in front; behind it the Olympus dashboard on the left and the sensor on the
+     right, tilted flat on the screen's plane against the horizontal axis: the sensor along a 45deg diagonal (/), the
+     dashboard along 135deg (\), a V around the valley (client's request). Sized from the stage (--u: one container
+     unit, capped by its width), it pops in after the entrance (script after the intro's) */
+  .hero--product .hero__stage:has(> .hero-scene) { margin-top: var(--s-6); margin-bottom: calc(var(--s-5) - var(--hpadb, 64px)); border-radius: 0; background: none; overflow: visible; }
+  .hero-scene { position: absolute; inset: 0; container-type: size; }
+  .hero-scene > * { position: absolute; --u: min(1cqh, .42cqw); }
+  /* the three sit in a 100u-tall group centred in the stage, so a tall narrow stage (tablet, phone) keeps them together */
+  .hero-scene__valley { width: calc(var(--u) * 138); height: auto; left: 50%; top: calc(50% - var(--u) * 42); margin-left: calc(var(--u) * -69); z-index: 2;
+    filter: drop-shadow(0 30px 40px rgb(2 0 20 / .55)); transform-origin: 50% 70%; }
+  /* centres at 70u either side of the middle, 18u above it; the boxes are set from the pictures' sizes (dashboard
+     72u x 34u, sensor 50u x 68u) so the tilt turns them about their own centres */
+  .hero-scene__dash, .hero-scene__device { z-index: 1; }
+  .hero-scene__dash { width: calc(var(--u) * 72); left: calc(50% - var(--u) * 106); top: calc(50% - var(--u) * 35); }
+  .hero-scene__device { height: calc(var(--u) * 68); left: calc(50% + var(--u) * 45); top: calc(50% - var(--u) * 52); }
+  .hero-scene__dash img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 1.4); transform: rotate(45deg);
+    box-shadow: 0 30px 60px -20px rgb(2 0 20 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
+  .hero-scene__device img { display: block; height: 100%; width: auto; transform: rotate(45deg);
+    filter: drop-shadow(0 30px 40px rgb(2 0 20 / .6)) drop-shadow(0 0 60px rgb(36 170 204 / .22)); }
+  @media (max-width: 1023px) { .hero-scene > * { --u: min(1cqh, .46cqw); } }   /* the whole V stays inside a narrow screen */
+  /* the kit lays the head out beside the product only when the stage holds an img: the same for the scene */
+  @media (min-width: 1024px) {
+    .hero--product:has(.hero-scene) .hero__head { grid-template-rows: auto auto; row-gap: var(--s-5); }
+    .hero--product:has(.hero-scene) .hero__head > :first-child { display: contents; }
+    .hero--product:has(.hero-scene) .hero__head h1 { grid-column: 1 / span 7; grid-row: 1 / span 2; align-self: end; margin: 0; }
+    .hero--product:has(.hero-scene) .hero__head .hero__lead { grid-column: 9 / -1; grid-row: 1; align-self: end; margin: 0; max-width: none; }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .hero--product:has(.hero-scene) .hero__head h1 { grid-column: 1 / span 6; }
+    .hero--product:has(.hero-scene) .hero__head .hero__lead { grid-column: 7 / -1; }
+  }
 
   /* problem: the three facts from the deck in one glass panel, two photographs */
   .facts { margin-top: var(--s-6); padding-bottom: var(--s-2); }
@@ -677,7 +707,9 @@
   html[data-theme="light"] #dashboard .section-head .product-name--lead { color: #0f7f9e; }
   html[data-theme="light"] .product-name, html[data-theme="light"] .card .t-label.product-name { color: #0f7f9e; }
   html[data-theme="light"] .app-shot__bar i { background: rgb(14 6 55 / .2); }
-  html[data-theme="light"] .hero--product .hero__stage > img.is-cutout { filter: drop-shadow(0 40px 50px rgb(14 6 55 / .3)) drop-shadow(0 0 60px rgb(36 170 204 / .25)); }
+  html[data-theme="light"] .hero-scene__valley { filter: drop-shadow(0 30px 40px rgb(14 6 55 / .25)); }
+  html[data-theme="light"] .hero-scene__dash img { box-shadow: 0 30px 60px -24px rgb(14 6 55 / .45); }
+  html[data-theme="light"] .hero-scene__device img { filter: drop-shadow(0 30px 40px rgb(14 6 55 / .3)) drop-shadow(0 0 60px rgb(36 170 204 / .2)); }
   /* the market chart on the light theme: a white glass box, the bars in the brand cyan, the words in the navy */
   html[data-theme="light"] .chart { background: linear-gradient(160deg, rgb(255 255 255 / .85), rgb(232 242 247 / .85)); box-shadow: 0 24px 60px -28px rgb(14 6 55 / .25); --p-accent-ink: #0e0637; }
   html[data-theme="light"] .chart__bar { background: linear-gradient(180deg, #24aacc, #1588b2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 18px 30px -18px rgb(21 136 178 / .55); }
@@ -801,7 +833,11 @@
       </div>
       <div class="hero__stage">
         <div class="hero__glow" aria-hidden="true" data-sc-parallax="1.1"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-glow)"/></svg></div>
-        <img class="is-cutout" data-sc-parallax="-1.2" src="img/device-render.webp" alt="The Water Connect sensor: a dark grey module with the drop logo and a blue LED" width="494" height="669" fetchpriority="high" data-source="client" data-subject="Water Connect sensor">
+        <div class="hero-scene" role="img" aria-label="A green valley with clear water; behind it, tilted on the diagonals, the Water Connect sensor on the right and the Olympus dashboard on the left">
+          <div class="hero-scene__dash"><img src="img/dashboard-640.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1023px) 60vw, 40vw" alt="" width="1600" height="753" fetchpriority="high"></div>
+          <div class="hero-scene__device"><img src="img/device-render.webp" alt="" width="494" height="669" fetchpriority="high"></div>
+          <img class="hero-scene__valley" src="img/hero-valley.webp" srcset="img/hero-valley-768.webp 768w, img/hero-valley.webp 1536w" sizes="(max-width: 1023px) 90vw, 55vw" alt="" width="1536" height="1024" fetchpriority="high">
+        </div>
       </div>
     </div></div>
   </section>
@@ -1028,7 +1064,7 @@
     ['.nav__toggle', 0, 'aria-label', 'Menu'],
     ['#hero-h', 0, 'html', 'Monitoraggio IoT intelligente per le reti idriche'],
     ['.hero__lead', 0, 'html', 'Un sensore nella rete idrica misura qualità e portata dell’acqua 24/7. L’AI segnala perdite, furti e contaminazioni sulla mappa prima che diventino un costo.'],
-    ['.hero__stage img', 0, 'alt', 'Il sensore Water Connect: un modulo grigio scuro con il logo a goccia e un LED blu'],
+    ['.hero-scene', 0, 'aria-label', 'Una valle verde con l’acqua limpida; dietro, inclinati sulle diagonali, il sensore Water Connect a destra e la dashboard Olympus a sinistra'],
     ['#problema-h', 0, 'html', 'Dalla fonte al rubinetto qualcosa si rompe. <span class="muted">E quasi sempre nessuno se ne accorge in tempo.</span>'],
     ['#problema .section-head p', 0, 'html', 'I controlli periodici arrivano dopo il guasto. Nel frattempo l’acqua si disperde nel terreno o arriva contaminata nelle case.'],
     ['.facts .rows__value', 'all', 'html', ['2 mld', '14 mld $', '40%']],
@@ -1204,6 +1240,29 @@
   setTimeout(function () { tl.progress(1); land(); }, 15000);
   intro.addEventListener('click', skip, { once: true });
   addEventListener('keydown', function k() { removeEventListener('keydown', k); if (intro.isConnected) skip(); });
+})();
+</script>
+<script>
+/* the hero scene comes in once the entrance hands the page over: the valley grows from small with the story's tree
+   ease (power3.out), then the dashboard and the sensor rise from behind it, staggered. Without the entrance (reduced
+   motion, no GSAP) the scene is simply there */
+(function () {
+  var html = document.documentElement, scene = document.querySelector('.hero-scene');
+  if (!scene || !window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var valley = scene.querySelector('.hero-scene__valley'), dash = scene.querySelector('.hero-scene__dash'), dev = scene.querySelector('.hero-scene__device');
+  gsap.set(valley, { opacity: 0, scale: .4 });
+  gsap.set(dash, { opacity: 0, scale: .7, xPercent: 18 });
+  gsap.set(dev, { opacity: 0, scale: .7, xPercent: -18 });
+  var played = false;
+  function play() {
+    if (played) return; played = true;
+    gsap.timeline({ delay: .15 })
+      .to(valley, { opacity: 1, scale: 1, duration: 1, ease: 'power3.out' }, 0)
+      .to(dash, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .35)
+      .to(dev, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .5);
+  }
+  if (!html.classList.contains('intro-on')) { play(); return; }
+  new MutationObserver(function (m, o) { if (!html.classList.contains('intro-on')) { o.disconnect(); play(); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 <!-- GSAP + ScrollTrigger: the landscape story's scroll-scrubbed timeline -->

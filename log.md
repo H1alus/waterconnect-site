@@ -233,3 +233,8 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Dashboard section shows the new Olympus
 - **New screenshots:** the dashboard section's two pictures now come from the Olympus playground instead of the old Canva shot: the full overview (captured at 1600x753, with a 3200px copy for sharp screens) and a map close-up of its own (the playground's map, cropped on the river valley) instead of a zoom into the full shot. Descriptions updated in English and Italian. `tools/cdp_shot.mjs` retakes them.
 - **Fainter doodles:** the doodle tile opacity went down again, to .26 in the dark theme and .22 in the light (site and playground).
+
+### Hero scene
+- **New hero picture:** the sensor cut-out gave way to a scene: the story's finished valley in front, with the Olympus dashboard behind it on the left and the sensor on the right, tilted on the diagonals (the sensor at 45°, the dashboard at 135°, against the horizontal axis). The heading and lead stay where they were.
+- **Entrance:** once the WATER CONNECT entrance hands the page over, the valley grows in with the same ease as the story's trees, and the dashboard and the sensor rise from behind it.
+- Sized from the stage, so the whole scene fits at every width, in both themes.
