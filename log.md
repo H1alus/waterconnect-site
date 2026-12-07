@@ -225,3 +225,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Dismissing alerts:** each live alert has a close button and can be dragged away sideways with a finger (or the mouse); a short drag springs back. A dismissed alert leaves the live feed but stays in the alert centre.
 - **Athena on phones:** the anomaly chart was squeezed to a thin strip by its legend; the figures now sit in a 2x2 grid, the legend in a row, and the bars have room to read.
 - **Glow fills the alert:** the severity colour now tints each alert's whole background (and the toasts'), instead of glowing on its edge.
+- **Close button on toasts too:** the alert notifications that pop up in the corner also have a close button and can be swiped away, like the live alerts.
