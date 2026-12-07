@@ -404,10 +404,11 @@ a{color:inherit}
 .debug{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:1800;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 14px;border-radius:14px;--orb-o:.2}
 .debug .lbl{margin-right:4px}
 
-/* presentation mode */
-body.presenting,body.presenting *{cursor:none!important}
-body.presenting .debug,body.presenting .present-btn{display:none!important}
-body.still *,body.still *::before,body.still *::after{animation:none!important;transition:none!important}
+/* less on screen: the small secondary lines are left out (the client asked for fewer words); what the numbers need to
+   be read (units, legends, the readings' names) and the "Illustrative data" note stay */
+.brand .by,.topbar .sub,.kpi .s,.athena-card p,.card-h .r .muted,.map-title span,.seg button .n,.chip .n,
+.al-r2,.al-act,.rk-s,.rk-w,.rk-p span,.pi .why,.pi .when,.pred-why,.insight .meta,.trow .t2,.hrow .n small,.nhead .loc{display:none}
+.kpi{min-height:88px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :focus-visible{outline:2px solid var(--cyan-2);outline-offset:2px;border-radius:6px}
 
@@ -417,7 +418,6 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
   #v-node{grid-template-columns:1fr 360px}
   #v-alerts{grid-template-columns:1fr 400px}
   .kpis{grid-template-columns:repeat(3,1fr)}
-  .kbd{display:none}
 }
 @media (max-width:1499px){ .tb-right .pill:first-child{display:none} }
 @media (max-width:1179px){
@@ -433,7 +433,6 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
   .back-link .hide-c{display:none}
   .topbar{flex-wrap:wrap;gap:12px}
   .tb-right{margin-left:0;flex-wrap:wrap}
-  .present-btn{display:none}
   .seg{flex-wrap:wrap}
   .views{height:auto}
   .view{position:static}
@@ -505,7 +504,6 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
       <div class="tb-right">
         <span class="pill"><svg width="14" height="14" viewBox="0 0 20 20"><path d="M10 1.5 12.3 7.7 18.5 10l-6.2 2.3L10 18.5l-2.3-6.2L1.5 10l6.2-2.3L10 1.5Z" fill="#24aacc"/></svg>Powered by <span class="t">Athena</span></span>
         <span class="pill"><span class="livebadge"><i></i>LIVE</span><span class="t" id="clock">--:--:--</span></span>
-        <button class="btn present-btn" id="presentBtn">Presentation mode <span class="kbd">P</span></button>
       </div>
     </header>
 
@@ -1505,28 +1503,10 @@ function tick(){
   updatePanelReadings(); updateNodeValues(); drawAll();
 }
 
-/* ---------- presentation mode ---------- */
-function setPresent(on){
-  document.body.classList.toggle('presenting', on); document.body.classList.toggle('still', on); document.body.classList.toggle('frozen', on);
-  S.frozen = on;
-  if(on){
-    S.anchor = fixedT0(); S.saved = 18420; ALERTS = freshAlerts(); S.selAlert = 'AL-2481';
-    S.types = {poseidon:true, hygea:true, echo:true}; S.stat = {normal:true, warning:true, critical:true};
-    S.range = '24h'; S.aStatus = 'all'; S.aSev = 'all'; S.aKind = 'all'; S.aQuery = ''; if(S.selected) closePanel();
-    $('#toasts').innerHTML = '';
-    if(S.ctx !== 'all') S.ctx = 'all';
-  } else {
-    S.anchor = Date.now(); ALERTS = freshAlerts();
-  }
-  $$('#ctxSeg button').forEach(b => b.classList.toggle('on', b.dataset.ctx === S.ctx));
-  refreshStatuses(); renderKPIs(); renderChips(); refreshMap(true); tickClock(); renderView();
-}
 document.addEventListener('keydown', e => {
   if(e.target.matches('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
-  if(e.key === 'p' || e.key === 'P'){ setPresent(!S.frozen); }
   if(e.key === 'Escape' && S.selected) closePanel();
 });
-$('#presentBtn').onclick = () => setPresent(true);
 $('#dbgAlert').onclick = () => newAlert();
 $('#dbgPause').onclick = e => { S.paused = !S.paused; e.currentTarget.textContent = S.paused ? 'Resume stream' : 'Pause stream'; };
 $('#dbgReset').onclick = () => { S.anchor = Date.now(); ALERTS = freshAlerts(); S.saved = 18420; refreshStatuses(); renderKPIs(); renderChips(); refreshMap(true); renderView(); };
@@ -1537,14 +1517,12 @@ renderKPIs(); renderChips();
 window.addEventListener('hashchange', route);
 $('#v-overview').classList.add('on'); initMap();
 let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { drawAll(); map && map.invalidateSize(); }, 80); });
-const present = /[?&]present/.test(location.search);
 route();
-if(present) setPresent(true);
 tickClock(); setInterval(tickClock, 1000);
 setInterval(tick, 1500);
 scheduleAlert();
 document.fonts && document.fonts.ready.then(() => drawAll());
-window.__olympus = {S, setPresent, selectNode, setCtx};
+window.__olympus = {S, selectNode, setCtx};
 })();
 </script>
 </body>
