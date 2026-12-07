@@ -180,26 +180,27 @@
   header.nav .nav__logo, .footer .nav__logo { gap: 10px; }
 
   /* hero: the device cut-out on the glow */
-  /* the hero scene: the finished valley in front; behind it the Olympus dashboard on the left and the sensor on the
-     right, tilted flat on the screen's plane against the horizontal axis: the sensor along a 45deg diagonal (/), the
-     dashboard along 135deg (\), a V around the valley (client's request). Sized from the stage (--u: one container
-     unit, capped by its width), it pops in after the entrance (script after the intro's) */
+  /* the hero scene: the finished valley in front; behind it, higher up and close to the middle, the Olympus dashboard
+     on the left and the sensor on the right, tilted flat on the screen's plane against the horizontal axis: the
+     sensor along a 60deg diagonal (/), the dashboard along 120deg (\), a V above the valley (client's request).
+     Sized from the stage (--u: one container unit, capped by its width); tune it with --cx (how far each sits from
+     the middle), --cy (how high their centres are) and --dw (the dashboard's width). It pops in after the entrance
+     (script after the intro's) */
   .hero--product .hero__stage:has(> .hero-scene) { margin-top: var(--s-6); margin-bottom: calc(var(--s-5) - var(--hpadb, 64px)); border-radius: 0; background: none; overflow: visible; }
   .hero-scene { position: absolute; inset: 0; container-type: size; }
-  .hero-scene > * { position: absolute; --u: min(1cqh, .42cqw); }
-  /* the three sit in a 100u-tall group centred in the stage, so a tall narrow stage (tablet, phone) keeps them together */
-  .hero-scene__valley { width: calc(var(--u) * 138); height: auto; left: 50%; top: calc(50% - var(--u) * 42); margin-left: calc(var(--u) * -69); z-index: 2;
+  .hero-scene > * { position: absolute; --u: min(.74cqh, .4cqw); --cx: 52; --cy: 16; --dw: 104; --dh: calc(var(--dw) * .4706); --sh: 72; --sw: calc(var(--sh) * .7384); }
+  /* the valley sits low in the stage (its top 22u above the middle), leaving room above it for the tilted pair */
+  .hero-scene__valley { width: calc(var(--u) * 138); height: auto; left: 50%; top: calc(50% - var(--u) * 22); margin-left: calc(var(--u) * -69); z-index: 2;
     filter: drop-shadow(0 30px 40px rgb(2 0 20 / .55)); transform-origin: 50% 70%; }
-  /* centres at 70u either side of the middle, 18u above it; the boxes are set from the pictures' sizes (dashboard
-     72u x 34u, sensor 50u x 68u) so the tilt turns them about their own centres */
+  /* each box is placed from its picture's size, so the tilt turns it about its own centre (at -/+cx, -cy) */
   .hero-scene__dash, .hero-scene__device { z-index: 1; }
-  .hero-scene__dash { width: calc(var(--u) * 72); left: calc(50% - var(--u) * 106); top: calc(50% - var(--u) * 35); }
-  .hero-scene__device { height: calc(var(--u) * 68); left: calc(50% + var(--u) * 45); top: calc(50% - var(--u) * 52); }
-  .hero-scene__dash img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 1.4); transform: rotate(45deg);
+  .hero-scene__dash { width: calc(var(--u) * var(--dw)); left: calc(50% - var(--u) * (var(--cx) + var(--dw) / 2)); top: calc(50% - var(--u) * (var(--cy) + var(--dh) / 2)); }
+  .hero-scene__device { height: calc(var(--u) * var(--sh)); left: calc(50% + var(--u) * (var(--cx) - var(--sw) / 2)); top: calc(50% - var(--u) * (var(--cy) + var(--sh) / 2)); }
+  .hero-scene__dash img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 1.4); transform: rotate(60deg);
     box-shadow: 0 30px 60px -20px rgb(2 0 20 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
-  .hero-scene__device img { display: block; height: 100%; width: auto; transform: rotate(45deg);
+  .hero-scene__device img { display: block; height: 100%; width: auto; transform: rotate(30deg);
     filter: drop-shadow(0 30px 40px rgb(2 0 20 / .6)) drop-shadow(0 0 60px rgb(36 170 204 / .22)); }
-  @media (max-width: 1023px) { .hero-scene > * { --u: min(1cqh, .46cqw); } }   /* the whole V stays inside a narrow screen */
+  @media (max-width: 1023px) { .hero-scene > * { --u: min(.74cqh, .44cqw); } }   /* the whole V stays inside a narrow screen */
   /* the kit lays the head out beside the product only when the stage holds an img: the same for the scene */
   @media (min-width: 1024px) {
     .hero--product:has(.hero-scene) .hero__head { grid-template-rows: auto auto; row-gap: var(--s-5); }

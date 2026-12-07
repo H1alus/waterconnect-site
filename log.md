@@ -238,3 +238,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **New hero picture:** the sensor cut-out gave way to a scene: the story's finished valley in front, with the Olympus dashboard behind it on the left and the sensor on the right, tilted on the diagonals (the sensor at 45°, the dashboard at 135°, against the horizontal axis). The heading and lead stay where they were.
 - **Entrance:** once the WATER CONNECT entrance hands the page over, the valley grows in with the same ease as the story's trees, and the dashboard and the sensor rise from behind it.
 - Sized from the stage, so the whole scene fits at every width, in both themes.
+- **Hero scene tuned:** a bigger dashboard; the dashboard and the sensor closer to the middle and higher against the valley, tilted at 60° (the sensor along /, the dashboard along \), clear of the heading.
