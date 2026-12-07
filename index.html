@@ -70,9 +70,13 @@
     --glass-sh: inset 0 1px 0 rgb(255 255 255 / .22), 0 30px 80px -32px rgb(2 0 20 / .9), 0 8px 24px -12px rgb(2 0 20 / .5);
   }
   /* the ground: the logo in outline with water doodles (img/doodles-*.svg, from tools/doodle_pattern.py), so the glass
-     cards have a drawing to frost; the light theme swaps in the deeper-toned tile */
-  body { background: url(img/doodles-dark.svg) 0 0 / 600px 600px repeat, var(--p-bg); }
-  html[data-theme="light"] body { background-image: url(img/doodles-light.svg); }
+     cards have a drawing to frost; the light theme swaps in the deeper-toned tile. It's one fixed layer behind the page,
+     moved by the scroll loop: 1:1 with the page, but held still while a pinned story (the landscape, the roadmap) plays,
+     so the doodles don't slide under a scene that isn't moving (client's request) */
+  body { background: var(--p-bg); }
+  .doodles { position: fixed; left: 0; right: 0; top: 0; height: calc(100vh + 600px); z-index: -1; pointer-events: none;
+    background: url(img/doodles-dark.svg) 0 0 / 600px 600px repeat; will-change: transform; }
+  html[data-theme="light"] .doodles { background-image: url(img/doodles-light.svg); }
 
   main > section, footer.closing { background-repeat: no-repeat; }
 
@@ -684,6 +688,7 @@
 </style>
 </head>
 <body>
+<div class="doodles" aria-hidden="true"></div>
 <!-- the glows behind the sensor (hero and roadmap), defined once -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1216,6 +1221,27 @@ addEventListener('DOMContentLoaded', function () {
   addEventListener('scroll', function () {
     if (!scrollRaf) scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; for (var i = 0; i < scrollJobs.length; i++) scrollJobs[i](); });
   }, { passive: true });
+  // the doodle ground follows the page, minus the scroll spent inside pinned stories (their stage stands still, so the
+  // doodles do too). Which sections pin is checked on resize; where they are is read each frame (layout settles late)
+  (function () {
+    var layer = document.querySelector('.doodles'), pins = [];
+    function measure() {
+      var vh = innerHeight;
+      pins = [].slice.call(document.querySelectorAll('[data-sc-act="pin"]')).filter(function (s) {
+        var st = s.querySelector('[data-sc-stage]'); return st && getComputedStyle(st).position === 'sticky' && s.offsetHeight > vh + 1;
+      });
+      place();
+    }
+    function place() {
+      var y = scrollY, vh = innerHeight, held = 0;
+      for (var i = 0; i < pins.length; i++) {
+        var r = pins[i].getBoundingClientRect();   // -r.top is how far into the pin the page has scrolled
+        held += Math.max(0, Math.min(r.height - vh, -r.top));
+      }
+      layer.style.transform = 'translate3d(0,' + -((y - held) % 600) + 'px,0)';
+    }
+    onScroll(place); addEventListener('resize', measure); addEventListener('load', measure); measure();
+  })();
   // smooth scrolling (wheel and trackpad, and touch, which Lenis follows 1:1 so the snapping can decide where a swipe lands): paused while the entrance or the menu holds the page
   (function () {
     if (!window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1305,6 +1331,11 @@ addEventListener('DOMContentLoaded', function () {
        screen (or the pinned roadmap) the wheel scrolls freely; leaving it at its top or bottom steps again. When the
        screen is too short for snapping, only the story steps */
     var lock = false, glided = true, lastWheel = 0, acc = 0, lastTarget = null;
+    /* between two stops of the same pinned story (the landscape, the roadmap) the glide is slow and eases in and out,
+       so the scrubbed transition plays where it can be seen (the client found .9s too quick); elsewhere it stays brisk */
+    var inOut = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var outCubic = function (t) { return 1 - Math.pow(1 - t, 3); };
+    function within(steps, a, b) { return steps.some(function (st) { var lo = st[0] - 2, hi = st[st.length - 1] + 2; return a >= lo && a <= hi && b >= lo && b <= hi; }); }
     function release() { if (glided && performance.now() - lastWheel > 200) { lock = false; acc = 0; } else setTimeout(release, 60); }
     /* touch snaps hard: the page follows the finger, and the moment it lifts the swipe is decided. More than 24px (or a
        quick flick) glides to the next stop in its direction in .55s; less goes back to the nearest stop. Inside a free
@@ -1338,7 +1369,8 @@ addEventListener('DOMContentLoaded', function () {
       if (target === undefined) target = s.pts.reduce(function (b, p) { return b == null || Math.abs(p - y) < Math.abs(b - y) ? p : b; }, null);
       if (target == null) return true;
       snapping = true; clearTimeout(timer);
-      lenis.scrollTo(target, { duration: .55, easing: function (t) { return 1 - Math.pow(1 - t, 3); }, onComplete: function () { snapping = false; } });
+      var slow = within(s.steps, from, target);
+      lenis.scrollTo(target, { duration: slow ? 1.4 : .55, easing: slow ? inOut : outCubic, onComplete: function () { snapping = false; } });
       return false;
     }
     window.wcStep = function (d) {
@@ -1372,7 +1404,8 @@ addEventListener('DOMContentLoaded', function () {
       acc = 0;
       if (target === undefined) return false;
       lock = true; glided = false; snapping = true; clearTimeout(timer);
-      lenis.scrollTo(target, { duration: .9, easing: function (t) { return 1 - Math.pow(1 - t, 3); }, onComplete: function () { snapping = false; glided = true; } });
+      var slow = within(s.steps, y, target);
+      lenis.scrollTo(target, { duration: slow ? 1.6 : .9, easing: slow ? inOut : outCubic, onComplete: function () { snapping = false; glided = true; } });
       release();
       return false;
     };
@@ -1565,6 +1598,7 @@ addEventListener('DOMContentLoaded', function () {
   var rider = new Image(); rider.src = land.getAttribute('src'); rider.alt = ''; rider.className = 'rider'; rider.setAttribute('aria-hidden', 'true');
   document.body.appendChild(rider);
   var riderW = 0, riderT = '';
+  var LIT = steps.map(function (li, i) { return .06 + i * .24; });   // pin progress at which each stage lights
   function frame() {
     var vh = innerHeight, s = sec.getBoundingClientRect();
     // the roadmap: pin progress lights the stages
@@ -1574,8 +1608,11 @@ addEventListener('DOMContentLoaded', function () {
       var line = vh * .72;
       steps.forEach(function (li) { li.classList.toggle('is-on', li.getBoundingClientRect().top < line); });
     } else {
-      steps.forEach(function (li, i) { li.classList.toggle('is-on', p >= .06 + i * .24); });
+      steps.forEach(function (li, i) { li.classList.toggle('is-on', p >= LIT[i]); });
     }
+    // snap stops just after each stage lights (pinned layouts only), so S4 is held before the page moves on
+    var want = innerWidth < 640 ? '' : LIT.map(function (t) { return Math.min(1, t + .06).toFixed(2); }).join(',');
+    if (sec.dataset.snap !== want) sec.dataset.snap = want;
     // the sensor: from the statement's dock down onto the roadmap, then it turns as the stages pass
     var on = innerWidth >= 1024 && land.offsetParent !== null;
     html.classList.toggle('has-rider', on);

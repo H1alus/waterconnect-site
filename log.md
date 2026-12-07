@@ -214,3 +214,8 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **No top-bar pills anywhere:** Powered by Athena and the LIVE clock are gone on desktop too (with their clock code); the top bar is the view's title and the context switch.
 - **Demo controls in the sidebar:** on desktop too, Simulate alert, Pause stream and Reset data left the floating bar over the map and became a "Demo" section of the sidebar, under the views and styled like them (hidden when the sidebar is collapsed).
 - **Footer lockup centred:** the big WATER CONNECT in the footer is now centred on the page lines (it sat left whenever its 13vh cap made it narrower than the lines).
+
+### Slower story steps, a roadmap that holds S4, still doodles in the stories
+- **Story pacing:** between the landscape story's stops the glide now takes 1.6 s (1.4 s on touch) and eases in and out, so each transition can be watched; moving between sections stays brisk.
+- **Roadmap stops:** the roadmap snaps just after each stage lights, S1 to S4, with the same slow glide; S4 is held, and only the next gesture moves on to the market (it used to leave almost as soon as S4 lit).
+- **Doodles hold still in the stories:** the doodle ground is now one fixed layer moved by the scroll loop; it follows the page, but stops while the landscape story or the roadmap plays, since their scene doesn't move.
