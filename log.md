@@ -123,3 +123,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### PNG logo re-cropped
 - **Centred and whole:** `favicon.png` (the browser tab icon, also used by `/material/`) and `img/logo-mark.png` cut off the left side of the drop (a straight edge where the waves should round off), and the tip touched the top. Both are regenerated from `img/logo-mark.svg`: the drop is symmetric about its box centre, so the favicon is the 56px-tall drop centred in 64×64 (13px each side, 4px top and bottom), and `logo-mark.png` is the whole drop cropped tight (197×288).
+
+### Light in the cards; Material version removed
+- **The orbs belong to the cards:** the light orbs scattered on the page background are gone. Every glass card now carries its own light orb behind its frost, as part of the card's CSS (`::before` orb, `::after` frosted fill with the backdrop blur, in the card's own layer). Any new card shows the light and the glassmorphism with no extra markup. Colours cycle cyan / green / blue, each in a different corner; hover brightens the light. The glows behind the sensor stay.
+- **Material version deleted:** `material/` is removed at the client's request; work continues on the glass site only.
