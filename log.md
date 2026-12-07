@@ -188,3 +188,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Background:** the site now has the playground's ground: the Water Connect logo in outline with water doodles, a seamless tile behind every section. The glass cards frost it into a soft texture, and between them the drawing stays readable.
 - **Light theme:** its own tile in the light theme's deeper cyan and green, so it reads on the off-white.
 - The generator became `tools/doodle_pattern.py`, writing `img/doodles-dark.svg` and `img/doodles-light.svg`; the playground uses the same dark tile.
+- **Footer on solid ground:** the closing footer has the page colour, solid, without the doodles (navy, or off-white in the light theme).

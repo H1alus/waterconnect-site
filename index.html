@@ -360,7 +360,8 @@
   /* the lights spill past their section into the next, so the ground runs on without a seam between sections;
      the page clips them only at its sides */
   html, body { overflow-x: clip; }
-  footer.closing { background: transparent; }
+  /* the closing footer sits on solid ground, without the doodles (client's request) */
+  footer.closing { background: var(--p-bg); }
   #percorso [data-sc-stage] { overflow: visible; }
   main > section > .wrap, footer.closing > .wrap, .percorso__stage > .wrap { position: relative; z-index: 1; }
 
