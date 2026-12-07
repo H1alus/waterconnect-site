@@ -568,7 +568,7 @@
     #dashboard .app-shot--map .app-shot__screen { aspect-ratio: 4 / 3; }
   }
   /* the lockup is as wide as the page's lines, capped at 13vh, which only bites on short screens (at 1440x900 the width rules) */
-  .close__lockup { --lk: min(calc(min(100vw - 2 * var(--gut), 1280px) / 11), 13vh); display: flex; align-items: center; gap: calc(var(--lk) * .625); margin-top: auto; text-decoration: none; }
+  .close__lockup { --lk: min(calc(min(100vw - 2 * var(--gut), 1280px) / 11), 13vh); display: flex; align-items: center; gap: calc(var(--lk) * .625); margin-top: auto; text-decoration: none; justify-content: center; align-self: center; }
   .close__lockup .logo-mark { width: calc(var(--lk) * 1.375); height: calc(var(--lk) * 2); flex: none; }
   .close__lockup .logo-name { font-size: var(--lk); line-height: 1; letter-spacing: -0.02em; }
 

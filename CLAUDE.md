@@ -54,7 +54,7 @@ The sections, in order (by `id`):
 | `#percorso` | Roadmap S1–S4, pinned (`data-sc-act="pin"`, span 2.6) | The sensor ("rider") flies from `.fonte__dock` onto the roadmap on desktop. Stages light up as you scroll; there is no line between the dots (removed at the client's request). Under 640px it isn't pinned: stages light at 72% of the viewport height. The dots are solid cyan and glow when lit. |
 | `#mercato` | Market text plus a chart built by JS from `data-chart` | Bars grow from 0, left to right, each time the chart enters the screen (they reset when it's wholly off screen). Interactive: hover, tap or arrow keys pick a year; a card shows its value and the change on the year before, with a live region for screen readers. The box is cyan in the dark theme and white glass with cyan bars in the light theme. |
 | `#team` | Four portraits | Four across from 768px, two by two on phones. |
-| `footer.closing#contact` | "Here's how to reach us" plus Contact us, the big WATER CONNECT lockup (as wide as the page lines), links | No parallax on the lockup: it pushed the lockup onto the links. |
+| `footer.closing#contact` | "Here's how to reach us" plus Contact us, the big WATER CONNECT lockup (sized from the page lines and capped at 13vh, centred on the page), links | No parallax on the lockup: it pushed the lockup onto the links. |
 
 ### Design system
 

@@ -213,3 +213,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Playground:** the map libraries (about 1 MB) load only when the map is shown, which on phones means only when Map is opened; the simulated stream and clock pause in a hidden tab.
 - **No top-bar pills anywhere:** Powered by Athena and the LIVE clock are gone on desktop too (with their clock code); the top bar is the view's title and the context switch.
 - **Demo controls in the sidebar:** on desktop too, Simulate alert, Pause stream and Reset data left the floating bar over the map and became a "Demo" section of the sidebar, under the views and styled like them (hidden when the sidebar is collapsed).
+- **Footer lockup centred:** the big WATER CONNECT in the footer is now centred on the page lines (it sat left whenever its 13vh cap made it narrower than the lines).
