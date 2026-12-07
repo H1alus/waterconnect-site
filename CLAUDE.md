@@ -39,7 +39,7 @@ The sections, in order (by `id`):
 
 | Section | What it shows | Notes |
 |---|---|---|
-| `.intro` | Entrance animation (about 6 s, on every load, skipped under reduced motion, and a click or key skips it) | A drop falls into the water; the water rises to the top edge and dissolves while the submerged part turns into the logo's outline (pindaco.it style). The logo fills, slides aside for **WATER CONNECT** (Open Sauce One Bold, WATER `#24aacc`, CONNECT `#f4f7f9`) and flies into the bar. All of it lives in one inline SVG. An attempt to rebuild it as GPU layers was reverted (the drop no longer met the splash). |
+| `.intro` | Entrance animation (about 6 s, on every load, skipped under reduced motion, and a click or key skips it) | A drop falls into the water; the water rises to the top edge and dissolves while the submerged part turns into the logo's outline (pindaco.it style). The logo fills, slides aside for **WATER CONNECT** (Open Sauce One Bold, WATER `#24aacc`, CONNECT `#f4f7f9`) and flies into the bar. All of it lives in one inline SVG, animated by one GSAP timeline. An attempt to rebuild it as GPU layers was reverted (the drop no longer met the splash). |
 | `header.nav` | Floating glass bar after pindaco.it: logo, Modules / Dashboard / Market / Team, Contact us, **IT/EN**, **sun/moon** | The frost is on `::before`, because a backdrop-filter on the bar would break the dropdown's blur. The bar hides with a small bounce once the footer reaches 55% of the screen. Below 1024px the open menu keeps the bar row identical (IT/EN and sun/moon stay, the cross replaces the menu button in place) and only Contact us moves to the sheet's foot. The sheet rolls down, the words follow staggered, and closing plays back (`.is-closing`, 220ms, via a capture listener in front of the kit's toggle). |
 | hero | h1, lead text, the sensor cut-out on a glow | |
 | `#problema` | "From source to tap is broken" plus a facts card (number left, phrase right) and three static photos | |
@@ -64,7 +64,7 @@ The sections, in order (by `id`):
 
 ### Scripts (end of `<body>`)
 
-1. **Entrance timeline:** draw (CSS animations), then the name 0.4 s after the last logo part's `intro-fill` ends, then the flight 0.9 s after `intro-reveal` ends. It lands on `animationend` with a 1.7 s fallback. Don't go back to fixed timers: on scaled laptop displays the CSS animations start late and the name arrived over the water. Wall-clock fallbacks fire only for a hidden tab (6.5/8.5 s), with a 12 s backstop.
+1. **Entrance timeline:** one GSAP timeline (gsap + CustomEase load before it, not deferred) on the plan of the old CSS keyframes, with the same cubic-beziers as CustomEases: fall 0–2.2 s (splash and ripples from .8), the level rising 1–2 s and dissolving to 2.35, the logo filling from 2.2 (.06 s apart), the name at 3.39, the flight at 5.19 (measured when it starts, onto `.nav__logo .logo-mark`), handover at 5.99. The client asked for GSAP with the same planning: keep the timings when touching it. GSAP's clock slows instead of skipping on slow first frames, which is what fixes the scaled-display problem (the name used to arrive over the water). A click or key seeks to the flight. Without GSAP the page opens with no intro; the head's 9 s safety timer is cleared once the timeline starts, and a 15 s backstop finishes it.
 2. **i18n:** the `IT` array lists `[selector, index | 'all', 'html' | 'text' | attribute, Italian]`. The English is read from the DOM on first run. The choice is stored in `localStorage['wc-lang']`, and an early inline script in `<head>` sets `<html lang="it">` before paint. **When you add or change visible text, add or update its Italian entry.**
 3. **DOMContentLoaded:**
    - Lenis smooth scroll, paused during the intro and while the menu is open; anchor links scroll through Lenis.
@@ -110,7 +110,7 @@ Installed at `~/.claude/plugins/cache/nateherk/nateherk-design/0.3.1/skills/scro
 
 ### Libraries
 - **Lenis** `1.1.13` (jsDelivr): smooth scrolling. It calls `ScrollTrigger.update()` on every scroll.
-- **GSAP** `3.12.5` + **ScrollTrigger** (cdnjs): only for the landscape story's timeline. Pins stay with scroll-craft (GSAP doesn't pin), so snapping and Lenis keep working.
+- **GSAP** `3.13.0` + **CustomEase** + **ScrollTrigger** (cdnjs; every plugin is free from 3.13): the entrance timeline and the landscape story's timeline. Pins stay with scroll-craft (GSAP doesn't pin), so snapping and Lenis keep working.
 - Nothing else: the chart, the other animations and the i18n are hand-written.
 
 ## Working notes
