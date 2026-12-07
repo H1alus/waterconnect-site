@@ -57,7 +57,7 @@ def tile(CY, GR, op):
 
 
 # dark ground: the brand cyan and green; light ground: the light theme's deeper cyan and a deeper green
-for name, cy, gr, op in (('doodles-dark', '#24aacc', '#34c496', .4), ('doodles-light', '#0f7f9e', '#1f9a72', .34)):
+for name, cy, gr, op in (('doodles-dark', '#24aacc', '#34c496', .26), ('doodles-light', '#0f7f9e', '#1f9a72', .22)):
     svg = tile(cy, gr, op)
     open('img/%s.svg' % name, 'w').write(svg)
     print('img/%s.svg' % name, len(svg), 'bytes')

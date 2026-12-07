@@ -232,3 +232,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### Dashboard section shows the new Olympus
 - **New screenshots:** the dashboard section's two pictures now come from the Olympus playground instead of the old Canva shot: the full overview (captured at 1600x753, with a 3200px copy for sharp screens) and a map close-up of its own (the playground's map, cropped on the river valley) instead of a zoom into the full shot. Descriptions updated in English and Italian. `tools/cdp_shot.mjs` retakes them.
+- **Fainter doodles:** the doodle tile opacity went down again, to .26 in the dark theme and .22 in the light (site and playground).
