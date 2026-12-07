@@ -189,3 +189,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Light theme:** its own tile in the light theme's deeper cyan and green, so it reads on the off-white.
 - The generator became `tools/doodle_pattern.py`, writing `img/doodles-dark.svg` and `img/doodles-light.svg`; the playground uses the same dark tile.
 - **Footer on solid ground:** the closing footer has the page colour, solid, without the doodles (navy, or off-white in the light theme).
+
+### Playground on phones: menu and a map view
+- **Menu:** under 1180px the top bar is just the Olympus mark and a menu button; the menu rolls down inside the same glass card, like the site's bar, with the views, Map and the way back to the site. The row of icons is gone.
+- **Map in its own view:** the map no longer sits in the overview on small screens (it caught the scroll); it has its own Map view at full height, framed on the nodes. Tapping a node or an alert opens it there, with the node's panel over the bottom of the map. Desktop is unchanged.
