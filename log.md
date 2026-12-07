@@ -248,3 +248,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### "Demo" and the node panel order
 - **Renamed:** the link to the playground now reads "Demo" in the bar, the phone menu and the footer (in Italian too).
 - **Node panel:** on the playground's map, a node's panel shows its Live readings first and the device's hardware details (place, health, last update, battery, signal, energy) after them.
+- **Story a little quicker:** the glides between the landscape story's stops went from 1.6 s to 1.15 s (1.4 to 1.05 s on touch), so a swipe made right after the previous one isn't swallowed by a long glide.

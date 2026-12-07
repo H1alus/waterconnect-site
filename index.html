@@ -1389,9 +1389,9 @@ addEventListener('DOMContentLoaded', function () {
        screen (or the pinned roadmap) the wheel scrolls freely; leaving it at its top or bottom steps again. When the
        screen is too short for snapping, only the story steps */
     var lock = false, glided = true, lastWheel = 0, acc = 0, lastTarget = null, lastAbs = 0, tail = false;
-    /* between two stops of the same pinned story the glide eases in and out: slow in the landscape story (1.6s wheel,
-       1.4s touch), so its scrubbed transitions can be watched; quicker in the roadmap (.9s), whose stages are close
-       together and felt sluggish at the story's pace; elsewhere it stays brisk */
+    /* between two stops of the same pinned story the glide eases in and out: unhurried in the landscape story (1.15s
+       wheel, 1.05s touch), so its scrubbed transitions can be watched without a second swipe being swallowed by a long
+       glide (1.6s/1.4s felt too slow); quicker in the roadmap (.9s), whose stages are close together; elsewhere brisk */
     var inOut = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
     var outCubic = function (t) { return 1 - Math.pow(1 - t, 3); };
     function within(steps, a, b) { return steps.filter(function (st) { var lo = st[0] - 2, hi = st[st.length - 1] + 2; return a >= lo && a <= hi && b >= lo && b <= hi; })[0] || null; }
@@ -1432,7 +1432,7 @@ addEventListener('DOMContentLoaded', function () {
       snapping = true; clearTimeout(timer);
       // inside a story: slow, to watch the transition; in or out of one: still smooth, never a jolt
       var st = within(s.steps, from, target);
-      lenis.scrollTo(target, { duration: pace(st, 1.4, 1), easing: inOut, onComplete: function () { snapping = false; } });
+      lenis.scrollTo(target, { duration: pace(st, 1.05, 1), easing: inOut, onComplete: function () { snapping = false; } });
       return false;
     }
     window.wcStep = function (d) {
@@ -1481,7 +1481,7 @@ addEventListener('DOMContentLoaded', function () {
       if (target === undefined) return false;
       lock = true; glided = false; snapping = true; clearTimeout(timer);
       var inSt = within(s.steps, y, target);
-      lenis.scrollTo(target, { duration: pace(inSt, 1.6, .9), easing: inSt ? inOut : outCubic, onComplete: function () { snapping = false; glided = true; } });
+      lenis.scrollTo(target, { duration: pace(inSt, 1.15, .9), easing: inSt ? inOut : outCubic, onComplete: function () { snapping = false; glided = true; } });
       release();
       return false;
     };
