@@ -873,14 +873,17 @@ const TEMPL = {
   poseidon:[
     {kind:'contamination', sev:'warning', title:'pH excursion', key:'ph', why:'pH fell 0.4 units in 20 min against a stable upstream node.', action:'Compare with upstream node and sample'},
     {kind:'contamination', sev:'warning', title:'Turbidity spike', key:'turb', why:'Turbidity doubled in 15 min with no rainfall recorded on the Sila.', action:'Check for works or discharges upstream'},
+    {kind:'contamination', sev:'critical', title:'Hydrocarbon trace in the water', key:'turb', why:'Turbidity and conductivity jumped together in 5 min, and the optical sensor reads a hydrocarbon film.', action:'Close the intake and send a sampling crew'},
     {kind:'sensor', sev:'info', title:'Conductivity probe drift', key:'cond', why:'Conductivity drifting +2% per hour while neighbouring nodes are stable.', action:'Recalibrate conductivity probe'}],
   hygea:[
     {kind:'compliance', sev:'warning', title:'Free chlorine near minimum', key:'cl', why:'Free chlorine at 0.21 mg/L and falling for 25 min.', action:'Check dosing pump at the feeding tank'},
     {kind:'contamination', sev:'warning', title:'Turbidity rising in the network', key:'turb', why:'Turbidity rose from 0.3 to 0.8 NTU after a pressure transient.', action:'Flush the nearest hydrant'},
+    {kind:'contamination', sev:'critical', title:'Chlorine lost in the network', key:'cl', why:'Free chlorine fell to 0.05 mg/L in 10 min at two nodes in a row.', action:'Issue a precautionary notice and flush the segment'},
     {kind:'sensor', sev:'info', title:'pH sensor needs calibration', key:'ph', why:'pH reading flat for 2 h, outside normal variation.', action:'Run remote calibration'}],
   echo:[
     {kind:'leak', sev:'warning', title:'Small leak suspected', key:'ali', why:'Acoustic leak index up 18 points with a steady 0.6 L/s rise in night flow.', action:'Run acoustic correlation on the segment'},
     {kind:'theft', sev:'warning', title:'Unexpected draw at night', key:'flow', why:'Flow 1.4 L/s above the 30-day night profile for 40 min.', action:'Check meters on the segment'},
+    {kind:'leak', sev:'critical', title:'Burst detected', key:'pres', why:'Pressure fell 1.1 bar in 60 s while flow rose 41%; the acoustic signature matches a burst.', action:'Close the isolation valves and dispatch a crew'},
     {kind:'sensor', sev:'info', title:'Hydrophone signal weak', key:'ali', why:'Acoustic signal-to-noise fell under 6 dB.', action:'Inspect hydrophone mount'}],
 };
 
@@ -1645,12 +1648,17 @@ function dismissToast(el, dir = 1){
   el.style.transform = `translateX(${dir * 120}%)`; el.style.opacity = 0; setTimeout(() => el.remove(), 230);
 }
 swipeAway($('#toasts'), '.toast', dismissToast);
-function newAlert(){
+// a new live alert on a random node; sev picks the severity (the demo button cycles them), otherwise any template
+function newAlert(sev){
   if(S.frozen) return;
   const pool = NODES.filter(n => !n.offline && n.id !== 'ECH-KR-07' && n.id !== 'POS-NT05');
-  const n = pool[Math.floor(Math.random() * pool.length)];
-  const tp = TEMPL[n.type][Math.floor(Math.random() * TEMPL[n.type].length)];
-  if(!KIND_OK[n.type].includes(tp.kind)) return;
+  let n, tp;
+  for(let i = 0; i < 20 && !tp; i++){
+    n = pool[Math.floor(Math.random() * pool.length)];
+    const ts = TEMPL[n.type].filter(t => (!sev || t.sev === sev) && KIND_OK[n.type].includes(t.kind));
+    tp = ts[Math.floor(Math.random() * ts.length)];
+  }
+  if(!tp) return;
   const a = {...tp, id:'AL-' + (alertSeq++), node:n.id, t:Date.now(), conf:Math.round(72 + Math.random() * 24), status:'open', isNew:true, off:0};
   ALERTS.unshift(a);
   refreshStatuses(); renderKPIs(); renderChips(); refreshMap(false);
@@ -1673,7 +1681,8 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Escape' && S.selected) closePanel();
 });
 const closeMenu = () => { $('#app').classList.remove('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); };
-$('#dbgAlert').onclick = () => { newAlert(); closeMenu(); };
+let simSev = 0;   // Simulate alert cycles critical, warning, info, starting with a critical one
+$('#dbgAlert').onclick = () => { newAlert(['critical', 'warning', 'info'][simSev++ % 3]); closeMenu(); };
 $('#dbgPause').onclick = e => { S.paused = !S.paused; e.currentTarget.textContent = S.paused ? 'Resume stream' : 'Pause stream'; };
 $('#dbgReset').onclick = () => { closeMenu(); S.anchor = Date.now(); ALERTS = freshAlerts(); S.saved = 18420; refreshStatuses(); renderKPIs(); renderChips(); refreshMap(true); renderView(); };
 
