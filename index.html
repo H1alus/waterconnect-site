@@ -240,14 +240,17 @@
   .app-shot__screen { position: relative; overflow: clip; border-radius: calc(var(--r-lg) - 6px); aspect-ratio: 1600 / 680; }
   .app-shot__screen img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
   .app-shot--map { margin-top: 0; align-self: start; }
+  /* the Athena section (after Olympus, as in the deck): the dashboard's rows beside a 16:10 shot of the playground's Athena view */
+  #athena .app-shot--map .app-shot__screen { aspect-ratio: 16 / 10; }
+  #athena .grid { align-items: center; }
   .app-shot--map .app-shot__screen { aspect-ratio: 1 / 1; }
-  #dashboard .rows { align-self: start; }
-  #dashboard .rows > li { padding-block: var(--s-6); }
-  #dashboard .rows .rows__name { font-size: var(--t-card); }
-  #dashboard .rows p { font-size: 16px; font-weight: 400; }
+  :is(#dashboard, #athena) .rows { align-self: start; }
+  :is(#dashboard, #athena) .rows > li { padding-block: var(--s-6); }
+  :is(#dashboard, #athena) .rows .rows__name { font-size: var(--t-card); }
+  :is(#dashboard, #athena) .rows p { font-size: 16px; font-weight: 400; }
   .app-shot--map .app-shot__screen img { position: absolute; inset: 0; object-position: 50% 50%; }
-  #dashboard .rows > li { border-bottom-color: var(--glass-line); }
-  #dashboard .rows p { margin: var(--s-1) 0 0; color: var(--p-muted); }
+  :is(#dashboard, #athena) .rows > li { border-bottom-color: var(--glass-line); }
+  :is(#dashboard, #athena) .rows p { margin: var(--s-1) 0 0; color: var(--p-muted); }
 
   /* path: four stages beside the device */
   .steps { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; }
@@ -432,6 +435,8 @@
   .story__scene { position: relative; aspect-ratio: 3 / 2; width: 100%; filter: drop-shadow(0 40px 50px rgb(2 0 20 / .45)); transform-origin: 50% 55%; }
   .story__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .story__clean, .story__tree, .story__flower { opacity: 0; }
+  /* Athena's sun starts where the hills hide it whole (+118, +268 on the 1536x1024 canvas) and rises clear of everything */
+  .story__sun { transform: translate(7.68%, 26.17%); }
   /* the green spreads out from the water: a radial mask whose radius the timeline grows (--g, in %) */
   .story__green { --g: -15; -webkit-mask-image: radial-gradient(circle at 52% 58%, #000 calc(var(--g) * 1%), transparent calc(var(--g) * 1% + 14%)); mask-image: radial-gradient(circle at 52% 58%, #000 calc(var(--g) * 1%), transparent calc(var(--g) * 1% + 14%)); }
   /* a glint across the clean water: a light band clipped to the water's own shape */
@@ -448,6 +453,7 @@
   /* no GSAP (blocked or offline): the finished valley and every step, no motion */
   #paesaggio.is-static .story__clean, #paesaggio.is-static .story__tree, #paesaggio.is-static .story__flower { opacity: 1; }
   #paesaggio.is-static .story__dirty { opacity: 0; }
+  #paesaggio.is-static .story__sun { transform: none; }
   #paesaggio.is-static .story__green { --g: 200; }
   /* a short desktop window (under 760px tall): the two columns stay, but only the step in view shows (the steps share
      one place and cross-fade) and the scene takes the column's height */
@@ -919,7 +925,27 @@
     </div>
   </section>
 
-  <section class="section story" id="paesaggio" data-sc-act="pin" data-sc-span="5" aria-labelledby="story-h">
+  <section class="section" id="athena" data-sc-act="flow" aria-labelledby="athena-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="product-name product-name--lead">Athena</p>
+        <h2 id="athena-h">The AI engine behind Olympus</h2>
+        <p>Athena reads every sensor's data as it arrives, so the network's problems surface before they turn into a cost.</p>
+      </div>
+      <div class="grid">
+        <ul class="rows span-5">
+          <li><span class="rows__name">Anomaly detection<p>Spots leaks and pollution as they start.</p></span></li>
+          <li><span class="rows__name">Data insights<p>Turns readings into decisions for the crews.</p></span></li>
+          <li><span class="rows__name">Failure prediction<p>Flags pipes at risk before they give way.</p></span></li>
+        </ul>
+        <div class="app-shot app-shot--map span-6 start-7" role="img" aria-label="Athena in the Olympus dashboard: anomalies over the last 30 days, the network's health scores and its forecasts">
+          <div class="app-shot__screen"><img width="1440" height="900" src="img/athena.webp" srcset="img/athena-640.webp 640w, img/athena.webp 1440w" sizes="(max-width: 1023px) 100vw, 640px" alt="" loading="lazy" data-source="playground" data-subject="Athena view"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section story" id="paesaggio" data-sc-act="pin" data-sc-span="6" aria-labelledby="story-h">
     <div class="story__stage" data-sc-stage>
       <div class="wrap story__grid">
         <div class="story__text">
@@ -927,13 +953,15 @@
           <ol class="story__steps">
             <li class="glass-card is-on"><span class="story__tag story__tag--now">Today</span><h3>Water that's hard to keep an eye on</h3><div class="story__more"><p>With only periodic checks, problems in the network can go unnoticed for a while.</p></div></li>
             <li class="glass-card"><span class="story__tag product-name">Poseidon</span><h3>Clearer water</h3><div class="story__more"><p>Quality is monitored continuously, so contamination is spotted early.</p></div></li>
-            <li class="glass-card"><span class="story__tag product-name">Echo</span><h3>Less water lost</h3><div class="story__more"><p>Leaks and unusual draws are flagged sooner, and more water reaches where it's needed.</p></div></li>
             <li class="glass-card"><span class="story__tag product-name">Hygea</span><h3>Quality on record</h3><div class="story__more"><p>A continuous quality record helps show the water meets the standards.</p></div></li>
+            <li class="glass-card"><span class="story__tag product-name">Echo</span><h3>Less water lost</h3><div class="story__more"><p>Leaks and unusual draws are flagged sooner, and more water reaches where it's needed.</p></div></li>
+            <li class="glass-card"><span class="story__tag product-name">Athena</span><h3>Problems seen coming</h3><div class="story__more"><p>The AI engine spots anomalies and forecasts failures, so crews can act before a pipe gives way.</p></div></li>
             <li class="glass-card"><span class="story__tag product-name">Olympus</span><h3>The whole network in view</h3><div class="story__more"><p>One map for every sensor, to look after the water over time.</p></div></li>
           </ol>
         </div>
         <div class="story__view">
-          <div class="story__scene" role="img" aria-label="A clay model of a valley that grows greener, with clearer water, as each solution comes in">
+          <div class="story__scene" role="img" aria-label="A clay model of a valley that grows greener, with clearer water, trees, a rising sun and flowers, as each solution comes in">
+            <img loading="lazy" class="story__layer story__sun" src="img/story/sun.webp" srcset="img/story/sun-768.webp 768w, img/story/sun.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
             <img loading="lazy" class="story__layer story__dry" src="img/story/landscape-dry.webp" srcset="img/story/landscape-dry-768.webp 768w, img/story/landscape-dry.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
             <img loading="lazy" class="story__layer story__green" src="img/story/landscape-green.webp" srcset="img/story/landscape-green-768.webp 768w, img/story/landscape-green.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
             <img loading="lazy" class="story__layer story__dirty" src="img/story/water-dirty.webp" srcset="img/story/water-dirty-768.webp 768w, img/story/water-dirty.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
@@ -1084,16 +1112,21 @@
       'Mitigazione del rischio<p>Garantisci la potabilità ed evita sanzioni ambientali.</p>',
       'Tracciamento<p>Individua i problemi sulla mappa in tempo reale.</p>',
       'Scalabilità<p>Espandi la rete senza costi aggiuntivi.</p>']],
+    ['#athena-h', 0, 'html', 'Il motore AI dietro Olympus'],
+    ['#athena .section-head p:not(.product-name)', 0, 'html', 'Athena legge i dati di ogni sensore appena arrivano, così i problemi della rete emergono prima di diventare un costo.'],
+    ['#athena .rows__name', 'all', 'html', ['Rilevamento anomalie<p>Individua perdite e inquinamento appena iniziano.</p>', 'Analisi dei dati<p>Trasforma le letture in decisioni per le squadre.</p>', 'Previsione dei guasti<p>Segnala le condotte a rischio prima che cedano.</p>']],
+    ['#athena .app-shot', 0, 'aria-label', 'Athena nella dashboard Olympus: le anomalie degli ultimi 30 giorni, i punteggi di salute della rete e le sue previsioni'],
     ['#story-h', 0, 'html', 'Acqua migliore, un territorio più sano'],
     ['.story__tag', 0, 'html', 'Oggi'],
-    ['.story__steps h3', 'all', 'html', ['Un’acqua difficile da tenere sotto controllo', 'Acqua più limpida', 'Meno acqua dispersa', 'Qualità documentata', 'Tutta la rete sotto controllo']],
+    ['.story__steps h3', 'all', 'html', ['Un’acqua difficile da tenere sotto controllo', 'Acqua più limpida', 'Qualità documentata', 'Meno acqua dispersa', 'Problemi visti in anticipo', 'Tutta la rete sotto controllo']],
     ['.story__more p', 'all', 'html', [
       'Con i soli controlli periodici, i problemi nella rete possono restare nascosti a lungo.',
       'La qualità è monitorata di continuo, così una contaminazione si individua prima.',
-      'Perdite e prelievi anomali emergono prima, e più acqua arriva dove serve.',
       'Uno storico continuo della qualità aiuta a dimostrare che l’acqua rispetta gli standard.',
+      'Perdite e prelievi anomali emergono prima, e più acqua arriva dove serve.',
+      'Il motore AI individua le anomalie e prevede i guasti, così si può intervenire prima che una condotta ceda.',
       'Un’unica mappa per ogni sensore, per prendersi cura dell’acqua nel tempo.']],
-    ['.story__scene', 0, 'aria-label', 'Un plastico di una valle che diventa più verde, con l’acqua più limpida, a ogni soluzione'],
+    ['.story__scene', 0, 'aria-label', 'Un plastico di una valle che diventa più verde, con l’acqua più limpida, gli alberi, il sole che sorge e i fiori, a ogni soluzione'],
     ['.fonte__line', 'all', 'html', ['Dalla fonte', 'al rubinetto']],
     ['.fonte__row p', 0, 'html', 'Water Connect porta il monitoraggio continuo dove oggi ci sono solo letture periodiche: fiumi e falde, condotte, campi irrigati, abitazioni.'],
     ['.fonte__row .link', 0, 'html', 'Guarda la roadmap'],
@@ -1616,18 +1649,19 @@ addEventListener('DOMContentLoaded', function () {
   var shot = document.querySelector('#dashboard .app-shot'), chart = document.querySelector('.chart');
   var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
   var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-  // the landscape story: one GSAP timeline scrubbed over the pin, paced as four equal acts, each followed by a rest
-  // on its finished state: Poseidon clears the water (with a glint across it), Echo spreads the green out from the
-  // water, Hygea grows the trees, Olympus brings the flowers. No overshoot and no zooming in and out: the view only
+  // the landscape story: one GSAP timeline scrubbed over the pin, paced as five equal acts, each followed by a rest
+  // on its finished state, in the deck's order: Poseidon clears the water (with a glint across it), Hygea spreads the
+  // green out from the water, Echo grows the trees, Athena raises the sun from behind the hills, Olympus brings the
+  // flowers. No overshoot and no zooming in and out: the view only
   // drifts slowly closer across the whole story. The step in view changes as its act starts, so words and picture
   // move together. Without GSAP the finished valley shows, still
   (function () {
     var st = document.getElementById('paesaggio'); if (!st) return;
     var items = [].slice.call(st.querySelectorAll('.story__steps > li')), q = function (c) { return st.querySelector(c); }, cur = 0;
     var gs = window.gsap && window.ScrollTrigger;
-    // timeline of 10 units: a rest at the start, then each act takes 1.3 and rests .7 (acts start at 1, 3, 5, 7)
-    var ACT = [1, 3, 5, 7], LEN = 1.3, TOTAL = 10;
-    // snap stops (fractions of the pin): the start, the rest after each of the first three acts, and the end, which
+    // timeline of 12 units: a rest at the start, then each act takes 1.3 and rests .7 (acts start at 1, 3, 5, 7, 9)
+    var ACT = [1, 3, 5, 7, 9], LEN = 1.3, TOTAL = 12;
+    // snap stops (fractions of the pin): the start, the rest after each of the first four acts, and the end, which
     // shows the last act finished. The snapping reads them, so a scroll never stops on a half-done transition
     st.dataset.snap = [0].concat(ACT.slice(0, -1).map(function (a) { return ((a + LEN + .2) / TOTAL).toFixed(3); }), [1]).join(',');
     function mark() {
@@ -1647,12 +1681,14 @@ addEventListener('DOMContentLoaded', function () {
       tl.to(q('.story__dirty'), { opacity: 0 }, ACT[0]).to(q('.story__clean'), { opacity: 1 }, ACT[0]);
       if (m) tl.fromTo(q('.story__shine'), { opacity: .8, backgroundPosition: '120% 0' }, { backgroundPosition: '-20% 0', duration: LEN, ease: 'none' }, ACT[0] + .3)
         .to(q('.story__shine'), { opacity: 0, duration: .3 }, ACT[0] + LEN + .2);
-      // Echo: the green spreads out from the water
+      // Hygea: the green spreads out from the water
       tl.fromTo(q('.story__green'), { '--g': -15 }, { '--g': 120, ease: 'power1.inOut' }, ACT[1]);
-      // Hygea: the trees grow from their trunks, one after the other
+      // Echo: the trees grow from their trunks, one after the other
       tl.fromTo(st.querySelectorAll('.story__tree'), { opacity: 0, scale: m ? .4 : 1 }, { opacity: 1, scale: 1, duration: LEN * .75, stagger: LEN * .25, ease: 'power3.out' }, ACT[2]);
+      // Athena: the sun rises from behind the hills to its place, clear of everything (no overshoot)
+      tl.fromTo(q('.story__sun'), { xPercent: 7.68, yPercent: 26.17, x: 0, y: 0 }, { xPercent: 0, yPercent: 0, ease: 'power2.out' }, ACT[3]);
       // Olympus: the flowers, one cluster after another
-      tl.fromTo(st.querySelectorAll('.story__flower'), { opacity: 0, scale: m ? .6 : 1, y: m ? 8 : 0 }, { opacity: 1, scale: 1, y: 0, duration: LEN * .6, stagger: LEN * .2, ease: 'power3.out' }, ACT[3]);
+      tl.fromTo(st.querySelectorAll('.story__flower'), { opacity: 0, scale: m ? .6 : 1, y: m ? 8 : 0 }, { opacity: 1, scale: 1, y: 0, duration: LEN * .6, stagger: LEN * .2, ease: 'power3.out' }, ACT[4]);
       // the view: one slow drift closer over the whole story, never back and forth
       if (m) tl.fromTo(q('.story__scene'), { scale: 1 }, { scale: 1.04, duration: TOTAL, ease: 'none' }, 0);
       tl.to({}, { duration: .01 }, TOTAL - .01);   // the timeline runs to the end of the pin, so the last act gets its rest
