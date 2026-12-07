@@ -149,3 +149,6 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Landscape story: Material-style layers
 - **Flat Material look:** at the client's request the nine story layers are now flat Material-style SVG, derived from the 96-colour trace. Each material (sand, cliff, grass, leaves, water, rock, petals) is a flat shape in three tones (shade, base, light) taken from its real colour, so the dry valley stays olive and sand; rocks use Material grey. Highlights are flat white shapes, and an elevation shadow sits under the land, trees and flowers (not under the water, which lies on the land).
 - **Weight:** about 220 KB for all nine layers (the 96-colour trace was about 3.6 MB gzipped). Made by `tools/story_material.py`.
+
+### PNG renders instead of live SVG
+- **Scroll performance:** the story layers and the sensor were drawn as live SVG, which made scrolling heavy. The page now loads PNG renders of them (Inkscape): the story layers at 1536px plus -768 copies (srcset), the glint mask from `water-clean-768.png`, and the sensor as `img/device-render.png` at 2x. The SVGs stay as the sources; the look is unchanged.

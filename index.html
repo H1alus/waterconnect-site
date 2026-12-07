@@ -44,7 +44,7 @@
   --ly-scale: 0.98;
 }
 </style>
-<script>(function(){try{var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},9000)}catch(e){}})()</script>
+<script>(function(){try{var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('intro-on');window.wcIntroSafe=setTimeout(function(){d.classList.remove('intro-on')},9000)}catch(e){}})()</script>
 <!-- a reload always opens on the first screen: no restored scroll position, no #section left in the address -->
 <script>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0);addEventListener('load',function(){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0)})});addEventListener('pageshow',function(e){if(e.persisted)window.scrollTo(0,0)})}catch(e){}})()</script>
 <script>(function(){try{if(localStorage.getItem('wc-lang')==='it')document.documentElement.lang='it'}catch(e){}})()</script>
@@ -263,71 +263,22 @@
     transition: background-color .5s ease, opacity .5s ease .25s;
   }
   html.intro-on .nav__logo { opacity: 0; }
-  .intro__lockup { display: flex; align-items: center; gap: calc(var(--mh) * 10 / 32); transform: translateX(var(--shift, 0px)); transform-origin: 0 50%; }
-  /* on a phone the drop falls and is drawn larger, then settles to the lockup's size as the name arrives */
-  @media (max-width: 639px) { .intro__mark { scale: 2.2; transform-origin: 50% 50%; } .intro.is-name .intro__mark { animation: intro-settle .8s cubic-bezier(.65,0,.25,1) forwards; } @keyframes intro-settle { to { scale: 1; } } }
+  .intro__lockup { display: flex; align-items: center; gap: calc(var(--mh) * 10 / 32); transform-origin: 0 50%; }
+  /* on a phone the drop falls and is drawn larger (scale 2.2, set by the timeline), settling to the lockup's size as the name arrives */
   .intro__mark { height: var(--mh); width: auto; overflow: visible; }
   /* the name as the slides set it: Open Sauce One Bold in capitals, WATER in the cyan, CONNECT in the white */
   .intro__name {
     font-family: "Open Sauce One", var(--font-display); font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; color: #f4f7f9;
-    font-size: calc(var(--mh) * 0.5); line-height: 1; clip-path: inset(0 100% 0 0);
+    font-size: calc(var(--mh) * 0.5); line-height: 1; clip-path: inset(0% 100% 0% 0%);
   }
   .intro__w { color: #24aacc; }
-  /* 0 to .8 s the drop falls to the surface; .8 s it enters (a small splash, ripples) and sinks, slowed by the
-     water, until 2.2 s, the logo's outline moving with it under the waterline; 1 to 2 s the level rises to the page's
-     top edge and dissolves there (to 2.35 s); the logo fills from 2.2 s; 3.4 s the name; 5.2 s the flight */
+  /* the whole sequence is one GSAP timeline (script at the end of <body>); these are only the looks and the start states */
   .intro__shape { fill: var(--fill); fill-opacity: 0; stroke: url(#intro-grad); stroke-width: 7; stroke-linejoin: round; }
-  .intro__logo { transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(var(--fall, -3000px)); }
-  .intro__water { transform-origin: 469px 40px; }
-  .intro__drop { transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(var(--fall, -3000px)); opacity: 0; }
+  .intro__drop { opacity: 0; }
   .intro__trail { opacity: 0; }
-  .intro__splash circle { fill: #f4f7f9; fill-opacity: .7; transform-box: fill-box; transform-origin: center; transform: scale(0); }
-  .intro__ripples ellipse { fill: none; stroke: #f4f7f9; stroke-opacity: .45; stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: 0; }
-  .intro.is-draw .intro__drop { animation: intro-fall 2.2s linear forwards; }
-  .intro.is-draw .intro__trail { animation: intro-trail 2.2s linear forwards; }
-  .intro.is-draw .intro__splash circle { animation: intro-splash .7s linear .8s forwards; }
-  .intro.is-draw .intro__ripples ellipse { animation: intro-ripple 1.5s cubic-bezier(.2,.7,.3,1) calc(.8s + var(--d, 0s)) forwards; }
-  .intro.is-draw .intro__logo { animation: intro-sink 2.2s linear forwards; }
-  .intro.is-draw .intro__shape { animation: intro-fill .55s ease calc(2.2s + .06s * var(--i)) forwards; }
-  .intro.is-draw .intro__water { animation: intro-level 1s cubic-bezier(.45,0,.55,1) 1s forwards, intro-out .45s ease 1.9s forwards; }
-  .intro.is-draw .intro__cut { animation: intro-level 1s cubic-bezier(.45,0,.55,1) 1s forwards; }
-  @keyframes intro-fill { to { fill-opacity: 1; stroke-opacity: 0; } }
-  /* gravity in the air (the drop speeds up, long and thin); in the water it slows down and rounds out */
-  @keyframes intro-fall {
-    0% { transform: translateY(var(--fall, -3000px)) scale(.8, 1.3); opacity: 1; animation-timing-function: cubic-bezier(.11, 0, .5, 0); }
-    36% { transform: translateY(-1175px) scale(.84, 1.22); opacity: 1; animation-timing-function: cubic-bezier(.15, .6, .3, 1); }
-    55% { transform: translateY(-520px) scale(1.04, .94); opacity: 1; }
-    100% { transform: translateY(0) scale(1, 1); opacity: 0; }
-  }
-  /* the logo's outline makes the same journey, so the drop's submerged part reads as the logo */
-  @keyframes intro-sink {
-    0% { transform: translateY(var(--fall, -3000px)) scale(.8, 1.3); animation-timing-function: cubic-bezier(.11, 0, .5, 0); }
-    36% { transform: translateY(-1175px) scale(.84, 1.22); animation-timing-function: cubic-bezier(.15, .6, .3, 1); }
-    55% { transform: translateY(-520px) scale(1.04, .94); }
-    100% { transform: translateY(0) scale(1, 1); }
-  }
-  @keyframes intro-trail { 0% { opacity: 0; } 12% { opacity: 1; } 33% { opacity: 1; } 37% { opacity: 0; } 100% { opacity: 0; } }
-  /* the splash where it goes in: a few droplets thrown up, falling back */
-  @keyframes intro-splash {
-    0% { transform: translate(0, 0) scale(1); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
-    45% { transform: translate(calc(var(--dx) * .6), var(--dy)) scale(1); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
-    100% { transform: translate(var(--dx), 20px) scale(.5); opacity: 0; }
-  }
-  @keyframes intro-ripple { 0% { transform: scale(.1); opacity: 1; } 100% { transform: scale(3.4); opacity: 0; } }
-  /* the name and the flight run as keyframes, like the rest of the sequence */
-  .intro.is-name .intro__lockup { animation: intro-slide .8s cubic-bezier(.65,0,.25,1) forwards; }
-  .intro.is-name .intro__name { animation: intro-reveal .8s cubic-bezier(.65,0,.25,1) .1s forwards; }
-  .intro.is-fly .intro__lockup { animation: intro-fly .8s cubic-bezier(.65,0,.25,1) forwards; }
-  .intro.is-fly .intro__name { clip-path: inset(0 0 0 0); animation: none; }
-  html.intro-on .intro.is-fly { animation: intro-clear .5s ease forwards; }
+  .intro__splash circle { fill: #f4f7f9; fill-opacity: .7; }
+  .intro__ripples ellipse { fill: none; stroke: #f4f7f9; stroke-opacity: .45; stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0; }
   html .intro.is-gone { opacity: 0; pointer-events: none; }
-  @keyframes intro-slide { from { transform: translateX(var(--shift, 0px)); } to { transform: translateX(0); } }
-  @keyframes intro-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-  @keyframes intro-fly { from { transform: translateX(0); } to { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); } }
-  @keyframes intro-clear { to { background-color: transparent; background-image: none; } }
-  /* the level climbs until the surface meets the page's top edge (--rise, set by the script) */
-  @keyframes intro-level { to { transform: translateY(var(--rise, -2400px)); } }
-  @keyframes intro-out { to { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { html.intro-on .intro { display: none; } html.intro-on { overflow: auto; } html.intro-on .nav__logo { opacity: 1; } }
 
   /* "From source to tap" in glass letters: a translucent fill from the WATER cyan to the CONNECT white,
@@ -426,7 +377,7 @@
   /* a glint across the clean water: a light band clipped to the water's own shape */
   .story__shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
     background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .55) 50%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 120% 0;
-    -webkit-mask: url(img/story/water-clean.svg) center / 100% 100% no-repeat; mask: url(img/story/water-clean.svg) center / 100% 100% no-repeat; }
+    -webkit-mask: url(img/story/water-clean-768.png) center / 100% 100% no-repeat; mask: url(img/story/water-clean-768.png) center / 100% 100% no-repeat; }
   .story__tree--1 { transform-origin: 24% 66%; }
   .story__tree--2 { transform-origin: 78% 45%; }
   .story__flower--1 { transform-origin: 82% 40%; }
@@ -814,7 +765,7 @@
       </div>
       <div class="hero__stage">
         <div class="hero__glow" aria-hidden="true" data-sc-parallax="1.1"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-glow)"/></svg></div>
-        <img class="is-cutout" data-sc-parallax="-1.2" src="img/device.svg" alt="The Water Connect sensor: a dark grey module with the drop logo and a blue LED" width="494" height="669" fetchpriority="high" data-source="client" data-subject="Water Connect sensor">
+        <img class="is-cutout" data-sc-parallax="-1.2" src="img/device-render.png" alt="The Water Connect sensor: a dark grey module with the drop logo and a blue LED" width="494" height="669" fetchpriority="high" data-source="client" data-subject="Water Connect sensor">
       </div>
     </div></div>
   </section>
@@ -912,16 +863,16 @@
         </div>
         <div class="story__view">
           <div class="story__scene" role="img" aria-label="A clay model of a valley that grows greener, with clearer water, as each solution comes in">
-            <img class="story__layer story__dry" src="img/story/landscape-dry.svg" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__green" src="img/story/landscape-green.svg" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__dirty" src="img/story/water-dirty.svg" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__clean" src="img/story/water-clean.svg" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__dry" src="img/story/landscape-dry.png" srcset="img/story/landscape-dry-768.png 768w, img/story/landscape-dry.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__green" src="img/story/landscape-green.png" srcset="img/story/landscape-green-768.png 768w, img/story/landscape-green.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__dirty" src="img/story/water-dirty.png" srcset="img/story/water-dirty-768.png 768w, img/story/water-dirty.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__clean" src="img/story/water-clean.png" srcset="img/story/water-clean-768.png 768w, img/story/water-clean.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
             <span class="story__shine" aria-hidden="true"></span>
-            <img class="story__layer story__tree story__tree--1" src="img/story/tree-1.svg" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__tree story__tree--2" src="img/story/tree-2.svg" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__flower story__flower--1" src="img/story/flowers-1.svg" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__flower story__flower--2" src="img/story/flowers-2.svg" width="1536" height="1024" alt="" decoding="async">
-            <img class="story__layer story__flower story__flower--3" src="img/story/flowers-3.svg" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__tree story__tree--1" src="img/story/tree-1.png" srcset="img/story/tree-1-768.png 768w, img/story/tree-1.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__tree story__tree--2" src="img/story/tree-2.png" srcset="img/story/tree-2-768.png 768w, img/story/tree-2.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__flower story__flower--1" src="img/story/flowers-1.png" srcset="img/story/flowers-1-768.png 768w, img/story/flowers-1.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__flower story__flower--2" src="img/story/flowers-2.png" srcset="img/story/flowers-2-768.png 768w, img/story/flowers-2.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <img class="story__layer story__flower story__flower--3" src="img/story/flowers-3.png" srcset="img/story/flowers-3-768.png 768w, img/story/flowers-3.png 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
           </div>
         </div>
       </div>
@@ -952,7 +903,7 @@
       </div>
       <div class="device-stage span-6 start-7">
         <svg class="device-stage__glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-stage)"/></svg>
-        <img src="img/device.svg" alt="The Water Connect sensor in three-quarter view" width="494" height="669" loading="lazy" data-source="client" data-subject="Water Connect sensor">
+        <img src="img/device-render.png" alt="The Water Connect sensor in three-quarter view" width="494" height="669" loading="lazy" data-source="client" data-subject="Water Connect sensor">
       </div>
     </div>
     </div>
@@ -1123,62 +1074,104 @@
 })();
 </script>
 
+<!-- GSAP (with CustomEase) runs the entrance, so it loads before it; ScrollTrigger, for the landscape story, can wait -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/CustomEase.min.js"></script>
 <script>
-/* the entrance's timeline: draw, then the name, then the flight onto the bar's logo; a click or a key skips ahead */
+/* the entrance, one GSAP timeline on the same plan as before (seconds):
+   0      the drop falls from above the screen, speeding up, long and thin (to -1175 at .79)
+   .8     it enters the water: droplets thrown up (.7 s), three ripples (1.5 s, .16 s apart); it sinks, slowed and
+          rounding out, until 2.2, the logo's outline making the same journey under the waterline
+   1–2    the level climbs until the surface meets the page's top edge, then dissolves (1.9 to 2.35)
+   2.2    the logo's five parts fill, .06 s apart (.55 s each)
+   3.39   the name: the lockup slides to centre the pair while the name is revealed left to right (.8 s, from +.1)
+   5.19   the flight onto the bar's logo (.8 s), the backdrop clearing; then the page is handed over
+   GSAP's clock slows down rather than skipping when the first frames are slow (a scaled high-DPI display), so every
+   step lands in order. A click or a key jumps to the flight. Without GSAP the page simply opens */
 (function () {
   var html = document.documentElement, intro = document.querySelector('.intro');
-  if (!intro || !html.classList.contains('intro-on')) { intro && intro.remove(); return; }
-  var lockup = intro.querySelector('.intro__lockup'), name = intro.querySelector('.intro__name'), timers = [];
-  function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
-  function centre() { lockup.style.setProperty('--shift', (name.offsetWidth + parseFloat(getComputedStyle(lockup).columnGap)) / 2 + 'px'); }
-  function fly() {
-    var target = document.querySelector('.nav__logo .logo-mark'), mark = intro.querySelector('.intro__mark');
-    if (target) {
-      // offsetLeft/Top give the lockup's own box, whatever transform it is in the middle of
-      var t = target.getBoundingClientRect(), x = lockup.offsetLeft, y = lockup.offsetTop + lockup.offsetHeight / 2;
-      lockup.style.setProperty('--fs', t.height / mark.getBoundingClientRect().height);
-      lockup.style.setProperty('--fx', (t.left - x) + 'px');
-      lockup.style.setProperty('--fy', (t.top + t.height / 2 - y) + 'px');
-    }
-    intro.classList.add('is-name', 'is-fly');
-    var landed = false;
-    function land() { if (landed) return; landed = true; html.classList.remove('intro-on'); intro.classList.add('is-gone'); at(700, function () { intro.remove(); }); }
-    lockup.addEventListener('animationend', function (e) { if (e.animationName === 'intro-fly') land(); });
-    at(1700, land);   // if the animation never reports its end (a hidden tab)
-  }
-  function skip() { named = flown = true; timers.forEach(clearTimeout); timers = []; intro.classList.add('is-draw'); intro.querySelectorAll('.intro__drop, .intro__splash, .intro__ripples, .intro__water').forEach(function (g) { g.style.animation = 'none'; g.style.opacity = 0; }); var lg = intro.querySelector('.intro__logo'); lg.style.animation = 'none'; lg.style.transform = 'none'; intro.querySelectorAll('.intro__cut').forEach(function (c) { c.style.animation = 'none'; c.style.transform = 'translateY(-20000px)'; }); intro.querySelectorAll('.intro__shape').forEach(function (p) { p.style.animation = 'none'; p.style.fillOpacity = 1; p.style.strokeOpacity = 0; }); fly(); }
-  // the fall starts above the screen's top edge: the distance in the mark's own units
-  var mk = intro.querySelector('.intro__mark'), r = mk.getBoundingClientRect();
-  if (r.height) {
-    mk.style.setProperty('--fall', -((r.bottom + 40) * 1143 / r.height) + 'px');
-    // the surface (y 40 in the mark) climbs to just past the top edge
-    mk.style.setProperty('--rise', -((r.top + (40 - 74) * r.height / 1143 + 8) * 1143 / r.height) + 'px');
-  }
-  centre();
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(centre);
-  requestAnimationFrame(function () { intro.classList.add('is-draw'); });
-  // the name and the flight follow the animations' own clock, not the wall clock: on a slow first paint (a high-DPI
-  // screen with display scaling paints many more pixels) the CSS animations start late, and fixed timers used to
-  // bring the name in over the water and the unfilled logo. The name comes .4 s after the logo's last part has
-  // filled, the flight .9 s after the name is fully revealed
-  var named = false, flown = false;
-  function showName() { if (named) return; named = true; centre(); intro.classList.add('is-name'); }
-  function goFly() { if (flown) return; flown = true; fly(); }
-  intro.addEventListener('animationend', function (e) {
-    if (e.animationName === 'intro-fill' && e.target.style.getPropertyValue('--i').trim() === '4') at(400, showName);
-    if (e.animationName === 'intro-reveal') at(900, goFly);
+  if (!intro || !html.classList.contains('intro-on') || !window.gsap || !window.CustomEase) { html.classList.remove('intro-on'); intro && intro.remove(); return; }
+  clearTimeout(window.wcIntroSafe);
+  gsap.registerPlugin(CustomEase);
+  var E = function (n, b) { return CustomEase.get(n) || CustomEase.create(n, b); };
+  var fallIn = E('wc-fall-air', '.11,0,.5,0'), fallWater = E('wc-fall-water', '.15,.6,.3,1'), css = E('wc-ease', '.25,.1,.25,1');
+  var level = E('wc-level', '.45,0,.55,1'), move = E('wc-move', '.65,0,.25,1'), ripple = E('wc-ripple', '.2,.7,.3,1');
+  var up = E('wc-splash-up', '.2,.7,.4,1'), down = E('wc-splash-down', '.6,0,.9,.5');
+  var q = function (c) { return intro.querySelector(c); }, qa = function (c) { return [].slice.call(intro.querySelectorAll(c)); };
+  var lockup = q('.intro__lockup'), name = q('.intro__name'), mark = q('.intro__mark'), drop = q('.intro__drop'), logo = q('.intro__logo');
+  var phone = matchMedia('(max-width: 639px)').matches;
+  // the fall starts above the screen's top edge, and the surface (y 40 in the mark) climbs to just past it: in the mark's own units
+  var r = mark.getBoundingClientRect(), k = r.height ? 1143 / r.height : 1;
+  if (phone) { gsap.set(mark, { scale: 2.2, transformOrigin: '50% 50%' }); r = mark.getBoundingClientRect(); k = r.height ? 1143 / r.height : 1; }
+  var fall = -(r.bottom + 40) * k, rise = -(r.top + (40 - 74) / k + 8) * k;
+  // half the name's width (plus the gap): the lockup starts shifted so the mark alone sits centred
+  var shift = function () { return (name.offsetWidth + parseFloat(getComputedStyle(lockup).columnGap)) / 2; };
+  gsap.set(lockup, { x: shift() });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (tl.time() < 3.39) gsap.set(lockup, { x: shift() }); });
+
+  var tl = gsap.timeline({ paused: true });
+  // the drop, and the logo's outline on the same path (origin at the bottom centre of each)
+  gsap.set([drop, logo], { y: fall, scaleX: .8, scaleY: 1.3, transformOrigin: '50% 100%' });
+  gsap.set(drop, { opacity: 1 });
+  [drop, logo].forEach(function (el) {
+    tl.to(el, { y: -1175, scaleX: .84, scaleY: 1.22, duration: .792, ease: fallIn }, 0)
+      .to(el, { y: -520, scaleX: 1.04, scaleY: .94, duration: .418, ease: fallWater }, .792)
+      .to(el, { y: 0, scaleX: 1, scaleY: 1, duration: .99, ease: 'none' }, 1.21);
   });
-  // fallbacks: a hidden tab runs no animations, so there the timers carry on; a visible one only gets a late backstop
-  at(6500, function () { if (document.hidden) showName(); });
-  at(8500, function () { if (document.hidden) goFly(); });
-  at(12000, showName); at(13500, goFly);
+  tl.to(drop, { opacity: 0, duration: .99, ease: 'none' }, 1.21);
+  var trail = q('.intro__trail');
+  tl.to(trail, { opacity: 1, duration: .264, ease: 'none' }, 0).to(trail, { opacity: 0, duration: .088, ease: 'none' }, .726);
+  // the splash: droplets thrown up and falling back, ripples spreading
+  qa('.intro__splash circle').forEach(function (c) {
+    var dx = parseFloat(c.style.getPropertyValue('--dx')), dy = parseFloat(c.style.getPropertyValue('--dy'));
+    gsap.set(c, { scale: 0, transformOrigin: '50% 50%' });
+    tl.set(c, { scale: 1 }, .8)
+      .to(c, { x: dx * .6, y: dy, duration: .315, ease: up }, .8)
+      .to(c, { x: dx, y: 20, scale: .5, opacity: 0, duration: .385, ease: down }, 1.115);
+  });
+  qa('.intro__ripples ellipse').forEach(function (e) {
+    var d = parseFloat(e.style.getPropertyValue('--d')) || 0;
+    gsap.set(e, { scale: 0, transformOrigin: '50% 50%' });
+    tl.fromTo(e, { scale: .1, opacity: 1 }, { scale: 3.4, opacity: 0, duration: 1.5, ease: ripple, immediateRender: false }, .8 + d);
+  });
+  // the level rises (the water and the line that cuts the drop from the logo), then the water dissolves
+  tl.to(q('.intro__water'), { y: rise, duration: 1, ease: level }, 1).to(qa('.intro__cut'), { y: rise, duration: 1, ease: level }, 1)
+    .to(q('.intro__water'), { opacity: 0, duration: .45, ease: css }, 1.9);
+  // the logo fills
+  qa('.intro__shape').forEach(function (p, i) { tl.to(p, { fillOpacity: 1, strokeOpacity: 0, duration: .55, ease: css }, 2.2 + .06 * i); });
+  // the name
+  tl.addLabel('name', 3.39)
+    .to(lockup, { x: 0, duration: .8, ease: move }, 'name')
+    .to(name, { clipPath: 'inset(0% 0% 0% 0%)', duration: .8, ease: move }, 'name+=.1');
+  if (phone) tl.to(mark, { scale: 1, duration: .8, ease: move }, 'name');
+  // the flight: measured as it starts (also after a skip, which seeks past callbacks), onto the bar's logo
+  var to = { x: 0, y: 0, s: 1 };
+  function aim() {
+    var t = document.querySelector('.nav__logo .logo-mark'); if (!t) return;
+    t = t.getBoundingClientRect();
+    // offsetLeft/Top give the lockup's own box, whatever transform it is in
+    to.s = t.height / (mark.getBoundingClientRect().height / gsap.getProperty(lockup, 'scale'));
+    to.x = t.left - lockup.offsetLeft; to.y = t.top + t.height / 2 - (lockup.offsetTop + lockup.offsetHeight / 2);
+  }
+  tl.addLabel('fly', 5.19)
+    .to(lockup, { x: function () { aim(); return to.x; }, y: function () { return to.y; }, scale: function () { return to.s; }, duration: .8, ease: move }, 'fly')
+    .to(intro, { backgroundColor: 'rgba(0, 0, 0, 0)', duration: .5, ease: css }, 'fly')
+    .set(intro, { backgroundImage: 'none' }, 'fly+=.25')
+    .call(land, null, 'fly+=.8');
+  function land() {
+    if (!intro.isConnected || intro.classList.contains('is-gone')) return;
+    html.classList.remove('intro-on'); intro.classList.add('is-gone'); setTimeout(function () { intro.remove(); }, 700);
+  }
+  function skip() { if (tl.time() < 5.19) tl.seek('fly'); }
+  tl.play();
+  // a backstop well past the end, in case the page never gets a frame
+  setTimeout(function () { tl.progress(1); land(); }, 15000);
   intro.addEventListener('click', skip, { once: true });
-  addEventListener('keydown', function k() { removeEventListener('keydown', k); if (intro.isConnected && !intro.classList.contains('is-fly')) skip(); });
+  addEventListener('keydown', function k() { removeEventListener('keydown', k); if (intro.isConnected) skip(); });
 })();
 </script>
 <!-- GSAP + ScrollTrigger: the landscape story's scroll-scrubbed timeline -->
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script defer src="assets/scrollcraft/scrollcraft.js"></script>
 <script>
