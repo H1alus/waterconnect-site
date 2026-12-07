@@ -363,6 +363,10 @@
   #paesaggio .story__steps li.is-on { box-shadow: var(--gc-sh); }
   .story__steps h3 { margin: 0; font-size: var(--t-card); }
   .story__tag { font-family: var(--font-mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--p-muted); }
+  .story__tag--now { display: inline-flex; align-items: center; gap: 10px; font-family: "Open Sauce One", var(--font-display); font-size: 22px; letter-spacing: -0.01em; text-transform: none; color: #d9a441; }
+  .story__tag--now::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgb(217 164 65 / .18), 0 0 14px rgb(217 164 65 / .6); }
+  html[data-theme="light"] .story__tag--now { color: #9a6b12; }
+  html[data-theme="light"] .story__tag--now::before { box-shadow: 0 0 0 4px rgb(154 107 18 / .15); }
   .story__tag.product-name { font-family: "Open Sauce One", var(--font-display); font-size: 22px; letter-spacing: -0.01em; text-transform: none; color: #24aacc; }
   /* the step's sentence opens only on the step in view */
   .story__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2, .7, .2, 1); }
@@ -854,7 +858,7 @@
         <div class="story__text">
           <h2 id="story-h">Better water, a healthier landscape</h2>
           <ol class="story__steps">
-            <li class="glass-card is-on"><span class="story__tag">Today</span><h3>Water that's hard to keep an eye on</h3><div class="story__more"><p>With only periodic checks, problems in the network can go unnoticed for a while.</p></div></li>
+            <li class="glass-card is-on"><span class="story__tag story__tag--now">Today</span><h3>Water that's hard to keep an eye on</h3><div class="story__more"><p>With only periodic checks, problems in the network can go unnoticed for a while.</p></div></li>
             <li class="glass-card"><span class="story__tag product-name">Poseidon</span><h3>Clearer water</h3><div class="story__more"><p>Quality is monitored continuously, so contamination is spotted early.</p></div></li>
             <li class="glass-card"><span class="story__tag product-name">Echo</span><h3>Less water lost</h3><div class="story__more"><p>Leaks and unusual draws are flagged sooner, and more water reaches where it's needed.</p></div></li>
             <li class="glass-card"><span class="story__tag product-name">Hygea</span><h3>Quality on record</h3><div class="story__more"><p>A continuous quality record helps show the water meets the standards.</p></div></li>
@@ -1264,7 +1268,7 @@ addEventListener('DOMContentLoaded', function () {
        wheel has been still for 200ms, so one swipe is one step and never ends half way. Inside a section taller than the
        screen (or the pinned roadmap) the wheel scrolls freely; leaving it at its top or bottom steps again. When the
        screen is too short for snapping, only the story steps */
-    var lock = false, glided = true, lastWheel = 0, acc = 0;
+    var lock = false, glided = true, lastWheel = 0, acc = 0, lastTarget = null;
     function release() { if (glided && performance.now() - lastWheel > 200) { lock = false; acc = 0; } else setTimeout(release, 60); }
     window.wcStep = function (d) {
       var ev = d.event;
@@ -1286,6 +1290,13 @@ addEventListener('DOMContentLoaded', function () {
       if (Math.abs(acc) < 12) return false;            // ignore a stray nudge
       var next = s.pts.filter(function (p) { return dir > 0 ? p > y + 2 : p < y - 2; });
       var target = dir > 0 ? next[0] : next[next.length - 1];
+      // entering the story from a free stretch, momentum may already be past its first stop: land on it ("Today"),
+      // not on the second act
+      s.steps.forEach(function (a) {
+        if (dir > 0 && y > a[0] + 2 && y < a[1] - 2 && a.indexOf(lastTarget) < 0) target = a[0];
+        if (dir < 0 && y < a[a.length - 1] - 2 && y > a[a.length - 2] + 2 && a.indexOf(lastTarget) < 0) target = a[a.length - 1];
+      });
+      lastTarget = target;
       acc = 0;
       if (target === undefined) return false;
       lock = true; glided = false; snapping = true; clearTimeout(timer);
@@ -1294,7 +1305,7 @@ addEventListener('DOMContentLoaded', function () {
       return false;
     };
     // the rest of the wheel (free stretches) waits for the input to stop; touch, keys and the scrollbar wait for the scroll
-    addEventListener('wheel', function (e) { if (e.wcStep) return; snapping = false; poke(140); }, { passive: true });
+    addEventListener('wheel', function (e) { if (e.wcStep) return; lastTarget = null; snapping = false; poke(140); }, { passive: true });
     addEventListener('touchstart', function () { if (snapping) { snapping = false; lenis.scrollTo(scrollY, { immediate: true }); } clearTimeout(timer); start = null; }, { passive: true });
     lenis.on('scroll', function () { if (!snapping && lenis.isScrolling !== 'smooth') poke(160); });
 

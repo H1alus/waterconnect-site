@@ -164,3 +164,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### Snapping: one swipe, one step
 - **Easier to land on each stop:** the snap used to wait for the wheel to go quiet, but a trackpad's momentum keeps sending events for a second or more, so the snap came late or got cut off and the page stopped half way (in the story, on a half-done transition). Now the first movement of a wheel or trackpad gesture glides straight to the next stop (next section, or the next act of the story), and the rest of the gesture is ignored until the glide is done and the wheel is still. Tall screens and the roadmap still scroll freely inside; touch, keys and the scrollbar keep the settle-after-scroll snapping. Checked in Firefox with simulated trackpad swipes: each swipe moved exactly one stop, down and back up.
+
+### Story: lands on "Today", clearer "Today" tag
+- **No skipping the first act:** scrolling down into the story from a free stretch (short screens, where snapping is off outside the story), momentum could carry past its first stop, so the first step jumped to the second act. Entering the story now always lands on "Today" first. Checked in Firefox at 1366x700 and 1440x900.
+- **"Today" tag:** no longer small grey mono capitals. It's set like the module names (Open Sauce One, 22px) in a muddy amber with a glowing dot, so it reads as the problem the solutions answer.
