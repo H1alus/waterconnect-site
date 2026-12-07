@@ -196,3 +196,8 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### Phone snapping only where it helps
 - Hard touch snapping now works only in the landscape story and the roadmap (S1–S4); the rest of the page scrolls natively on phones again, as snapping everywhere made it impossible to scroll.
+
+### Playground: fits any desktop, a cleaner map screen on phones
+- **Desktop fit:** the dashboard is laid out at a reference size and scaled to fill the window exactly, so it shows whole with no scrolling on any desktop size, display scaling included (checked from 1366x768 at 125% to 2560x1440). The stacked layout is now for narrow or portrait screens only.
+- **Map screen on phones:** just the top bar and the map. The context switch and the type and status filters moved behind a Map button inside the map; the map stays framed on the basin.
+- **KPIs on phones:** the key figures row shows only on the overview.

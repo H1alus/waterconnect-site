@@ -58,10 +58,13 @@ a{color:inherit}
 :is(.card,.kpi):hover::before{opacity:calc(var(--orb-o) * 1.35); transform:scale(1.08)}
 
 /* ---------- shell ---------- */
-/* the dashboard fills the screen; on a short screen the views keep 660px and the page scrolls, the sidebar staying put */
-.app{display:grid;grid-template-columns:var(--side) 1fr;gap:var(--gap);min-height:100vh;padding:var(--gap);transition:grid-template-columns .25s ease;align-items:start}
+/* desktop: the dashboard is laid out at a reference size (at least 1360x860 logical px) and scaled to fill the window
+   exactly (--k, --app-w, --app-h, set by the script at the top of <body>), so any desktop screen, display scaling
+   included, shows all of it with no scrolling */
+body{overflow:hidden}
+.app{display:grid;grid-template-columns:var(--side) 1fr;gap:var(--gap);width:var(--app-w,100vw);height:var(--app-h,100vh);padding:var(--gap);transform:scale(var(--k,1));transform-origin:0 0;transition:grid-template-columns .25s ease}
 .app.collapsed{--side:80px}
-.sidebar{display:flex;flex-direction:column;padding:20px 14px 16px;min-width:0;position:sticky;top:var(--gap);height:calc(100vh - var(--gap) * 2);--orb-size:180px}
+.sidebar{display:flex;flex-direction:column;padding:20px 14px 16px;min-width:0;--orb-size:180px}
 .brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px;text-decoration:none}
 .brand svg{flex:none}
 .brand .wm{font-family:var(--name);font-weight:700;font-size:22px;letter-spacing:.02em;line-height:1;color:var(--cyan)}
@@ -83,7 +86,8 @@ a{color:inherit}
 @keyframes live{0%{box-shadow:0 0 0 0 rgb(52 196 150 / .55)}70%{box-shadow:0 0 0 7px rgb(52 196 150 / 0)}100%{box-shadow:0 0 0 0 rgb(52 196 150 / 0)}}
 .collapse-btn,.back-link{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;color:var(--ink-3);font-weight:500;white-space:nowrap;text-decoration:none}
 .collapse-btn:hover,.back-link:hover{background:var(--tint);color:var(--ink)}
-.menu-btn,.nav a.nav-map{display:none}
+.menu-btn,.nav a.nav-map,.map-btn{display:none}
+.map-filters{display:contents}
 .app.collapsed .hide-c{display:none}
 .app.collapsed .brand{padding-left:8px}
 .app.collapsed .nav a,.app.collapsed .back-link{justify-content:center;padding:0}
@@ -135,7 +139,7 @@ a{color:inherit}
 .ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:15px}
 
 /* ---------- views ---------- */
-.views{flex:none;height:max(660px, calc(100vh - 230px));position:relative}
+.views{flex:1;min-height:0;position:relative}
 .view{position:absolute;inset:0;display:none}
 .view.on{display:grid}
 .card{min-width:0;min-height:0;display:flex;flex-direction:column}
@@ -393,7 +397,7 @@ a{color:inherit}
 .ad-btns{display:flex;gap:8px;flex-wrap:wrap}
 
 /* toasts, note, demo controls */
-.toasts{position:fixed;right:24px;bottom:44px;z-index:2000;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.toasts{position:fixed;right:24px;bottom:44px;transform:scale(var(--k,1));transform-origin:100% 100%;z-index:2000;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .toast{display:flex;align-items:center;gap:12px;min-width:360px;max-width:440px;padding:12px 14px;border-radius:16px;--gc-fill:rgb(40 32 100 / .9);box-shadow:0 18px 40px rgb(2 0 20 / .45);animation:toastin .35s ease;cursor:pointer;--orb-o:.2}
 .toast .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
 .toast b{font-size:13px;display:block;font-weight:600}
@@ -401,8 +405,8 @@ a{color:inherit}
 .toast.out{animation:toastout .3s ease forwards}
 @keyframes toastin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes toastout{to{opacity:0;transform:translateY(10px)}}
-.note{position:fixed;right:24px;bottom:12px;z-index:1500;font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:.02em;pointer-events:none}
-.debug{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:1800;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 14px;border-radius:14px;--orb-o:.2}
+.note{position:fixed;right:24px;bottom:12px;transform:scale(var(--k,1));transform-origin:100% 100%;z-index:1500;font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:.02em;pointer-events:none}
+.debug{position:fixed;left:50%;bottom:12px;transform:translateX(-50%) scale(var(--k,1));transform-origin:50% 100%;z-index:1800;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 14px;border-radius:14px;--orb-o:.2}
 .debug .lbl{margin-right:4px}
 
 /* less on screen: the small secondary lines are left out (the client asked for fewer words); what the numbers need to
@@ -413,17 +417,10 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :focus-visible{outline:2px solid var(--cyan-2);outline-offset:2px;border-radius:6px}
 
-/* narrower screens (under 1180px the dashboard's columns get too tight): the shell stacks and the page scrolls; the views flow instead of filling one screen */
-@media (max-width:1279px){
-  #v-overview{grid-template-columns:1fr 380px}
-  #v-node{grid-template-columns:1fr 360px}
-  #v-alerts{grid-template-columns:1fr 400px}
-  .kpis{grid-template-columns:repeat(3,1fr)}
-}
-@media (max-width:1499px){ .tb-right .pill:first-child{display:none} }
-@media (max-width:1179px){
+/* narrow or portrait screens (phones, tablets upright): no scaling; the shell stacks and the page scrolls; the views flow instead of filling one screen */
+@media (max-width:999px), (orientation:portrait){
   body{overflow:auto}
-  .app,.app.collapsed{display:block;height:auto;padding:12px}
+  .app,.app.collapsed{display:block;width:auto;height:auto;padding:12px;transform:none}
   /* the header: the brand and a menu button; the menu rolls down inside the same glass card, like the site's bar */
   .sidebar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 10px;padding:8px 10px 8px 12px;margin-bottom:12px;position:sticky;top:12px;z-index:1000;height:auto}
   .brand{padding:0 4px}
@@ -448,8 +445,19 @@ a{color:inherit}
   .nav a{height:46px;padding:0 12px;font-size:16px}
   /* the map has its own view here (a map in the page would catch the scroll): out of the overview, full height in Map */
   .app:not(.route-map) #v-overview .map-card{display:none}
-  .app.route-map #v-overview .right-col,.app.route-map .kpis{display:none}
-  .app.route-map .map-card{height:calc(100svh - 200px);min-height:380px}
+  /* the Map screen is the bar and the map only: no title, no demo bar; the context and the filters sit behind the
+     map's own Map button, and the map stays framed on the basin */
+  /* the KPI row only on the overview here */
+  .app:not([data-route="overview"]) .kpis{display:none}
+  .app.route-map #v-overview .right-col,.app.route-map .kpis,.app.route-map .topbar,.app.route-map ~ .debug,.app.route-map ~ .note{display:none}
+  .app.route-map .map-card{height:calc(var(--vh, 100svh) - 92px);min-height:360px}
+  .app.route-map .map-top{flex-direction:column;align-items:flex-start;gap:8px;left:12px;top:12px;right:12px}
+  .app.route-map .map-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:12px;font-weight:600;color:var(--ink);background:rgb(40 34 92 / .6);-webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur);box-shadow:var(--gc-sh)}
+  .app.route-map .map-btn[aria-expanded="true"]{background:rgb(36 170 204 / .32)}
+  .app.route-map .map-filters{display:none}
+  .app.route-map .map-card.filters-open .map-filters{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%;animation:menu-in .28s cubic-bezier(.2,.8,.2,1) both}
+  .map-filters .seg{background:rgb(40 34 92 / .6);box-shadow:var(--gc-sh)}
+  .app.route-map .chipbar{flex-wrap:wrap}
   .topbar{flex-wrap:wrap;gap:12px}
   .tb-right{margin-left:0;flex-wrap:wrap}
   .seg{flex-wrap:wrap}
@@ -470,7 +478,7 @@ a{color:inherit}
   .kpis{grid-template-columns:repeat(2,1fr)}
   .debug{position:static;transform:none;margin:12px auto 0;width:max-content;max-width:100%;flex-wrap:wrap}
   .note{position:static;text-align:center;padding:10px}
-  .toasts{left:12px;right:12px;align-items:stretch}
+  .toasts{left:12px;right:12px;align-items:stretch;transform:none}
   .toast{min-width:0}
 }
 @media (max-width:639px){
@@ -485,6 +493,17 @@ a{color:inherit}
 </style>
 </head>
 <body>
+<script>
+/* desktop fit: lay the dashboard out at no less than 1360x860 logical px and scale it to fill the window */
+const SMALL = '(max-width:999px), (orientation:portrait)';
+function fitApp(){
+  const r = document.documentElement.style, w = innerWidth, h = innerHeight;
+  const k = matchMedia(SMALL).matches ? 1 : Math.max(.55, Math.min(1.3, w / 1360, h / 860));
+  r.setProperty('--k', k); r.setProperty('--app-w', w / k + 'px'); r.setProperty('--app-h', h / k + 'px'); r.setProperty('--vh', h + 'px');
+  window.__k = k;
+}
+fitApp(); addEventListener('resize', fitApp);
+</script>
 <div class="app" id="app">
   <aside class="sidebar">
     <a class="brand" href="./" aria-label="Olympus playground">
@@ -535,8 +554,11 @@ a{color:inherit}
         <div class="card map-card">
           <div id="map" aria-label="Map of monitoring nodes"></div>
           <div class="map-top">
+            <button class="map-btn" id="mapBtn" type="button" aria-expanded="false" aria-controls="mapFilters"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m10 2.5 7.5 4-7.5 4-7.5-4 7.5-4Z" stroke-linejoin="round"/><path d="m2.5 10 7.5 4 7.5-4M2.5 13.5l7.5 4 7.5-4" stroke-linejoin="round"/></svg>Map</button>
+            <div class="map-filters" id="mapFilters">
             <div class="chipbar" id="typeChips"></div>
             <div class="chipbar" id="statusChips"></div>
+            </div>
             <div class="map-title"><b id="mapTitle">Neto basin · all contexts</b><span id="mapSub">Sila plateau to the Ionian Sea</span></div>
           </div>
           <aside class="npanel" id="npanel" aria-label="Node details"></aside>
@@ -897,15 +919,26 @@ const athenaGlyph = (s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 20
 
 /* ---------- sidebar & routing ---------- */
 const TITLES = {overview:'Overview', node:'Node detail', athena:'Athena AI', alerts:'Alert centre'};
-// under 1180px the map is its own view (#map): the overview without its map, the map at full height
-const small = () => matchMedia('(max-width:1179px)').matches;
+// on narrow or portrait screens the map is its own view (#map): the overview without its map, the map at full height
+const small = () => matchMedia(SMALL).matches;
 let mapMode = false;
+const ctxHome = document.getElementById('ctxSeg').previousElementSibling;   // the title block it follows in the top bar
+function placeCtx(){
+  const seg = $('#ctxSeg'), inMap = mapMode && small();
+  if(inMap && seg.parentNode !== $('#mapFilters')) $('#mapFilters').prepend(seg);
+  if(!inMap && seg.previousElementSibling !== ctxHome) ctxHome.after(seg);
+  if(!inMap){ $('.map-card').classList.remove('filters-open'); $('#mapBtn').setAttribute('aria-expanded', 'false'); }
+}
+// small-screen Map screen: frame the basin (unless a node is open)
+const frameMap = () => { if(map && mapMode && small() && !S.selected){ map.invalidateSize(); fitCtx(); } };
 function route(){
   let h = location.hash.replace('#', '') || 'overview';
   let [v, arg] = h.split('/');
   mapMode = v === 'map';
   if(!TITLES[v]) v = 'overview';
   $('#app').classList.toggle('route-map', mapMode);
+  $('#app').dataset.route = mapMode ? 'map' : v;
+  placeCtx();
   $('#app').classList.remove('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
   if(v === 'node' && arg && NODE[arg]) S.nodeId = arg;
   S.route = v;
@@ -922,6 +955,7 @@ function renderView(){
   if(S.route === 'athena') renderAthena();
   if(S.route === 'alerts') renderAlerts();
 }
+$('#mapBtn').onclick = () => { const o = $('.map-card').classList.toggle('filters-open'); $('#mapBtn').setAttribute('aria-expanded', String(o)); };
 $('#menuBtn').onclick = () => { const o = $('#app').classList.toggle('menu-open'); $('#menuBtn').setAttribute('aria-expanded', String(o)); };
 try{ if(localStorage.getItem('olympus-collapsed') === '1') $('#app').classList.add('collapsed'); }catch(e){}
 $('#collapse').onclick = () => { const c = $('#app').classList.toggle('collapsed'); try{ localStorage.setItem('olympus-collapsed', c ? '1' : '0'); }catch(e){} setTimeout(() => { map && map.invalidateSize(); drawAll(); }, 280); };
@@ -972,6 +1006,7 @@ function renderKPIs(){
 let map, cgW, cgM, netLayer, markers = {};
 function initMap(){
   map = L.map('map', {zoomControl:false, maxZoom:18, minZoom:7, zoomSnap:.25, zoomDelta:.5, attributionControl:true, fadeAnimation:!RM, zoomAnimation:!RM, markerZoomAnimation:!RM});
+  map.on('click', () => { if($('.map-card').classList.contains('filters-open')) $('#mapBtn').click(); });   // a tap on the map closes the filters
   L.control.zoom({position:'bottomright'}).addTo(map);
   map.attributionControl.setPrefix(false);
   map.createPane('nets'); map.getPane('nets').style.zIndex = 390;
@@ -1093,7 +1128,7 @@ function selectNode(id, fly = true){
   if(fly && !RM && !S.frozen) map.flyTo(target, z, {duration:.8}); else map.setView(target, z, {animate:false});
   renderPanel();
 }
-function closePanel(){ const p = S.selected; S.selected = null; if(p && markers[p]) markers[p].setIcon(nodeIcon(NODE[p])); renderPanel(); }
+function closePanel(){ const p = S.selected; S.selected = null; if(p && markers[p]) markers[p].setIcon(nodeIcon(NODE[p])); renderPanel(); frameMap(); }
 
 function signalBars(rssi){ const lv = rssi > -90 ? 4 : rssi > -100 ? 3 : rssi > -110 ? 2 : 1; return `<span class="bars">${[5,8,11,14].map((h, i) => `<i class="${i < lv ? 'on' : ''}" style="height:${h}px"></i>`).join('')}</span>`; }
 function battIcon(b){ return `<span class="batt"><i style="width:${Math.max(2, b / 100 * 17)}px;background:${b < 20 ? COL.critical : b < 40 ? COL.warning : COL.normal}"></i></span>`; }
@@ -1206,7 +1241,7 @@ function xFmt(span){ return span <= 3 * HOUR ? fmtHM : span <= 2.2 * DAY ? (t =>
 function draw(entry){
   const o = entry.get(); entry.o = o;
   const cv = entry.cv, W = entry.el.clientWidth, H = entry.el.clientHeight; if(!W || !H) return;
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = (window.devicePixelRatio || 1) * (window.__k || 1);   // sharp at the dashboard's scale
   if(cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   if(o.bars) return drawBars(c, W, H, o, entry);
@@ -1293,7 +1328,7 @@ function draw(entry){
 function fmtTick(v){ if(v === 0) return '0'; const a = Math.abs(v); return a >= 1000 ? (v / 1000).toFixed(a >= 10000 ? 0 : 1) + 'k' : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(0) : a >= 1 ? v.toFixed(1).replace(/\.0$/, '') : v.toFixed(2); }
 function hover(el, e){
   const entry = CHARTS.get(el); if(!entry || !entry.sc || !entry.o || entry.o.bars) return;
-  const {X, pad, pw, x0, x1} = entry.sc, r = el.getBoundingClientRect(), mx = e.clientX - r.left;
+  const {X, pad, pw, x0, x1} = entry.sc, r = el.getBoundingClientRect(), mx = (e.clientX - r.left) * el.clientWidth / r.width;
   if(mx < pad.l || mx > pad.l + pw) return;
   const t = x0 + (mx - pad.l) / pw * (x1 - x0);
   const all = [...entry.o.series.map(p => ({...p, f:false})), ...(entry.o.fc || []).map(p => ({...p, f:true}))].filter(p => p.v != null);
@@ -1303,7 +1338,7 @@ function hover(el, e){
   const x = X(best.t); xh.style.display = 'block'; xh.style.left = x + 'px';
   const span = x1 - x0, tf = span > 2.2 * DAY ? `${fmtDay(best.t)} ${fmtHM(best.t)}` : fmtHM(best.t);
   tip.innerHTML = `<span class="muted">${best.f ? 'Forecast · ' : ''}${tf}</span> <b>${fmtV(best.v, entry.o.p)} ${P[entry.o.p].unit}</b>${best.f ? ` <span class="muted">± ${fmtV((best.hi - best.lo) / 2, entry.o.p)}</span>` : ''}`;
-  tip.style.display = 'block'; const tw = tip.offsetWidth; tip.style.left = clamp(x + 10, 0, r.width - tw) + 'px';
+  tip.style.display = 'block'; const tw = tip.offsetWidth; tip.style.left = clamp(x + 10, 0, el.clientWidth - tw) + 'px';
   if(x + 10 + tw > r.width) tip.style.left = Math.max(0, x - tw - 10) + 'px';
 }
 function seriesFor(n, p, x0, x1, step){
@@ -1547,7 +1582,7 @@ ALERTS = freshAlerts(); refreshStatuses();
 renderKPIs(); renderChips();
 window.addEventListener('hashchange', route);
 $('#v-overview').classList.add('on'); initMap();
-let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { drawAll(); map && map.invalidateSize(); }, 80); });
+let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { drawAll(); map && map.invalidateSize(); placeCtx(); frameMap(); }, 80); });
 route();
 tickClock(); setInterval(tickClock, 1000);
 setInterval(tick, 1500);
