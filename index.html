@@ -121,8 +121,6 @@
   @media (max-width: 639px) { :root { --bar-top: 8px; --bar-h: 56px; } }
   /* a narrow phone keeps the theme switch and the menu; Contact us waits in the open menu's sheet */
   @media (max-width: 459px) { .nav:not(.is-open) .nav__actions .btn { display: none; } }
-  /* the playground link reads "Olympus demo" where the desktop bar is tight, the full label from 1280px and in the phone menu */
-  @media (min-width: 1024px) and (max-width: 1279px) { .nav__demo-long { display: none; } }
   header.nav { height: calc(var(--bar-top) + var(--bar-h)); background: transparent; border: 0; box-shadow: none; pointer-events: none; }
   header.nav .nav__bar {
     --bar-pad: min(24px, calc(var(--gut) - 8px));
@@ -807,7 +805,7 @@
       <div class="nav__item"><a class="nav__link" href="#dashboard">Dashboard</a></div>
       <div class="nav__item"><a class="nav__link" href="#mercato">Market</a></div>
       <div class="nav__item"><a class="nav__link" href="#team">Team</a></div>
-      <div class="nav__item"><a class="nav__link nav__link--demo" href="playground/">Olympus <span class="nav__demo-long">playground </span>demo</a></div>
+      <div class="nav__item"><a class="nav__link nav__link--demo" href="playground/">Demo</a></div>
     </nav>
     <div class="nav__actions">
       <a class="btn btn--primary" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry">Contact us</a>
@@ -1039,7 +1037,7 @@
           <p class="footer__lede">Smart IoT Monitoring Solution for Pollution &amp; Leak Detection</p>
         </div>
         <div class="span-2 footer__col"><h3>Modules</h3><ul><li><a href="#moduli">Poseidon, Echo, Hygea</a></li><li><a href="#problema">The problem</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Dashboard</h3><ul><li><a href="#dashboard">The map</a></li><li><a href="#percorso">Roadmap</a></li><li><a href="playground/">Olympus playground demo</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Dashboard</h3><ul><li><a href="#dashboard">The map</a></li><li><a href="#percorso">Roadmap</a></li><li><a href="playground/">Demo</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Market</h3><ul><li><a href="#mercato">Growth</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Team</h3><ul><li><a href="#team">The people</a></li></ul></div>
       </div>
@@ -1060,7 +1058,7 @@
     ['meta[name=description]', 0, 'content', 'Sensori nella rete idrica e una dashboard con AI che segnalano perdite, furti d’acqua e contaminazioni sulla mappa, 24/7.'],
     ['.skip-link', 0, 'html', 'Vai al contenuto'],
     ['.nav__links', 0, 'aria-label', 'Principale'],
-    ['.nav__links .nav__link', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team', 'Demo <span class="nav__demo-long">playground </span>Olympus']],
+    ['.nav__links .nav__link', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team', 'Demo']],
     ['.nav__actions .btn', 0, 'html', 'Contattaci'],
     ['.nav__toggle', 0, 'aria-label', 'Menu'],
     ['#hero-h', 0, 'html', 'Monitoraggio IoT intelligente per le reti idriche'],
@@ -1116,7 +1114,7 @@
     ['.close__lockup', 0, 'aria-label', 'Water Connect, torna su'],
     ['.footer__lede', 0, 'html', 'Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite'],
     ['.footer__col h3', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team']],
-    ['.footer__col a', 'all', 'html', ['Poseidon, Echo, Hygea', 'Il problema', 'La mappa', 'Roadmap', 'Demo playground Olympus', 'Crescita', 'Le persone']]
+    ['.footer__col a', 'all', 'html', ['Poseidon, Echo, Hygea', 'Il problema', 'La mappa', 'Roadmap', 'Demo', 'Crescita', 'Le persone']]
   ];
   var root = document.documentElement, btn = document.querySelector('.lang-toggle'), EN = [];
   function get(el, what) { return what === 'html' ? el.innerHTML : what === 'text' ? el.textContent : el.getAttribute(what); }

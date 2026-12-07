@@ -1205,6 +1205,7 @@ function renderPanel(){
       <button class="x" id="npClose" aria-label="Close node panel"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
     </div>
     <div class="np-b">
+      <div><div class="lbl" style="margin-bottom:8px">Live readings</div><div class="readings" id="npRead"></div></div>
       <div class="kv">
         <div class="full"><div class="k">${n.type === 'poseidon' ? 'Water body' : 'Municipality · network segment'}</div><div class="vv">${NODE_WHERE(n)}</div></div>
         <div><div class="k">Health score</div><div class="vv" style="color:${hColor(n.health)}">${n.health} / 100</div></div>
@@ -1213,7 +1214,6 @@ function renderPanel(){
         <div><div class="k">Signal · ${n.link}</div><div class="vv">${signalBars(n.rssi)}${n.rssi} dBm</div></div>
         <div class="full"><div class="k">Energy harvesting</div><div class="vv">${n.offline ? 'Solar · +0.1 W (overcast)' : n.harvest}</div></div>
       </div>
-      <div><div class="lbl" style="margin-bottom:8px">Live readings</div><div class="readings" id="npRead"></div></div>
       <div class="insight"><span class="powered">${athenaGlyph()} Athena</span><p>${ins.txt}</p><div class="meta">${ins.meta}</div></div>
       <a class="btn primary" href="#node/${n.id}" style="text-decoration:none">Open node detail</a>
     </div>`;

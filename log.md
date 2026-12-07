@@ -244,3 +244,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Quicker roadmap:** its stage-to-stage glides now take .9 s (they used the landscape story's slower 1.6 s, which felt sluggish over the roadmap's short steps); the story keeps its pace.
 - **No more skipping the market:** a trackpad swipe's fading momentum could start a second step after the first and carry past the market; that tail is now swallowed, and on short screens leaving the roadmap's last stage glides to the market instead of scrolling on freely.
 - **No lost gestures:** a gesture at the roadmap's first stop could be lost on short screens (the stop was re-measured a few px away from where the page sat); the stepping now allows 8px of slack.
+
+### "Demo" and the node panel order
+- **Renamed:** the link to the playground now reads "Demo" in the bar, the phone menu and the footer (in Italian too).
+- **Node panel:** on the playground's map, a node's panel shows its Live readings first and the device's hardware details (place, health, last update, battery, signal, energy) after them.
