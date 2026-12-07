@@ -8,6 +8,8 @@
 <link rel="icon" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/latin-700.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -26,6 +28,8 @@
   --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; --name:"Open Sauce One","IBM Plex Sans",sans-serif;
   --side:256px; --gap:16px;
 }
+/* phones: a smaller blur radius, the same look at that size for much less repainting */
+@media (max-width:767px){ :root{--gc-blur:blur(20px) saturate(160%)} }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 /* the ground: the logo in outline with water doodles (img/doodles-dark.svg, from tools/doodle_pattern.py), so the frost has a drawing to blur */
@@ -454,7 +458,7 @@ body{overflow:hidden}
      map's own Map button, and the map stays framed on the basin */
   /* the KPI row only on the overview here */
   .app:not([data-route="overview"]) .kpis{display:none}
-  .app.route-map #v-overview .right-col,.app.route-map .kpis,.app.route-map .topbar,.app.route-map ~ .debug,.app.route-map ~ .note{display:none}
+  .app.route-map #v-overview .right-col,.app.route-map .kpis,.app.route-map .topbar,.app.route-map ~ .note{display:none}
   .app.route-map .map-card{height:calc(var(--vh, 100svh) - 92px);min-height:360px}
   .app.route-map .map-top{flex-direction:column;align-items:flex-start;gap:8px;left:12px;top:12px;right:12px}
   .app.route-map .map-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:600;color:var(--ink);background:rgb(30 24 84 / .88);-webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur);box-shadow:var(--gc-sh)}
@@ -466,7 +470,7 @@ body{overflow:hidden}
   .app.route-map .map-filters .chip.on{background:rgb(36 170 204 / .28)}
   .app.route-map .map-filters .chip.off{opacity:.5}
   .topbar{flex-wrap:wrap;gap:12px}
-  .tb-right{margin-left:0;flex-wrap:wrap}
+  .tb-right{display:none}   /* no Powered by / LIVE on small screens */
   .seg{flex-wrap:wrap}
   .views{height:auto}
   .view{position:static}
@@ -483,7 +487,12 @@ body{overflow:hidden}
   .nhead{flex-wrap:wrap}
   .nmeta{margin-left:0;flex-wrap:wrap}
   .kpis{grid-template-columns:repeat(2,1fr)}
-  .debug{position:static;transform:none;margin:12px auto 0;width:max-content;max-width:100%;flex-wrap:wrap}
+  /* the demo controls move into the sections menu (placeCtx), shown only while it's open */
+  .debug{display:none}
+  .app.menu-open .sidebar .debug{display:flex;flex-direction:column;align-items:stretch;gap:2px;flex-basis:100%;position:static;transform:none;margin-top:8px;padding:12px 4px 4px;border-radius:0;box-shadow:0 -1px 0 var(--line);animation:menu-in .32s .22s cubic-bezier(.2,.8,.2,1) both}
+  .sidebar .debug::before,.sidebar .debug::after{display:none}
+  .sidebar .debug .lbl{padding-left:8px;margin:0 0 6px}
+  .sidebar .debug .btn{justify-content:flex-start;height:42px;font-size:15px;padding:0 12px}
   .note{position:static;text-align:center;padding:10px}
   .toasts{left:12px;right:12px;align-items:stretch;transform:none}
   .toast{min-width:0}
@@ -639,10 +648,8 @@ fitApp(); addEventListener('resize', fitApp);
 <div class="note">Illustrative data</div>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<!-- the map's libraries (about 1 MB) load from the script when the map is first shown: at once on desktop, where the
+     overview holds it, only on opening Map on a phone -->
 <script>
 (() => {
 'use strict';
@@ -935,6 +942,9 @@ function placeCtx(){
   const seg = $('#ctxSeg'), sm = small();
   if(sm && seg.parentNode !== $('#menuCtx')) $('#menuCtx').append(seg);
   if(!sm && seg.previousElementSibling !== ctxHome) ctxHome.after(seg);
+  const dbg = $('#debug');
+  if(sm && dbg.parentNode !== $('.sidebar')) $('.sidebar .side-foot').before(dbg);
+  if(!sm && dbg.parentNode !== document.body) $('#app').after(dbg);
   if(!(mapMode && sm)){ $('.map-card').classList.remove('filters-open'); $('#mapBtn').setAttribute('aria-expanded', 'false'); }
 }
 // small-screen Map screen: frame the basin (unless a node is open)
@@ -945,6 +955,7 @@ function route(){
   mapMode = v === 'map';
   if(!TITLES[v]) v = 'overview';
   $('#app').classList.toggle('route-map', mapMode);
+  if(mapMode && !map) ensureMap();
   $('#app').dataset.route = mapMode ? 'map' : v;
   placeCtx();
   $('#app').classList.remove('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
@@ -1013,6 +1024,19 @@ function renderKPIs(){
 
 /* ---------- MAP ---------- */
 let map, cgW, cgM, netLayer, markers = {};
+const MAP_LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js',
+  'https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js'];
+let mapLibs = null;
+// one after the other (each needs the one before), once; then the map is built the first time it is wanted
+function loadMapLibs(){
+  if(!mapLibs) mapLibs = MAP_LIBS.reduce((ready, src) => ready.then(() => new Promise((ok, ko) => {
+    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s);
+  })), Promise.resolve());
+  return mapLibs;
+}
+function ensureMap(){ return loadMapLibs().then(() => { if(!map){ initMap(); if(mapMode && small()){ map.invalidateSize(); fitCtx(); } } }); }
 function initMap(){
   map = L.map('map', {zoomControl:false, maxZoom:18, minZoom:7, zoomSnap:.25, zoomDelta:.5, attributionControl:true, fadeAnimation:!RM, zoomAnimation:!RM, markerZoomAnimation:!RM});
   map.on('click', () => { if($('.map-card').classList.contains('filters-open')) $('#mapBtn').click(); });   // a tap on the map closes the filters
@@ -1125,6 +1149,7 @@ $('#statusChips').addEventListener('click', e => { const b = e.target.closest('b
 
 function selectNode(id, fly = true){
   if(small() && !mapMode){ location.hash = 'map'; setTimeout(() => selectNode(id, fly), 80); return; }
+  if(!map){ ensureMap().then(() => selectNode(id, fly)); return; }
   const prev = S.selected; S.selected = id;
   const n = NODE[id];
   if(prev && markers[prev]) markers[prev].setIcon(nodeIcon(NODE[prev]));
@@ -1567,11 +1592,12 @@ let alertTimer;
 function scheduleAlert(){ clearTimeout(alertTimer); alertTimer = setTimeout(() => { if(!S.paused) newAlert(); scheduleAlert(); }, 26000 + Math.random() * 8000); }
 
 function tickClock(){
+  if(document.hidden) return;
   const t = now(), d = new Date(t);
   $('#clock').textContent = S.frozen ? `${fmtDay(t)} · ${fmtHM(t)}` : `${fmtDay(t)} · ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
 }
 function tick(){
-  if(S.frozen || S.paused) return;
+  if(S.frozen || S.paused || document.hidden) return;   // a hidden tab does no work
   S.saved += .35 + Math.random() * .3;
   const ks = $('#kSaved'); if(ks) ks.innerHTML = `${Math.round(S.saved).toLocaleString('en-GB')}<small>m³</small>`;
   $('#rpm').textContent = (1150 + Math.round(Math.random() * 70)).toLocaleString('en-GB');
@@ -1582,16 +1608,17 @@ document.addEventListener('keydown', e => {
   if(e.target.matches('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
   if(e.key === 'Escape' && S.selected) closePanel();
 });
-$('#dbgAlert').onclick = () => newAlert();
+const closeMenu = () => { $('#app').classList.remove('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); };
+$('#dbgAlert').onclick = () => { newAlert(); closeMenu(); };
 $('#dbgPause').onclick = e => { S.paused = !S.paused; e.currentTarget.textContent = S.paused ? 'Resume stream' : 'Pause stream'; };
-$('#dbgReset').onclick = () => { S.anchor = Date.now(); ALERTS = freshAlerts(); S.saved = 18420; refreshStatuses(); renderKPIs(); renderChips(); refreshMap(true); renderView(); };
+$('#dbgReset').onclick = () => { closeMenu(); S.anchor = Date.now(); ALERTS = freshAlerts(); S.saved = 18420; refreshStatuses(); renderKPIs(); renderChips(); refreshMap(true); renderView(); };
 
 /* ---------- boot ---------- */
 ALERTS = freshAlerts(); refreshStatuses();
 renderKPIs(); renderChips();
 window.addEventListener('hashchange', route);
-$('#v-overview').classList.add('on'); initMap();
-let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { drawAll(); map && map.invalidateSize(); placeCtx(); frameMap(); }, 80); });
+$('#v-overview').classList.add('on'); if(!small()) ensureMap();
+let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if(!small() && !map) ensureMap(); drawAll(); map && map.invalidateSize(); placeCtx(); frameMap(); }, 80); });
 route();
 tickClock(); setInterval(tickClock, 1000);
 setInterval(tick, 1500);
