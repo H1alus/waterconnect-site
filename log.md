@@ -193,3 +193,6 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Playground on phones: menu and a map view
 - **Menu:** under 1180px the top bar is just the Olympus mark and a menu button; the menu rolls down inside the same glass card, like the site's bar, with the views, Map and the way back to the site. The row of icons is gone.
 - **Map in its own view:** the map no longer sits in the overview on small screens (it caught the scroll); it has its own Map view at full height, framed on the nodes. Tapping a node or an alert opens it there, with the node's panel over the bottom of the map. Desktop is unchanged.
+
+### Phone snapping only where it helps
+- Hard touch snapping now works only in the landscape story and the roadmap (S1–S4); the rest of the page scrolls natively on phones again, as snapping everywhere made it impossible to scroll.

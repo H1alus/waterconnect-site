@@ -1298,9 +1298,15 @@ addEventListener('DOMContentLoaded', function () {
        stretch (a screen taller than the viewport) the swipe keeps its momentum, but never runs past the stretch's edge:
        it stops right on it, so no content is skipped, and the next swipe moves on. On a phone this is always on, also
        where the wheel's snapping is off for a short screen */
-    var tStart = null;
+    var tStart = null, tZone = false;
     function touchStep(d, ev) {
-      if (ev.type === 'touchstart') { tStart = lenis.actualScroll; return true; }
+      // only the story and the roadmap snap on touch (client's request): elsewhere the phone scrolls natively
+      if (ev.type === 'touchstart') {
+        var mid = innerHeight / 2;
+        tZone = ['paesaggio', 'percorso'].some(function (id) { var r = document.getElementById(id).getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; });
+        lenis.options.syncTouch = tZone; tStart = lenis.actualScroll; return true;
+      }
+      if (!tZone) return true;
       if (ev.type === 'touchmove') { if (tStart == null) tStart = lenis.actualScroll; return true; }
       if (ev.type !== 'touchend' || lenis.isStopped) return true;
       var from = tStart == null ? lenis.targetScroll : tStart, y = lenis.targetScroll, dist = y - from, v = d.deltaY;
