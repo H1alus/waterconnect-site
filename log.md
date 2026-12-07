@@ -239,3 +239,8 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Entrance:** once the WATER CONNECT entrance hands the page over, the valley grows in with the same ease as the story's trees, and the dashboard and the sensor rise from behind it.
 - Sized from the stage, so the whole scene fits at every width, in both themes.
 - **Hero scene tuned:** a bigger dashboard; the dashboard and the sensor closer to the middle and higher against the valley, tilted at 60° (the sensor along /, the dashboard along \), clear of the heading.
+
+### Roadmap pace and the market on desktop
+- **Quicker roadmap:** its stage-to-stage glides now take .9 s (they used the landscape story's slower 1.6 s, which felt sluggish over the roadmap's short steps); the story keeps its pace.
+- **No more skipping the market:** a trackpad swipe's fading momentum could start a second step after the first and carry past the market; that tail is now swallowed, and on short screens leaving the roadmap's last stage glides to the market instead of scrolling on freely.
+- **No lost gestures:** a gesture at the roadmap's first stop could be lost on short screens (the stop was re-measured a few px away from where the page sat); the stepping now allows 8px of slack.

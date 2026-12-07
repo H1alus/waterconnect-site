@@ -200,6 +200,10 @@
     box-shadow: 0 30px 60px -20px rgb(2 0 20 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
   .hero-scene__device img { display: block; height: 100%; width: auto; transform: rotate(30deg);
     filter: drop-shadow(0 30px 40px rgb(2 0 20 / .6)) drop-shadow(0 0 60px rgb(36 170 204 / .22)); }
+  /* the pipe (img/pipe.svg rendered to WebP) in the bottom-left corner of the scene, pouring towards the valley, behind it */
+  .hero-scene__pipe { z-index: 1; width: calc(var(--u) * 72); height: auto; left: calc(50% - var(--u) * 128); top: calc(50% + var(--u) * 12);
+    filter: drop-shadow(0 24px 30px rgb(2 0 20 / .5)); }
+  html[data-theme="light"] .hero-scene__pipe { filter: drop-shadow(0 24px 30px rgb(14 6 55 / .22)); }
   @media (max-width: 1023px) { .hero-scene > * { --u: min(.74cqh, .44cqw); } }   /* the whole V stays inside a narrow screen */
   /* the kit lays the head out beside the product only when the stage holds an img: the same for the scene */
   @media (min-width: 1024px) {
@@ -837,6 +841,7 @@
         <div class="hero-scene" role="img" aria-label="A green valley with clear water; behind it, tilted on the diagonals, the Water Connect sensor on the right and the Olympus dashboard on the left">
           <div class="hero-scene__dash"><img src="img/dashboard-640.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1023px) 60vw, 40vw" alt="" width="1600" height="753" fetchpriority="high"></div>
           <div class="hero-scene__device"><img src="img/device-render.webp" alt="" width="494" height="669" fetchpriority="high"></div>
+          <img class="hero-scene__pipe" src="img/pipe.webp" srcset="img/pipe-600.webp 595w, img/pipe.webp 1190w" sizes="(max-width: 1023px) 40vw, 25vw" alt="" width="1190" height="851">
           <img class="hero-scene__valley" src="img/hero-valley.webp" srcset="img/hero-valley-768.webp 768w, img/hero-valley.webp 1536w" sizes="(max-width: 1023px) 90vw, 55vw" alt="" width="1536" height="1024" fetchpriority="high">
         </div>
       </div>
@@ -1254,13 +1259,15 @@
   gsap.set(valley, { opacity: 0, scale: .4 });
   gsap.set(dash, { opacity: 0, scale: .7, xPercent: 18 });
   gsap.set(dev, { opacity: 0, scale: .7, xPercent: -18 });
+  var pipe = scene.querySelector('.hero-scene__pipe'); gsap.set(pipe, { opacity: 0, scale: .7, xPercent: -25, yPercent: 15 });
   var played = false;
   function play() {
     if (played) return; played = true;
     gsap.timeline({ delay: .15 })
       .to(valley, { opacity: 1, scale: 1, duration: 1, ease: 'power3.out' }, 0)
       .to(dash, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .35)
-      .to(dev, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .5);
+      .to(dev, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .5)
+      .to(pipe, { opacity: 1, scale: 1, xPercent: 0, yPercent: 0, duration: .9, ease: 'power3.out' }, .65);
   }
   if (!html.classList.contains('intro-on')) { play(); return; }
   new MutationObserver(function (m, o) { if (!html.classList.contains('intro-on')) { o.disconnect(); play(); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
@@ -1332,7 +1339,7 @@ addEventListener('DOMContentLoaded', function () {
         // a pinned story with its own stops (data-snap, fractions of the pin) settles on them instead of running free
         if (s.dataset.snap && h > tall) {
           var at = s.dataset.snap.split(',').map(function (f) { return clamp(top + parseFloat(f) * (h - vh)); });
-          steps.push(at); pts.push.apply(pts, at); return;
+          at.id = s.id; steps.push(at); pts.push.apply(pts, at); return;
         }
         if (s.getAttribute('data-sc-act') === 'pin' && h > tall) { free.push([clamp(top), clamp(top + h - vh)]); pts.push(clamp(top), clamp(top + h - vh)); return; }
         var n = Math.max(1, Math.round(h / vh)), part = h / n;
@@ -1390,13 +1397,15 @@ addEventListener('DOMContentLoaded', function () {
        wheel has been still for 200ms, so one swipe is one step and never ends half way. Inside a section taller than the
        screen (or the pinned roadmap) the wheel scrolls freely; leaving it at its top or bottom steps again. When the
        screen is too short for snapping, only the story steps */
-    var lock = false, glided = true, lastWheel = 0, acc = 0, lastTarget = null;
-    /* between two stops of the same pinned story (the landscape, the roadmap) the glide is slow and eases in and out,
-       so the scrubbed transition plays where it can be seen (the client found .9s too quick); elsewhere it stays brisk */
+    var lock = false, glided = true, lastWheel = 0, acc = 0, lastTarget = null, lastAbs = 0, tail = false;
+    /* between two stops of the same pinned story the glide eases in and out: slow in the landscape story (1.6s wheel,
+       1.4s touch), so its scrubbed transitions can be watched; quicker in the roadmap (.9s), whose stages are close
+       together and felt sluggish at the story's pace; elsewhere it stays brisk */
     var inOut = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
     var outCubic = function (t) { return 1 - Math.pow(1 - t, 3); };
-    function within(steps, a, b) { return steps.some(function (st) { var lo = st[0] - 2, hi = st[st.length - 1] + 2; return a >= lo && a <= hi && b >= lo && b <= hi; }); }
-    function release() { if (glided && performance.now() - lastWheel > 200) { lock = false; acc = 0; } else setTimeout(release, 60); }
+    function within(steps, a, b) { return steps.filter(function (st) { var lo = st[0] - 2, hi = st[st.length - 1] + 2; return a >= lo && a <= hi && b >= lo && b <= hi; })[0] || null; }
+    function pace(st, story, other) { return !st ? other : st.id === 'paesaggio' ? story : .9; }
+    function release() { if (glided && performance.now() - lastWheel > 200) { lock = false; acc = 0; tail = true; } else setTimeout(release, 60); }
     /* touch snaps hard: the page follows the finger, and the moment it lifts the swipe is decided. More than 24px (or a
        quick flick) glides to the next stop in its direction in .55s; less goes back to the nearest stop. Inside a free
        stretch (a screen taller than the viewport) the swipe keeps its momentum, but never runs past the stretch's edge:
@@ -1431,8 +1440,8 @@ addEventListener('DOMContentLoaded', function () {
       if (target == null) return true;
       snapping = true; clearTimeout(timer);
       // inside a story: slow, to watch the transition; in or out of one: still smooth, never a jolt
-      var slow = within(s.steps, from, target);
-      lenis.scrollTo(target, { duration: slow ? 1.4 : 1, easing: inOut, onComplete: function () { snapping = false; } });
+      var st = within(s.steps, from, target);
+      lenis.scrollTo(target, { duration: pace(st, 1.4, 1), easing: inOut, onComplete: function () { snapping = false; } });
       return false;
     }
     window.wcStep = function (d) {
@@ -1440,34 +1449,48 @@ addEventListener('DOMContentLoaded', function () {
       if (ev && ev.type.indexOf('touch') === 0) return touchStep(d, ev);
       if (!ev || ev.type !== 'wheel' || ev.ctrlKey || lenis.isStopped) return true;
       var dy = d.deltaY, y = lenis.targetScroll, s = stops(), dir = dy > 0 ? 1 : -1;
-      lastWheel = performance.now();
+      var now = performance.now(), gap = now - lastWheel, prev = lastAbs;
+      lastWheel = now; lastAbs = Math.abs(dy);
+      /* after a step, a trackpad's momentum may still be fading when the glide ends: events that keep shrinking are
+         that tail, and are swallowed; a new gesture starts strong again (or after 400ms of stillness). Without this a
+         long swipe out of the roadmap could step twice and skip the market */
+      if (tail) {
+        // (a mouse wheel's clicks are all the same size, so they never read as a fading tail)
+        if (gap < 400 && (lastAbs < prev || lastAbs <= 2)) { ev.preventDefault(); ev.wcStep = true; return false; }
+        tail = false;
+      }
       if (!lock) {
-        var inside = function (a, b) { return dir > 0 ? y >= a - 1 && y < b - 1 : y > a + 1 && y <= b + 1; };
+        // a few px of slack: stops are re-measured each gesture and can drift by a handful of px from where the last
+        // glide landed; with no slack a gesture at a story's first stop read as outside it and was lost
+        var T = 8, inside = function (a, b) { return dir > 0 ? y >= a - T && y < b - T : y > a + T && y <= b + T; };
         for (var i = 0; i < s.free.length; i++) if (inside(s.free[i][0], s.free[i][1])) return true;
         if (!s.ok) {
+          // a short screen snaps only inside the pinned stories; from a story's last (first) stop the next gesture
+          // still glides to the next (previous) stop, so the page doesn't run on past the following section
           var st = s.steps.filter(function (a) { return inside(a[0], a[a.length - 1]); })[0];
-          if (!st) return true;
-          s.pts = st;
+          var edge = s.steps.filter(function (a) { return Math.abs(y - (dir > 0 ? a[a.length - 1] : a[0])) <= T; })[0];
+          if (!st && !edge) return true;
+          if (st) s.pts = st;
         }
       }
       ev.preventDefault(); ev.wcStep = true;
       if (lock) return false;
       acc += dy;
       if (Math.abs(acc) < 12) return false;            // ignore a stray nudge
-      var next = s.pts.filter(function (p) { return dir > 0 ? p > y + 2 : p < y - 2; });
+      var next = s.pts.filter(function (p) { return dir > 0 ? p > y + 8 : p < y - 8; });
       var target = dir > 0 ? next[0] : next[next.length - 1];
       // entering the story from a free stretch, momentum may already be past its first stop: land on it ("Today"),
       // not on the second act
       s.steps.forEach(function (a) {
-        if (dir > 0 && y > a[0] + 2 && y < a[1] - 2 && a.indexOf(lastTarget) < 0) target = a[0];
-        if (dir < 0 && y < a[a.length - 1] - 2 && y > a[a.length - 2] + 2 && a.indexOf(lastTarget) < 0) target = a[a.length - 1];
+        if (dir > 0 && y > a[0] + 8 && y < a[1] - 8 && a.indexOf(lastTarget) < 0) target = a[0];
+        if (dir < 0 && y < a[a.length - 1] - 8 && y > a[a.length - 2] + 8 && a.indexOf(lastTarget) < 0) target = a[a.length - 1];
       });
       lastTarget = target;
       acc = 0;
       if (target === undefined) return false;
       lock = true; glided = false; snapping = true; clearTimeout(timer);
-      var slow = within(s.steps, y, target);
-      lenis.scrollTo(target, { duration: slow ? 1.6 : .9, easing: slow ? inOut : outCubic, onComplete: function () { snapping = false; glided = true; } });
+      var inSt = within(s.steps, y, target);
+      lenis.scrollTo(target, { duration: pace(inSt, 1.6, .9), easing: inSt ? inOut : outCubic, onComplete: function () { snapping = false; glided = true; } });
       release();
       return false;
     };
