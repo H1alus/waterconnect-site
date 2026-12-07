@@ -169,3 +169,8 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **No skipping the first act:** scrolling down into the story from a free stretch (short screens, where snapping is off outside the story), momentum could carry past its first stop, so the first step jumped to the second act. Entering the story now always lands on "Today" first. Checked in Firefox at 1366x700 and 1440x900.
 - **"Today" tag:** no longer small grey mono capitals. It's set like the module names (Open Sauce One, 22px) in a muddy amber with a glowing dot, so it reads as the problem the solutions answer.
 - **No dot before "Today":** removed at the client's request; the amber tag stays.
+
+### Olympus playground demo
+- **New page `playground/`:** the client's Olympus dashboard demo (map, node detail, Athena AI, alert centre, illustrative live data), with its script kept as delivered and its look rewritten in the site's glass: the brand palette (also in the charts, markers and map style), IBM Plex and Open Sauce for names, seamless frosted cards, a link back to the site. It stacks and scrolls below 1180px and goes to one column on phones.
+- **Background instead of lights:** the ground is a tile of the Water Connect logo in outline with water doodles (drops, waves, sensor pings, pipes; `tools/playground_pattern.py`), which the frost blurs into a soft texture under each card. The card lights were cut down to a faint corner hint, at the client's request.
+- **Link on the site:** "Olympus playground demo" in the bar (short "Olympus demo" between 1024 and 1279px), in the phone menu and in the footer, with the Italian entries.

@@ -28,6 +28,10 @@ scrollcraft/                the scroll-craft workspace: builds/water-connect/BRI
 tools/device_svg.py         generates img/device.svg (two skewed planes, gradients only, no filters): edit it and rerun, don't hand-edit the SVG
 tools/story_material.py     makes the story's Material SVGs: materials by hue (sand, cliff, grass, leaf, water, rock...), three flat tones each, white highlight shapes, an elevation shadow (not on the water layers): `python3 tools/story_material.py <layer.png> <out.svg>` (helpers in tools/story_vec.py)
 tools/story_svg.py          (previous faithful trace, no longer used) traces the story's PNGs into img/story/*.svg with Inkscape (96-colour stacked trace, clipped to the alpha outline, 1.5px blur to melt the colour steps; small layers at 2x): `python3 tools/story_svg.py <folder with the PNGs>`
+playground/                 the Olympus playground demo (https://…/playground/): the client's Olympus dashboard demo (olympus.html, Leaflet + MapLibre, illustrative data), its JS kept as delivered, restyled to the site's glass
+  index.html                the page; CSS rewritten in the site's look (IBM Plex, Open Sauce for names, brand palette also in the charts and map style)
+  pattern.svg               the background tile (the logo in outline plus water doodles), made by tools/playground_pattern.py
+tools/playground_pattern.py generates playground/pattern.svg: `python3 tools/playground_pattern.py`
 favicon.png, logo.jpeg      the client's original logo
 WaterConnectPitchPresentation.pdf   the source deck
 .taste-skill/, shots/       local only (Chrome profiles, screenshots), git-ignored
@@ -40,7 +44,7 @@ The sections, in order (by `id`):
 | Section | What it shows | Notes |
 |---|---|---|
 | `.intro` | Entrance animation (about 6 s, on every load, skipped under reduced motion, and a click or key skips it) | A drop falls into the water; the water rises to the top edge and dissolves while the submerged part turns into the logo's outline (pindaco.it style). The logo fills, slides aside for **WATER CONNECT** (Open Sauce One Bold, WATER `#24aacc`, CONNECT `#f4f7f9`) and flies into the bar. All of it lives in one inline SVG, animated by one GSAP timeline. An attempt to rebuild it as GPU layers was reverted (the drop no longer met the splash). |
-| `header.nav` | Floating glass bar after pindaco.it: logo, Modules / Dashboard / Market / Team, Contact us, **IT/EN**, **sun/moon** | The frost is on `::before`, because a backdrop-filter on the bar would break the dropdown's blur. The bar hides with a small bounce once the footer reaches 55% of the screen. Below 1024px the open menu keeps the bar row identical (IT/EN and sun/moon stay, the cross replaces the menu button in place) and only Contact us moves to the sheet's foot. The sheet rolls down, the words follow staggered, and closing plays back (`.is-closing`, 220ms, via a capture listener in front of the kit's toggle). |
+| `header.nav` | Floating glass bar after pindaco.it: logo, Modules / Dashboard / Market / Team / Olympus playground demo (to `playground/`; reads "Olympus demo" at 1024–1279px where the bar is tight, `.nav__demo-long`), Contact us, **IT/EN**, **sun/moon** | The frost is on `::before`, because a backdrop-filter on the bar would break the dropdown's blur. The bar hides with a small bounce once the footer reaches 55% of the screen. Below 1024px the open menu keeps the bar row identical (IT/EN and sun/moon stay, the cross replaces the menu button in place) and only Contact us moves to the sheet's foot. The sheet rolls down, the words follow staggered, and closing plays back (`.is-closing`, 220ms, via a capture listener in front of the kit's toggle). |
 | hero | h1, lead text, the sensor cut-out on a glow | |
 | `#problema` | "From source to tap is broken" plus a facts card (number left, phrase right) and three static photos | |
 | `#moduli` | Poseidon / Echo / Hygea cards | On tablet the cards lie sideways (text left, photo right). |
@@ -80,6 +84,13 @@ The sections, in order (by `id`):
 4. **Kit modules:** `assets/system.js`, `motion/motion.js`, `layout/layout.js`.
 
 **Defaults:** dark theme and English, unless the visitor has picked otherwise. A reload always opens at the top (`scrollRestoration: manual`, the hash dropped; early script in `<head>`).
+
+## Olympus playground (`playground/index.html`)
+
+- The client's Olympus demo, linked from the bar and the footer (Dashboard column). Four views (Overview with the map, Node detail, Athena AI, Alert centre), simulated live data, a demo bar (simulate alert, pause, reset). English only, dark only.
+- **Glass:** the site's recipe (`--gc-bg` frost, 31px blur, no borders), but the card's layer is made with `z-index: 0`, not `isolation`, so the frost blurs the page's background drawing. The ground is `pattern.svg` (outlined logos and doodles), which gives the cards their relief; the light orbs are only a faint hint in a corner, centre outside the card (`--orb-o: .22`): the client found them intrusive here, first as full orbs, then as edge glows.
+- **Layout:** a fixed dashboard from 1180px (views at least 660px tall; shorter screens scroll, the sidebar stays put); below 1180px the shell stacks and the page scrolls; below 640px one column.
+- Headless Firefox doesn't render `backdrop-filter`, so the pattern looks sharp under the cards there; check the frost in Chromium.
 
 ## Skills used
 

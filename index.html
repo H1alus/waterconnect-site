@@ -108,6 +108,8 @@
   @media (max-width: 639px) { :root { --bar-top: 8px; --bar-h: 56px; } }
   /* a narrow phone keeps the theme switch and the menu; Contact us waits in the open menu's sheet */
   @media (max-width: 459px) { .nav:not(.is-open) .nav__actions .btn { display: none; } }
+  /* the playground link reads "Olympus demo" where the desktop bar is tight, the full label from 1280px and in the phone menu */
+  @media (min-width: 1024px) and (max-width: 1279px) { .nav__demo-long { display: none; } }
   header.nav { height: calc(var(--bar-top) + var(--bar-h)); background: transparent; border: 0; box-shadow: none; pointer-events: none; }
   header.nav .nav__bar {
     --bar-pad: min(24px, calc(var(--gut) - 8px));
@@ -122,6 +124,16 @@
   }
   .nav.is-open .nav__links { top: calc(var(--bar-top) + var(--bar-h) + 8px); }
   header.nav .nav__bar::before { transition: background .25s ease; }
+  /* the bar's own lights, like the cards' orbs, under its frost (z −2, below the frost's −1, inside the header's layer;
+     no isolation on the bar, so the dropdown keeps blurring the page): the bar is wide and short, so three round lights
+     across it, cyan behind the logo, blue in the middle, green at the far end */
+  header.nav .nav__bar::after {
+    content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none; opacity: .62;
+    background:
+      radial-gradient(circle 150px at 6% -40%, rgb(36 170 204) 0, rgb(36 170 204 / .8) 42%, rgb(36 170 204 / .2) 74%, transparent 100%),
+      radial-gradient(circle 130px at 52% 170%, rgb(40 86 214) 0, rgb(40 86 214 / .8) 42%, rgb(40 86 214 / .2) 74%, transparent 100%),
+      radial-gradient(circle 140px at 95% 150%, rgb(52 196 150) 0, rgb(52 196 150 / .8) 42%, rgb(52 196 150 / .2) 74%, transparent 100%);
+  }
   /* the dropdown: a clear panel under the bar holding one glass card on the page's lines */
   @media (min-width: 1024px) {
     header.nav .nav__menu { background: transparent; border: 0; padding: var(--s-3) 0 0; left: 0; right: 0; }
@@ -623,6 +635,7 @@
   html[data-theme="light"] :is(.glass-card, .card, .app-shot, #team .tile__media, .menu-card) { --orb-o: .5; }
   html[data-theme="light"] header.nav .nav__bar { box-shadow: 0 12px 40px -16px rgb(14 6 55 / .25); }
   html[data-theme="light"] header.nav .nav__bar::before { background: linear-gradient(160deg, rgb(255 255 255 / .7), rgb(244 247 249 / .55)); }
+  html[data-theme="light"] header.nav .nav__bar::after { opacity: .5; }
   html[data-theme="light"] header.nav .nav__menu > .wrap { background: linear-gradient(160deg, rgb(255 255 255 / .75), rgb(244 247 249 / .6)); }
   html[data-theme="light"] .nav.is-open .nav__links { background: rgb(244 247 249 / .86); }
   html[data-theme="light"] .theme-toggle { background: rgb(14 6 55 / .06); }
@@ -741,6 +754,7 @@
       <div class="nav__item"><a class="nav__link" href="#dashboard">Dashboard</a></div>
       <div class="nav__item"><a class="nav__link" href="#mercato">Market</a></div>
       <div class="nav__item"><a class="nav__link" href="#team">Team</a></div>
+      <div class="nav__item"><a class="nav__link nav__link--demo" href="playground/">Olympus <span class="nav__demo-long">playground </span>demo</a></div>
     </nav>
     <div class="nav__actions">
       <a class="btn btn--primary" href="mailto:info@waterconnect.example?subject=Water%20Connect%20enquiry">Contact us</a>
@@ -968,7 +982,7 @@
           <p class="footer__lede">Smart IoT Monitoring Solution for Pollution &amp; Leak Detection</p>
         </div>
         <div class="span-2 footer__col"><h3>Modules</h3><ul><li><a href="#moduli">Poseidon, Echo, Hygea</a></li><li><a href="#problema">The problem</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Dashboard</h3><ul><li><a href="#dashboard">The map</a></li><li><a href="#percorso">Roadmap</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Dashboard</h3><ul><li><a href="#dashboard">The map</a></li><li><a href="#percorso">Roadmap</a></li><li><a href="playground/">Olympus playground demo</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Market</h3><ul><li><a href="#mercato">Growth</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Team</h3><ul><li><a href="#team">The people</a></li></ul></div>
       </div>
@@ -989,7 +1003,7 @@
     ['meta[name=description]', 0, 'content', 'Sensori nella rete idrica e una dashboard con AI che segnalano perdite, furti d’acqua e contaminazioni sulla mappa, 24/7.'],
     ['.skip-link', 0, 'html', 'Vai al contenuto'],
     ['.nav__links', 0, 'aria-label', 'Principale'],
-    ['.nav__links .nav__link', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team']],
+    ['.nav__links .nav__link', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team', 'Demo <span class="nav__demo-long">playground </span>Olympus']],
     ['.nav__actions .btn', 0, 'html', 'Contattaci'],
     ['.nav__toggle', 0, 'aria-label', 'Menu'],
     ['#hero-h', 0, 'html', 'Monitoraggio IoT intelligente per le reti idriche'],
@@ -1045,7 +1059,7 @@
     ['.close__lockup', 0, 'aria-label', 'Water Connect, torna su'],
     ['.footer__lede', 0, 'html', 'Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite'],
     ['.footer__col h3', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team']],
-    ['.footer__col a', 'all', 'html', ['Poseidon, Echo, Hygea', 'Il problema', 'La mappa', 'Roadmap', 'Crescita', 'Le persone']]
+    ['.footer__col a', 'all', 'html', ['Poseidon, Echo, Hygea', 'Il problema', 'La mappa', 'Roadmap', 'Demo playground Olympus', 'Crescita', 'Le persone']]
   ];
   var root = document.documentElement, btn = document.querySelector('.lang-toggle'), EN = [];
   function get(el, what) { return what === 'html' ? el.innerHTML : what === 'text' ? el.textContent : el.getAttribute(what); }
