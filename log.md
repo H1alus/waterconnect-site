@@ -178,3 +178,8 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Top bar lights; a lighter playground
 - **Bar lights:** one light at each end of the bar, its centre on the edge, so the glow reaches in from the ends and the links stay clear (it used to be three lights, one behind the words). Blue behind the logo and green at the far end in the dark theme; the light theme now has them too (cyan and green over a thinner frost), where before the white frost hid them.
 - **Playground:** presentation mode is gone (button, P key, `?present`), and the small secondary lines (subtitles, KPI footnotes, alert and risk details, card notes, counts) are hidden, leaving fewer words on screen.
+
+### Phone scrolling snaps hard
+- **Touch snapping:** Lenis now follows touch too (`syncTouch`), so the page decides where a swipe lands the moment the finger lifts: a swipe over 24px, or a quick flick, glides in .55 s to the next stop; a nudge goes back. Before, phones scrolled natively and snapping was mostly off there.
+- **Tall screens:** a section taller than the screen scrolls with momentum inside, but always stops on its edge before the next swipe moves on, so nothing is skipped. The story moves act by act.
+- Tested with simulated swipes at phone width: every swipe lands on a section's start (or a tall section's end), all the way to the footer and back.

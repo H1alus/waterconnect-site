@@ -1199,10 +1199,10 @@
 /* scroll: mount the engine (parallax, the modules' wipes, the roadmap pin), then the page's own moves: the sensor
    that travels from the statement into the roadmap and lights its stages, the dashboard tilt, the market bars */
 addEventListener('DOMContentLoaded', function () {
-  // smooth scrolling (wheel and trackpad; touch keeps the phone's own scroll): paused while the entrance or the menu holds the page
+  // smooth scrolling (wheel and trackpad, and touch, which Lenis follows 1:1 so the snapping can decide where a swipe lands): paused while the entrance or the menu holds the page
   (function () {
     if (!window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var lenis = new Lenis({ lerp: .09, wheelMultiplier: .9, virtualScroll: function (e) { return window.wcStep ? window.wcStep(e) : true; } }), root = document.documentElement;
+    var lenis = new Lenis({ lerp: .09, wheelMultiplier: .9, syncTouch: true, syncTouchLerp: .1, virtualScroll: function (e) { return window.wcStep ? window.wcStep(e) : true; } }), root = document.documentElement;
     function raf(t) {
       var hold = root.classList.contains('intro-on') || document.body.classList.contains('nav-locked');
       if (hold && !lenis.isStopped) lenis.stop(); else if (!hold && lenis.isStopped) lenis.start();
@@ -1218,18 +1218,20 @@ addEventListener('DOMContentLoaded', function () {
        to the next stop in its direction, so a short flick changes section instead of springing back. When the screen is
        too short to show some section's content whole, snapping is off and the page scrolls freely */
     var blocks = [].slice.call(document.querySelectorAll('main > section, body > section, footer.closing'));
-    function stops() {
+    function stops(touch) {
+      // touch: any screen taller than the viewport is a free stretch, and snapping never switches off (see touchStep)
+      var tall = touch ? innerHeight + 1 : innerHeight * 1.1;
       var vh = innerHeight, max = document.documentElement.scrollHeight - vh, pts = [], free = [], steps = [], y0 = scrollY, ok = true;
       var bar = document.querySelector('header.nav'), room = vh - (bar ? bar.getBoundingClientRect().bottom : 0);
       var clamp = function (v) { return Math.max(0, Math.min(max, Math.round(v))); };
       blocks.forEach(function (s) {
         var r = s.getBoundingClientRect(), top = r.top + y0, h = r.height;
         // a pinned story with its own stops (data-snap, fractions of the pin) settles on them instead of running free
-        if (s.dataset.snap && h > vh * 1.1) {
+        if (s.dataset.snap && h > tall) {
           var at = s.dataset.snap.split(',').map(function (f) { return clamp(top + parseFloat(f) * (h - vh)); });
           steps.push(at); pts.push.apply(pts, at); return;
         }
-        if (s.getAttribute('data-sc-act') === 'pin' && h > vh * 1.1) { free.push([clamp(top), clamp(top + h - vh)]); pts.push(clamp(top), clamp(top + h - vh)); return; }
+        if (s.getAttribute('data-sc-act') === 'pin' && h > tall) { free.push([clamp(top), clamp(top + h - vh)]); pts.push(clamp(top), clamp(top + h - vh)); return; }
         var n = Math.max(1, Math.round(h / vh)), part = h / n;
         // the content (without the section's padding) must fit below the bar on each of its screens
         var kids = [].slice.call(s.children);
@@ -1241,7 +1243,7 @@ addEventListener('DOMContentLoaded', function () {
         }
         for (var i = 0; i < n; i++) {
           var a = top + i * part;
-          if (part > vh * 1.1) { free.push([clamp(a), clamp(a + part - vh)]); pts.push(clamp(a), clamp(a + part - vh)); }
+          if (part > tall) { free.push([clamp(a), clamp(a + part - vh)]); pts.push(clamp(a), clamp(a + part - vh)); }
           else pts.push(clamp(a + part / 2 - vh / 2));
         }
       });
@@ -1287,8 +1289,38 @@ addEventListener('DOMContentLoaded', function () {
        screen is too short for snapping, only the story steps */
     var lock = false, glided = true, lastWheel = 0, acc = 0, lastTarget = null;
     function release() { if (glided && performance.now() - lastWheel > 200) { lock = false; acc = 0; } else setTimeout(release, 60); }
+    /* touch snaps hard: the page follows the finger, and the moment it lifts the swipe is decided. More than 24px (or a
+       quick flick) glides to the next stop in its direction in .55s; less goes back to the nearest stop. Inside a free
+       stretch (a screen taller than the viewport) the swipe keeps its momentum, but never runs past the stretch's edge:
+       it stops right on it, so no content is skipped, and the next swipe moves on. On a phone this is always on, also
+       where the wheel's snapping is off for a short screen */
+    var tStart = null;
+    function touchStep(d, ev) {
+      if (ev.type === 'touchstart') { tStart = lenis.actualScroll; return true; }
+      if (ev.type === 'touchmove') { if (tStart == null) tStart = lenis.actualScroll; return true; }
+      if (ev.type !== 'touchend' || lenis.isStopped) return true;
+      var from = tStart == null ? lenis.targetScroll : tStart, y = lenis.targetScroll, dist = y - from, v = d.deltaY;
+      tStart = null;
+      if (Math.abs(dist) < 3 && Math.abs(v) < 3) return true;            // a tap, not a swipe
+      var s = stops(true), dir = Math.abs(dist) >= 3 ? Math.sign(dist) : Math.sign(v), target;
+      var after = function (p0) { var n = s.pts.filter(function (p) { return dir > 0 ? p > p0 + 2 : p < p0 - 2; }); return dir > 0 ? n[0] : n[n.length - 1]; };
+      var stretch = s.free.filter(function (f) { return dir > 0 ? from >= f[0] - 1 && from < f[1] - 1 : from > f[0] + 1 && from <= f[1] + 1; })[0];
+      if (stretch) {
+        var edge = dir > 0 ? stretch[1] : stretch[0], end = y + (Math.abs(v) > 5 ? lenis.velocity * 35 : 0);
+        if (dir > 0 ? end <= edge : end >= edge) return true;            // the momentum stays inside: let it run
+        target = edge;
+      } else if (Math.abs(dist) > 24 || Math.abs(v) > 6) {
+        target = after(from);
+      }
+      if (target === undefined) target = s.pts.reduce(function (b, p) { return b == null || Math.abs(p - y) < Math.abs(b - y) ? p : b; }, null);
+      if (target == null) return true;
+      snapping = true; clearTimeout(timer);
+      lenis.scrollTo(target, { duration: .55, easing: function (t) { return 1 - Math.pow(1 - t, 3); }, onComplete: function () { snapping = false; } });
+      return false;
+    }
     window.wcStep = function (d) {
       var ev = d.event;
+      if (ev && ev.type.indexOf('touch') === 0) return touchStep(d, ev);
       if (!ev || ev.type !== 'wheel' || ev.ctrlKey || lenis.isStopped) return true;
       var dy = d.deltaY, y = lenis.targetScroll, s = stops(), dir = dy > 0 ? 1 : -1;
       lastWheel = performance.now();
