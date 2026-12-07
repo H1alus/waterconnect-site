@@ -227,3 +227,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Glow fills the alert:** the severity colour now tints each alert's whole background (and the toasts'), instead of glowing on its edge.
 - **Close button on toasts too:** the alert notifications that pop up in the corner also have a close button and can be swiped away, like the live alerts.
 - **Roadmap on phones:** under 640px the roadmap isn't pinned, so it no longer snaps on touch: it scrolls natively and smoothly, with its stages lighting as they pass. Touch glides into and out of the story are softer too (1 s, eased in and out).
+- **Toasts top right:** on desktop the alert notifications now appear in the top right corner and drop in with a small bounce; on phones they stay at the bottom.
