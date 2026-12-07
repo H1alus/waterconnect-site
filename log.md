@@ -127,3 +127,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Light in the cards; Material version removed
 - **The orbs belong to the cards:** the light orbs scattered on the page background are gone. Every glass card now carries its own light orb behind its frost, as part of the card's CSS (`::before` orb, `::after` frosted fill with the backdrop blur, in the card's own layer). Any new card shows the light and the glassmorphism with no extra markup. Colours cycle cyan / green / blue, each in a different corner; hover brightens the light. The glows behind the sensor stay.
 - **Material version deleted:** `material/` is removed at the client's request; work continues on the glass site only.
+
+### "From source to tap" cleaned up
+- **No white edge:** the 1px light outline (`-webkit-text-stroke`) around the glass letters is gone in both themes. The letters keep the cyan-to-white fill, the sheen and the glow.
+- **Sensor clear of the words:** on desktop the parked sensor overlapped the "e" of "source", and at 1920x1080 it also overlapped "See the roadmap". Its spot is now measured from the lettering size (top at 1.2× the type size, height under one type size), so it sits right of "to tap", between "source" and the link. Checked at 1024x768, 1280x800, 1440x900 and 1920x1080.
