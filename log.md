@@ -229,3 +229,6 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Roadmap on phones:** under 640px the roadmap isn't pinned, so it no longer snaps on touch: it scrolls natively and smoothly, with its stages lighting as they pass. Touch glides into and out of the story are softer too (1 s, eased in and out).
 - **Toasts top right:** on desktop the alert notifications now appear in the top right corner and drop in with a small bounce; on phones they stay at the bottom.
 - **Serious simulated alerts:** there were no critical alert templates, so the demo never raised one. Each module now has a critical template (a contamination for Poseidon, chlorine lost in the network for Hygea, a burst for Echo), and Simulate alert cycles critical, warning and info, starting with a critical one; it also no longer does nothing when a template didn't fit the node it drew.
+
+### Dashboard section shows the new Olympus
+- **New screenshots:** the dashboard section's two pictures now come from the Olympus playground instead of the old Canva shot: the full overview (captured at 1600x753, with a 3200px copy for sharp screens) and a map close-up of its own (the playground's map, cropped on the river valley) instead of a zoom into the full shot. Descriptions updated in English and Italian. `tools/cdp_shot.mjs` retakes them.

@@ -216,7 +216,7 @@
   #dashboard .rows > li { padding-block: var(--s-6); }
   #dashboard .rows .rows__name { font-size: var(--t-card); }
   #dashboard .rows p { font-size: 16px; font-weight: 400; }
-  .app-shot--map .app-shot__screen img { position: absolute; inset: 0; object-position: 46% 62%; transform: scale(1.9); transform-origin: 46% 62%; }
+  .app-shot--map .app-shot__screen img { position: absolute; inset: 0; object-position: 50% 50%; }
   #dashboard .rows > li { border-bottom-color: var(--glass-line); }
   #dashboard .rows p { margin: var(--s-1) 0 0; color: var(--p-muted); }
 
@@ -865,9 +865,9 @@
           <h2 id="dashboard-h">The Water Connect dashboard</h2>
           <p>Every sensor in the network on one map, with its quality, pressure and flow. When a reading leaves its range, the alert arrives with the exact spot.</p>
         </div>
-        <div class="app-shot" role="img" aria-label="The Water Connect dashboard: gauges on the left, the network map with its sensors in the middle, the alert list on the right">
+        <div class="app-shot" role="img" aria-label="The Olympus dashboard: the views on the left, key figures across the top, the network map with its sensors in the middle, live alerts and Athena's prediction on the right">
           <div class="app-shot__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="app-shot__screen"><img width="1600" height="753" src="img/dashboard.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1360px) 100vw, 1280px" alt="" loading="lazy" data-source="client" data-subject="Water Connect dashboard"></div>
+          <div class="app-shot__screen"><img width="1600" height="753" src="img/dashboard.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w, img/dashboard-3200.webp 3200w" sizes="(max-width: 1360px) 100vw, 1280px" alt="" loading="lazy" data-source="playground" data-subject="Olympus dashboard"></div>
         </div>
       </div>
       <div class="grid">
@@ -877,8 +877,8 @@
           <li><span class="rows__name">Tracking<p>Pinpoint issues on the map in real time.</p></span></li>
           <li><span class="rows__name">Scalability<p>Expand your network with zero overhead.</p></span></li>
         </ul>
-        <div class="app-shot app-shot--map span-6 start-7" data-sc-parallax="0.9" role="img" aria-label="Close-up of the map: sensors along the river, linked by a glowing line">
-          <div class="app-shot__screen"><img width="1600" height="753" src="img/dashboard.webp" alt="" loading="lazy" data-source="client" data-subject="sensor map"></div>
+        <div class="app-shot app-shot--map span-6 start-7" data-sc-parallax="0.9" role="img" aria-label="Close-up of the map: the sensors along the river valley, grouped by town, each with its status">
+          <div class="app-shot__screen"><img width="1386" height="1040" src="img/dashboard-map.webp" srcset="img/dashboard-map-640.webp 640w, img/dashboard-map.webp 1386w" sizes="(max-width: 1023px) 100vw, 640px" alt="" loading="lazy" data-source="playground" data-subject="sensor map"></div>
         </div>
       </div>
     </div>
@@ -1043,7 +1043,7 @@
     ['#moduli .panel img', 'all', 'alt', ['Uno scarico che riversa acqua in un fiume tra i canneti', 'Un tubo interrato che spruzza acqua da una rottura', 'Una mano che riempie un bicchiere d’acqua al rubinetto']],
     ['#dashboard-h', 0, 'html', 'La dashboard di Water Connect'],
     ['#dashboard .section-head p:not(.product-name)', 0, 'html', 'Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata. Quando una lettura esce dal suo intervallo, l’allerta arriva con il punto esatto.'],
-    ['#dashboard .app-shot', 'all', 'aria-label', ['La dashboard di Water Connect: indicatori a sinistra, la mappa della rete con i sensori al centro, l’elenco degli allarmi a destra', 'Dettaglio della mappa: sensori lungo il fiume, collegati da una linea luminosa']],
+    ['#dashboard .app-shot', 'all', 'aria-label', ['La dashboard Olympus: le viste a sinistra, gli indicatori in alto, la mappa della rete con i sensori al centro, gli allarmi in tempo reale e la previsione di Athena a destra', 'Dettaglio della mappa: i sensori lungo la valle del fiume, raggruppati per paese, ciascuno con il suo stato']],
     ['#dashboard .rows .rows__name', 'all', 'html', [
       'Riduzione dei costi<p>Costi operativi più bassi fermando le perdite in anticipo.</p>',
       'Mitigazione del rischio<p>Garantisci la potabilità ed evita sanzioni ambientali.</p>',
