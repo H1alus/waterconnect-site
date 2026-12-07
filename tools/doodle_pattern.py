@@ -1,12 +1,11 @@
-"""Generates playground/pattern.svg: the background tile of the Olympus playground. The Water Connect logo in outline
-(two sizes, gently turned) with water doodles (drops, waves, sensor pings, pipes, rings), in thin cyan and green
-lines, so the glass cards have a drawing to frost instead of relying on light orbs. Everything stays inside the
-600px tile, so it repeats seamlessly. Run from the repo root: python3 tools/playground_pattern.py"""
+"""Generates the doodle ground: img/doodles-dark.svg and img/doodles-light.svg, the background tile of the site and
+the Olympus playground. The Water Connect logo in outline (two sizes, gently turned) with water doodles (drops,
+waves, sensor pings, pipes, rings), in thin cyan and green lines, so the glass cards have a drawing to frost.
+Everything stays inside the 600px tile, so it repeats seamlessly. Run from the repo root: python3 tools/doodle_pattern.py"""
 import re
 
 logo = open('img/logo-mark.svg').read()
 sym = ''.join('<path d="%s"/>' % d for d in re.findall(r' d="([^"]+)"', logo))
-CY, GR = '#24aacc', '#34c496'
 
 
 def logo_at(x, y, h, rot, op):
@@ -46,10 +45,18 @@ cyan = [drop(300, 50, 1.2, .45), drop(265, 490, 1.4, .45), wave(240, 300, 90, .4
         ping(340, 160, .45), ping(565, 225, .38), plus(230, 420, .38), plus(400, 300, .32), ring(300, 400, 6, .32), pipe(160, 330, 70, .28)]
 green = [drop(555, 285, 1, .4), drop(40, 290, .9, .36), wave(330, 230, 70, .32), wave(470, 560, 90, .36), ping(60, 385, .4),
          plus(560, 40, .32), plus(30, 560, .32), ring(520, 520, 4, .32), ring(80, 230, 5, .28), pipe(360, 560, 60, .28)]
-svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">'
-       '<defs><symbol id="wc" overflow="visible">%s</symbol></defs>'
-       '<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" opacity=".5">'
-       '<g stroke="%s" color="%s">%s%s</g><g stroke="%s" color="%s">%s</g></g></svg>'
-       ) % (sym, CY, CY, ''.join(logos), ''.join(cyan), GR, GR, ''.join(green))
-open('playground/pattern.svg', 'w').write(svg)   # the pings' dots fill with currentColor, set per group by color
-print('playground/pattern.svg', len(svg), 'bytes')
+
+def tile(CY, GR, op):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">'
+            '<defs><symbol id="wc" overflow="visible">%s</symbol></defs>'
+            '<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" opacity="%g">'
+            '<g stroke="%s" color="%s">%s%s</g><g stroke="%s" color="%s">%s</g></g></svg>'
+            ) % (sym, op, CY, CY, ''.join(logos), ''.join(cyan), GR, GR, ''.join(green))
+
+
+
+# dark ground: the brand cyan and green; light ground: the light theme's deeper cyan and a deeper green
+for name, cy, gr, op in (('doodles-dark', '#24aacc', '#34c496', .5), ('doodles-light', '#0f7f9e', '#1f9a72', .42)):
+    svg = tile(cy, gr, op)
+    open('img/%s.svg' % name, 'w').write(svg)
+    print('img/%s.svg' % name, len(svg), 'bytes')

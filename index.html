@@ -65,7 +65,10 @@
     --glass-blur: blur(28px) saturate(180%);
     --glass-sh: inset 0 1px 0 rgb(255 255 255 / .22), 0 30px 80px -32px rgb(2 0 20 / .9), 0 8px 24px -12px rgb(2 0 20 / .5);
   }
-  body { background: var(--p-bg); }
+  /* the ground: the logo in outline with water doodles (img/doodles-*.svg, from tools/doodle_pattern.py), so the glass
+     cards have a drawing to frost; the light theme swaps in the deeper-toned tile */
+  body { background: url(img/doodles-dark.svg) 0 0 / 600px 600px repeat, var(--p-bg); }
+  html[data-theme="light"] body { background-image: url(img/doodles-light.svg); }
 
   main > section, footer.closing { background-repeat: no-repeat; }
 

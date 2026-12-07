@@ -183,3 +183,8 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Touch snapping:** Lenis now follows touch too (`syncTouch`), so the page decides where a swipe lands the moment the finger lifts: a swipe over 24px, or a quick flick, glides in .55 s to the next stop; a nudge goes back. Before, phones scrolled natively and snapping was mostly off there.
 - **Tall screens:** a section taller than the screen scrolls with momentum inside, but always stops on its edge before the next swipe moves on, so nothing is skipped. The story moves act by act.
 - Tested with simulated swipes at phone width: every swipe lands on a section's start (or a tall section's end), all the way to the footer and back.
+
+### Doodle ground on the site
+- **Background:** the site now has the playground's ground: the Water Connect logo in outline with water doodles, a seamless tile behind every section. The glass cards frost it into a soft texture, and between them the drawing stays readable.
+- **Light theme:** its own tile in the light theme's deeper cyan and green, so it reads on the off-white.
+- The generator became `tools/doodle_pattern.py`, writing `img/doodles-dark.svg` and `img/doodles-light.svg`; the playground uses the same dark tile.
