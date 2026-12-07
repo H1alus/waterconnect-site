@@ -201,3 +201,4 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Desktop fit:** the dashboard is laid out at a reference size and scaled to fill the window exactly, so it shows whole with no scrolling on any desktop size, display scaling included (checked from 1366x768 at 125% to 2560x1440). The stacked layout is now for narrow or portrait screens only.
 - **Map screen on phones:** just the top bar and the map. The context switch and the type and status filters moved behind a Map button inside the map; the map stays framed on the basin.
 - **KPIs on phones:** the key figures row shows only on the overview.
+- **Thinner doodles:** the doodle lines went from 1.4 to 0.9px and a little fainter (opacity .4 in the dark theme, .34 in the light), so the text reads more easily over them; the playground uses the same tile.

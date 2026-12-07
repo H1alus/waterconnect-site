@@ -5,18 +5,19 @@ Everything stays inside the 600px tile, so it repeats seamlessly. Run from the r
 import re
 
 logo = open('img/logo-mark.svg').read()
+LINE = .9   # the line width in px: thin, so the doodles stay behind the text
 sym = ''.join('<path d="%s"/>' % d for d in re.findall(r' d="([^"]+)"', logo))
 
 
 def logo_at(x, y, h, rot, op):
-    s = h / 1143   # the mark is 1143 units tall, centred near (469, 645); a 1.4px line whatever the size
+    s = h / 1143   # the mark is 1143 units tall, centred near (469, 645); a LINE-wide line whatever the size
     return ('<use href="#wc" transform="translate(%g %g) rotate(%g) scale(%g) translate(-469 -645)" opacity="%g" '
-            'stroke-width="%g"/>') % (x, y, rot, s, op, 1.4 / s)
+            'stroke-width="%g"/>') % (x, y, rot, s, op, LINE / s)
 
 
 def drop(x, y, s, op):
     return ('<path transform="translate(%g %g) scale(%g)" d="M0 0C6 9 10 14 10 19A10 10 0 1 1 -10 19C-10 14 -6 9 0 0Z" '
-            'opacity="%g" stroke-width="%g"/>') % (x, y, s, op, 1.4 / s)
+            'opacity="%g" stroke-width="%g"/>') % (x, y, s, op, LINE / s)
 
 
 def wave(x, y, w, op):
@@ -25,7 +26,7 @@ def wave(x, y, w, op):
 
 def ping(x, y, op):
     arcs = ''.join('<path d="M%g %gA%d %d 0 0 1 %g %g"/>' % (x - r * .7, y - r * .7, r, r, x + r * .7, y - r * .7) for r in (9, 16, 23))
-    return '<g opacity="%g"><circle cx="%g" cy="%g" r="2.5" fill="currentColor"/>%s</g>' % (op, x, y, arcs)
+    return '<g opacity="%g"><circle cx="%g" cy="%g" r="2" fill="currentColor"/>%s</g>' % (op, x, y, arcs)
 
 
 def plus(x, y, op):
@@ -49,14 +50,14 @@ green = [drop(555, 285, 1, .4), drop(40, 290, .9, .36), wave(330, 230, 70, .32),
 def tile(CY, GR, op):
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">'
             '<defs><symbol id="wc" overflow="visible">%s</symbol></defs>'
-            '<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" opacity="%g">'
+            '<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="%g" opacity="%g">'
             '<g stroke="%s" color="%s">%s%s</g><g stroke="%s" color="%s">%s</g></g></svg>'
-            ) % (sym, op, CY, CY, ''.join(logos), ''.join(cyan), GR, GR, ''.join(green))
+            ) % (sym, LINE, op, CY, CY, ''.join(logos), ''.join(cyan), GR, GR, ''.join(green))
 
 
 
 # dark ground: the brand cyan and green; light ground: the light theme's deeper cyan and a deeper green
-for name, cy, gr, op in (('doodles-dark', '#24aacc', '#34c496', .5), ('doodles-light', '#0f7f9e', '#1f9a72', .42)):
+for name, cy, gr, op in (('doodles-dark', '#24aacc', '#34c496', .4), ('doodles-light', '#0f7f9e', '#1f9a72', .34)):
     svg = tile(cy, gr, op)
     open('img/%s.svg' % name, 'w').write(svg)
     print('img/%s.svg' % name, len(svg), 'bytes')
